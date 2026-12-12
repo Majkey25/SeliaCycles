@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,7 +53,9 @@ data class AppState(
     val myCalendarPreview: MyCalendarPreview? = null,
     val pendingSettings: AppSettings? = null,
     @param:StringRes val message: Int? = null,
+    @param:StringRes val exportMessage: Int? = null,
 ) {
+    val visibleMessage get() = exportMessage ?: message
     val backup get() = pendingSettings?.let { content.backup.copy(settings = it) } ?: content.backup
     val forecastSnapshots get() = content.forecastSnapshots
     val referenceDate get() = content.referenceDate
@@ -340,7 +343,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 reload(revision = revision)
             },
             onFailure = { error ->
-                Log.e("SeliaCycles", "My Calendar import failed", error)
+                ensureActive()
+                Log.e("SeliaCycles", "My Calendar import failed (${error.javaClass.simpleName})")
                 reload(
                     message = when ((error as? MyCalendarFormatException)?.failure) {
                         MyCalendarFailure.UNSUPPORTED -> R.string.my_calendar_import_unsupported
@@ -365,23 +369,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (!acceptsProfile(expectedProfileId)) return@launch
         val target = session
         val revision = ++storeRevision
-        _state.value = _state.value.copy(busy = true, message = null)
+        _state.value = _state.value.copy(busy = true, message = null, exportMessage = null)
         val result = runCatching {
             storeMutex.withLock {
                 check(session === target)
                 withContext(Dispatchers.IO) {
                     val transfer = SeliaTransfer(target.store.load(), target.store.loadForecastSnapshots())
-                    require(transfer.backup.logs.isNotEmpty())
-                    getApplication<Application>().contentResolver.openOutputStream(uri, "w")?.use {
-                        myCalendarExporter.write(transfer, it)
-                    } ?: error("Cannot create backup")
+                    myCalendarExporter.write(transfer) {
+                        getApplication<Application>().contentResolver.openOutputStream(uri, "w")
+                            ?: error("Cannot create backup")
+                    }
                 }
             }
         }
-        result.exceptionOrNull()?.let { Log.e("SeliaCycles", "My Calendar export failed", it) }
-        if (revision == storeRevision) {
-            reload(if (result.isSuccess) R.string.my_calendar_export_complete else R.string.operation_failed, revision)
+        val error = result.exceptionOrNull()
+        ensureActive()
+        if (error != null) Log.e("SeliaCycles", "My Calendar export failed (${error.javaClass.simpleName})")
+        val current = _state.value
+        if (session !== target || current.activeProfile.id != target.profile.id) return@launch
+        val message = when (error) {
+            null -> R.string.my_calendar_export_complete
+            is MyCalendarExportLimit -> R.string.my_calendar_export_too_large
+            else -> R.string.my_calendar_export_failed
         }
+        // A queued edit owns the busy flag, but its reload must keep the export result.
+        _state.value = current.copy(busy = revision != storeRevision && current.busy, exportMessage = message)
+        refreshForToday()
     }
 
     fun cancelMyCalendarImport() {
@@ -392,8 +405,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _state.value = _state.value.copy(message = R.string.permission_denied)
     }
 
-    fun consumeMessage() {
-        _state.value = _state.value.copy(message = null)
+    fun consumeMessage(@StringRes shown: Int) {
+        val current = _state.value
+        if (current.visibleMessage != shown) return
+        _state.value = if (current.exportMessage != null) current.copy(exportMessage = null)
+            else current.copy(message = null)
     }
 
     private fun runStoreAction(@StringRes successMessage: Int? = null, action: suspend ProfileSession.() -> Unit) = viewModelScope.async {
@@ -462,6 +478,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     deviceCalendars = it.calendar.calendars,
                     loading = false,
                     myCalendarPreview = _state.value.myCalendarPreview,
+                    exportMessage = _state.value.exportMessage,
                     message = message ?: if (it.calendarFailed) R.string.calendar_sync_failed else null,
                 )
             },

@@ -335,6 +335,8 @@
     <string name="merge_import">Importuj dane</string>
     <string name="my_calendar_import_complete">Dane zostały zaimportowane.</string>
     <string name="my_calendar_export_complete">Kopia .pc została wyeksportowana.</string>
+    <string name="my_calendar_export_failed">Nie udało się utworzyć kopii. Plik .pc może być niekompletny. Spróbuj utworzyć nowy plik w innym folderze.</string>
+    <string name="my_calendar_export_too_large">Profil przekracza limit rozmiaru kopii .pc. Zachowaj dane w aplikacji.</string>
     <string name="my_calendar_import_unsupported">To nie jest obsługiwana kopia .pc.</string>
     <string name="my_calendar_import_empty">Kopia nie zawiera danych miesiączki ani notatek z datą.</string>
     <string name="my_calendar_import_damaged">Nie udało się odczytać kopii.</string>

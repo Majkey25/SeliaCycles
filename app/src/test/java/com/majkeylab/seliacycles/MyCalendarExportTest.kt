@@ -10,6 +10,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlin.test.fail
 
 class MyCalendarExportTest {
     @Test
@@ -31,6 +32,46 @@ class MyCalendarExportTest {
                 assertEquals(index + 1, input.readInt())
             }
             assertEquals(transfer, SeliaBackupCodec.decode(bytes))
+        }
+    }
+
+    @Test
+    fun `Selia payload accepts exactly five MiB and rejects an extra byte with or without snapshots`() {
+        val day = DayLog.MIN_DATE
+        val backup = CycleBackup(List(CycleBackup.MAX_LOGS) { DayLog(day.plusDays(it.toLong())) })
+        val snapshot = ForecastSnapshot(YearMonth.from(day), day, day, day, 5, false)
+
+        fun payload(size: Int, snapshots: List<ForecastSnapshot>): SeliaTransfer {
+            val noteBytes = size - SeliaBackupCodec.encode(SeliaTransfer(backup, snapshots)).size
+            val logs = backup.logs.mapIndexed { index, log ->
+                val length = (noteBytes - index * DayLog.MAX_NOTE_LENGTH).coerceIn(0, DayLog.MAX_NOTE_LENGTH)
+                log.copy(note = "x".repeat(length))
+            }
+            return SeliaTransfer(CycleBackup(logs), snapshots)
+        }
+
+        val limit = 5 * 1024 * 1024
+        val exact = payload(limit, listOf(snapshot))
+        val bytes = SeliaBackupCodec.encode(exact)
+        assertEquals(limit, bytes.size)
+        assertEquals(exact, SeliaBackupCodec.decode(bytes))
+        for (snapshots in listOf(emptyList(), listOf(snapshot))) {
+            val oversized = payload(limit + 1, snapshots)
+            assertFailsWith<IllegalArgumentException> { SeliaBackupCodec.encode(oversized) }
+        }
+    }
+
+    @Test
+    fun `oversized multibyte notes stop encoding before snapshots are read`() {
+        val note = "界".repeat(DayLog.MAX_NOTE_LENGTH)
+        val logs = List(2_000) { DayLog(DayLog.MIN_DATE.plusDays(it.toLong()), note = note) }
+        val snapshots = object : AbstractList<ForecastSnapshot>() {
+            override val size = 1
+            override fun get(index: Int): ForecastSnapshot = fail("Read past oversized notes")
+        }
+
+        assertFailsWith<IllegalArgumentException> {
+            SeliaBackupCodec.encode(SeliaTransfer(CycleBackup(logs), snapshots))
         }
     }
 
@@ -62,10 +103,24 @@ class MyCalendarExportTest {
     fun `container writer refuses an unreadable entry count`() {
         val database = "SQLite format 3\u0000test".encodeToByteArray()
         val sidecars = (1..29).associate { index -> "$index.extra" to byteArrayOf() }
+        val output = ByteArrayOutputStream()
 
         assertFailsWith<IllegalArgumentException> {
-            MyCalendarContainerWriter.write(database, ByteArrayOutputStream(), sidecars)
+            MyCalendarContainerWriter.write(database, output, sidecars)
         }
+        assertEquals(0, output.size())
+    }
+
+    @Test
+    fun `container writer counts metadata toward the expanded size before writing`() {
+        val database = ByteArray(MyCalendarContainerReader.MAX_DATABASE_BYTES)
+        "SQLite format 3\u0000".encodeToByteArray().copyInto(database)
+        val output = ByteArrayOutputStream()
+
+        assertFailsWith<IllegalArgumentException> {
+            MyCalendarContainerWriter.write(database, output, mapOf("1.note" to database))
+        }
+        assertEquals(0, output.size())
     }
 
     @Test

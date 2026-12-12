@@ -335,6 +335,8 @@
     <string name="merge_import">Importar datos</string>
     <string name="my_calendar_import_complete">Se importaron los datos.</string>
     <string name="my_calendar_export_complete">Se exportó la copia .pc.</string>
+    <string name="my_calendar_export_failed">Error al guardar la copia. El archivo .pc puede estar incompleto. Prueba con un archivo nuevo en otra carpeta.</string>
+    <string name="my_calendar_export_too_large">Este perfil supera el límite de tamaño de las copias .pc. Conserva los datos en la aplicación.</string>
     <string name="my_calendar_import_unsupported">Esta copia .pc no es compatible.</string>
     <string name="my_calendar_import_empty">La copia no contiene datos de periodo ni notas con fecha.</string>
     <string name="my_calendar_import_damaged">No se pudo leer la copia.</string>

@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.9.0-beta.32 - 2026-12-12
+
+- Preserve automatically filled future days when importing a calendar.
+- Check backup size before writing to the selected file and stop cancelled exports when the file opens.
+- Keep export errors visible after settings changes and skip the calendar reload after export.
+
+## 0.9.0-beta.31 - 2026-11-20
+
+- Check Play Age Signals on launch where Google Play requires age sharing.
+
+## 0.9.0-beta.30 - 2026-10-31
+
+- Remove the unused native path iterator dependency from optimized release bundles.
+
+## 0.9.0-beta.29 - 2026-10-31
+
+- Use the current AndroidX window API for edge-to-edge layout while retaining theme-aware system bar icons and keyboard insets.
+
+## 0.9.0-beta.28 - 2026-10-31
+
+- Keep period and fertility band colours consistent across month boundaries in the app and widget.
+- Show original forecasts only when enabled in the calendar explanation, while retaining current and overdue predictions.
+- Keep settings scroll position across navigation and recreation; scope the expanded overview to its month.
+- Resize input screens for the keyboard and keep form actions reachable.
+- Enable optimized resource shrinking for release builds.
+
 ## 0.9.0-beta.27 - 2026-10-24
 
 - Remove external donation actions from Google Play builds while preserving them in GitHub APKs.

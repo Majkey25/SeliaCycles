@@ -25,10 +25,11 @@ android {
         applicationId = "com.majkeylab.seliacycles"
         minSdk = 29
         targetSdk = 36
-        versionCode = 35
-        versionName = "0.9.0-beta.27"
+        versionCode = 40
+        versionName = "0.9.0-beta.32"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "EXTERNAL_DONATIONS_ENABLED", (distributionChannel == "github").toString())
+        buildConfigField("boolean", "PLAY_AGE_SIGNALS", (distributionChannel == "play").toString())
     }
 
     signingConfigs {
@@ -93,6 +94,11 @@ androidComponents {
     }
 }
 
+// shortcut: release does not use path iteration; recheck after Compose changes.
+configurations.matching { it.name == "releaseRuntimeClasspath" }.configureEach {
+    exclude(group = "androidx.graphics", module = "graphics-path")
+}
+
 tasks.matching { it.name == "packageReleaseBundle" }.configureEach {
     val githubChannel = distributionChannel == "github"
     doFirst { check(!githubChannel) { "Google Play bundles must use distributionChannel=play" } }
@@ -103,6 +109,7 @@ kotlin {
 }
 
 dependencies {
+    implementation("com.google.android.play:age-signals:0.0.6")
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.appcompat:appcompat:1.8.0")

@@ -28,11 +28,14 @@ data class MyCalendarContainer(val database: ByteArray, val generation: String?)
 
 object MyCalendarContainerReader {
     const val MAX_DATABASE_BYTES = 10 * 1024 * 1024
-    private const val MAX_FILE_BYTES = 20 * 1024 * 1024
+    internal const val MAX_FILE_BYTES = 20 * 1024 * 1024
     internal const val MAX_ENTRIES = 32
     private const val MAX_GENERATION_BYTES = 64 * 1024
-    private const val MAX_EXTRACTED_BYTES = 20 * 1024 * 1024
+    internal const val MAX_EXTRACTED_BYTES = 20 * 1024 * 1024
     private val sqliteHeader = "SQLite format 3\u0000".encodeToByteArray()
+
+    internal fun entryLimit(name: String): Int =
+        if (name == "1.generation") MAX_GENERATION_BYTES else MAX_DATABASE_BYTES
 
     fun read(input: InputStream): MyCalendarContainer = try {
         ObjectInputStream(LimitedInputStream(input, MAX_FILE_BYTES)).use { objectInput ->
@@ -58,7 +61,7 @@ object MyCalendarContainerReader {
                 if (names.size == MAX_ENTRIES) throw MyCalendarFormatException("Too many backup entries")
                 val name = entry.name.replace('\\', '/').substringAfterLast('/')
                 if (name.isEmpty() || !names.add(name)) throw MyCalendarFormatException("Duplicate backup entry")
-                val bytes = zip.readBounded(if (name == "1.generation") MAX_GENERATION_BYTES else MAX_DATABASE_BYTES)
+                val bytes = zip.readBounded(entryLimit(name))
                 extractedBytes += bytes.size
                 if (extractedBytes > MAX_EXTRACTED_BYTES) throw MyCalendarFormatException("Backup expands too large")
                 when (name) {

@@ -335,6 +335,8 @@
     <string name="merge_import">Importovať údaje</string>
     <string name="my_calendar_import_complete">Údaje boli importované.</string>
     <string name="my_calendar_export_complete">Záloha .pc bola exportovaná.</string>
+    <string name="my_calendar_export_failed">Zálohovanie zlyhalo. Súbor .pc môže byť neúplný. Skúste nový súbor v inom priečinku.</string>
+    <string name="my_calendar_export_too_large">Profil prekračuje limit veľkosti zálohy .pc. Ponechajte údaje v aplikácii.</string>
     <string name="my_calendar_import_unsupported">Toto nie je podporovaná záloha .pc.</string>
     <string name="my_calendar_import_empty">Záloha neobsahuje žiadne záznamy menštruácie ani poznámky s dátumom.</string>
     <string name="my_calendar_import_damaged">Zálohu sa nepodarilo prečítať.</string>

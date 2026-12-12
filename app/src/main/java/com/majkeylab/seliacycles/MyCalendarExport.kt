@@ -20,6 +20,10 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -27,6 +31,8 @@ data class SeliaTransfer(
     val backup: CycleBackup,
     val snapshots: List<ForecastSnapshot>,
 )
+
+internal class MyCalendarExportLimit(message: String) : IllegalArgumentException(message)
 
 object MyCalendarExportMapper {
     private const val RESERVED_CONTAINER_ENTRIES = 8
@@ -73,9 +79,18 @@ object MyCalendarExportMapper {
 class MyCalendarExporter(context: Context) {
     private val cacheDirectory = context.applicationContext.cacheDir
 
-    fun write(transfer: SeliaTransfer, output: OutputStream) {
+    fun write(transfer: SeliaTransfer, output: OutputStream) = write(transfer, EmptyCoroutineContext) { output }
+
+    suspend fun write(transfer: SeliaTransfer, openOutput: () -> OutputStream) =
+        write(transfer, currentCoroutineContext(), openOutput)
+
+    private fun write(transfer: SeliaTransfer, caller: CoroutineContext, openOutput: () -> OutputStream) {
+        caller.ensureActive()
         require(transfer.backup.logs.isNotEmpty())
+        val payload = SeliaBackupCodec.encode(transfer)
         val prediction = CycleInsights.prediction(transfer.backup, LocalDate.now())
+        // Opening the selected document can truncate it. Finish the archive privately first.
+        val archive = ByteArrayOutputStream()
         val databaseFile = kotlin.io.path.createTempFile(cacheDirectory.toPath(), "selia-export-", ".db").toFile()
         try {
             SQLiteDatabase.openOrCreateDatabase(databaseFile, null).use { database ->
@@ -91,6 +106,7 @@ class MyCalendarExporter(context: Context) {
                         put("setting", userSettings(transfer.backup.settings, prediction).toString())
                     })
                     MyCalendarExportMapper.periodRows(transfer.backup.logs).forEach { row ->
+                        caller.ensureActive()
                         database.insertOrThrow("Period", null, ContentValues().apply {
                             put("uid", MY_CALENDAR_UID)
                             put("update_time", System.currentTimeMillis())
@@ -105,6 +121,7 @@ class MyCalendarExporter(context: Context) {
                         })
                     }
                     MyCalendarExportMapper.noteRows(transfer.backup.logs).forEach { row ->
+                        caller.ensureActive()
                         database.insertOrThrow("Note", null, ContentValues().apply {
                             put("date", row.date)
                             put("uid", MY_CALENDAR_UID)
@@ -120,7 +137,7 @@ class MyCalendarExporter(context: Context) {
                     }
                     database.insertOrThrow("SeliaBackup", null, ContentValues().apply {
                         put("version", 1)
-                        put("payload", SeliaBackupCodec.encode(transfer))
+                        put("payload", payload)
                     })
                     database.setTransactionSuccessful()
                 } finally {
@@ -128,9 +145,9 @@ class MyCalendarExporter(context: Context) {
                 }
             }
             if (databaseFile.length() > MyCalendarContainerReader.MAX_DATABASE_BYTES) {
-                throw MyCalendarFormatException("Export database is too large")
+                throw MyCalendarExportLimit("Export database is too large")
             }
-            MyCalendarContainerWriter.write(databaseFile.readBytes(), output, sidecars(transfer, prediction))
+            MyCalendarContainerWriter.write(databaseFile.readBytes(), archive, sidecars(transfer, prediction))
         } finally {
             listOf(databaseFile, databaseFile.resolveSibling("${databaseFile.name}-journal")).forEach { file ->
                 if (file.exists() && !file.delete()) {
@@ -138,6 +155,15 @@ class MyCalendarExporter(context: Context) {
                     file.delete()
                 }
             }
+        }
+        if (archive.size() > MyCalendarContainerReader.MAX_FILE_BYTES) {
+            throw MyCalendarExportLimit("Backup file is too large")
+        }
+        caller.ensureActive()
+        openOutput().use { output ->
+            // A document provider can block on open even after the caller has cancelled.
+            caller.ensureActive()
+            archive.writeTo(output)
         }
     }
 
@@ -265,28 +291,34 @@ class MyCalendarExporter(context: Context) {
 
 object MyCalendarContainerWriter {
     fun write(database: ByteArray, output: OutputStream, sidecars: Map<String, ByteArray> = emptyMap()) {
-        require(database.size <= MyCalendarContainerReader.MAX_DATABASE_BYTES)
+        val now = ZonedDateTime.now()
+        val entries = linkedMapOf(
+            "1.timezone" to "{\"displayName\":\"${ZoneId.systemDefault().id}\"}".encodeToByteArray(),
+            "1.generation" to "7".encodeToByteArray(),
+            "1.info" to "7 _ SeliaCycles_Time_${now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT))}"
+                .encodeToByteArray(),
+            "cloud.db" to database,
+        )
+        entries.putAll(sidecars.ifEmpty { mapOf(
+            "1.user" to encryptedMyCalendarJson("[]"),
+            "1.period" to encryptedMyCalendarJson("[]"),
+            "1.pill" to encryptedMyCalendarJson("[]"),
+            "1.note" to encryptedMyCalendarJson("[]"),
+            "1.pill_record" to encryptedMyCalendarJson("[]"),
+        ) })
+        if (entries.size > MyCalendarContainerReader.MAX_ENTRIES) throw MyCalendarExportLimit("Too many backup entries")
+        if (entries.any { (name, bytes) -> bytes.size > MyCalendarContainerReader.entryLimit(name) }) {
+            throw MyCalendarExportLimit("Backup entry is too large")
+        }
+        if (entries.values.sumOf { it.size.toLong() } > MyCalendarContainerReader.MAX_EXTRACTED_BYTES) {
+            throw MyCalendarExportLimit("Backup expands too large")
+        }
+
         ObjectOutputStream(output).use { objectOutput ->
             objectOutput.writeInt(-1)
             objectOutput.writeInt(1)
             objectOutput.writeInt(0)
             ZipOutputStream(objectOutput).use { zip ->
-                val now = ZonedDateTime.now()
-                val entries = linkedMapOf(
-                    "1.timezone" to "{\"displayName\":\"${ZoneId.systemDefault().id}\"}".encodeToByteArray(),
-                    "1.generation" to "7".encodeToByteArray(),
-                    "1.info" to "7 _ SeliaCycles_Time_${now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT))}"
-                        .encodeToByteArray(),
-                    "cloud.db" to database,
-                )
-                entries.putAll(sidecars.ifEmpty { mapOf(
-                    "1.user" to encryptedMyCalendarJson("[]"),
-                    "1.period" to encryptedMyCalendarJson("[]"),
-                    "1.pill" to encryptedMyCalendarJson("[]"),
-                    "1.note" to encryptedMyCalendarJson("[]"),
-                    "1.pill_record" to encryptedMyCalendarJson("[]"),
-                ) })
-                require(entries.size <= MyCalendarContainerReader.MAX_ENTRIES)
                 entries.forEach { (name, value) ->
                     zip.putNextEntry(ZipEntry(name))
                     zip.write(value)
@@ -312,7 +344,7 @@ object SeliaBackupCodec {
     const val MAX_BYTES = 5 * 1024 * 1024
 
     fun encode(transfer: SeliaTransfer): ByteArray {
-        val bytes = ByteArrayOutputStream()
+        val bytes = PayloadBuffer()
         DataOutputStream(bytes).use { output ->
             val version = when {
                 transfer.backup.settings.let { settings ->
@@ -333,7 +365,26 @@ object SeliaBackupCodec {
             output.writeInt(transfer.snapshots.size)
             transfer.snapshots.sortedBy(ForecastSnapshot::month).forEach { output.writeSnapshot(it) }
         }
-        return bytes.toByteArray().also { require(it.size <= MAX_BYTES) }
+        return bytes.toByteArray()
+    }
+
+    private class PayloadBuffer : ByteArrayOutputStream() {
+        override fun write(value: Int) {
+            reserve(1)
+            super.write(value)
+        }
+
+        override fun write(bytes: ByteArray, offset: Int, length: Int) {
+            reserve(length)
+            super.write(bytes, offset, length)
+        }
+
+        private fun reserve(length: Int) {
+            if (length > MAX_BYTES - count) throw MyCalendarExportLimit("Selia backup is too large")
+            val needed = count + length
+            // ByteArrayOutputStream can double its backing array past the payload limit.
+            if (needed > buf.size && needed > MAX_BYTES / 2) buf = buf.copyOf(MAX_BYTES)
+        }
     }
 
     fun decode(bytes: ByteArray): SeliaTransfer {

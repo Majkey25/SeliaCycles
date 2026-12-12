@@ -168,6 +168,37 @@ class ProfileSessionTest {
                 assertEquals(second.id, viewModel.state.value.activeProfile.id)
             }
             assertEquals("untouched", output.readText())
+            // A valid request can still fail after selecting a destination.
+            withContext(Dispatchers.Main) {
+                val impossiblePath = File(output, "private-export-test.pc")
+                viewModel.exportMyCalendar(Uri.fromFile(impossiblePath), second.id).join()
+            }
+            awaitProfile(second.id)
+            assertEquals(R.string.my_calendar_export_failed, viewModel.state.value.visibleMessage)
+            // An edit can queue behind a document provider while its export is still in progress.
+            withContext(Dispatchers.Main) {
+                viewModel.consumeMessage(R.string.my_calendar_export_failed)
+                val export = viewModel.exportMyCalendar(Uri.fromFile(File(output, "blocked.pc")), second.id)
+                viewModel.saveSettings(viewModel.state.value.backup.settings.copy(cycleLengthOverride = 36))
+                export.join()
+            }
+            awaitProfile(second.id)
+            assertEquals(36, viewModel.state.value.backup.settings.cycleLengthOverride)
+            assertEquals(R.string.my_calendar_export_failed, viewModel.state.value.visibleMessage)
+            withContext(Dispatchers.Main) {
+                viewModel.consumeMessage(R.string.operation_failed)
+                assertEquals(R.string.my_calendar_export_failed, viewModel.state.value.visibleMessage)
+                viewModel.consumeMessage(R.string.my_calendar_export_failed)
+            }
+            assertEquals(null, viewModel.state.value.visibleMessage)
+            withContext(Dispatchers.Main) {
+                viewModel.exportMyCalendar(Uri.fromFile(output), second.id).join()
+            }
+            assertEquals(false, viewModel.state.value.busy)
+            assertEquals(R.string.my_calendar_export_complete, viewModel.state.value.visibleMessage)
+            val saved = output.inputStream().use { MyCalendarImporter(application).inspect(it).seliaTransfer }
+            assertEquals("B only", saved?.backup?.logs?.single()?.note)
+            assertEquals(36, saved?.backup?.settings?.cycleLengthOverride)
             CycleStore(application, first.id).use { assertEquals("A only", it.load().logs.single().note) }
             CycleStore(application, second.id).use { assertEquals("B only", it.load().logs.single().note) }
         } finally {

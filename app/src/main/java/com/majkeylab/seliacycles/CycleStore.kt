@@ -213,18 +213,12 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
     }
 
     fun mergeImported(incoming: List<DayLog>) = writableDatabase.runInTransaction {
-        val merged = readLogs(this).associateByTo(mutableMapOf(), DayLog::day)
-        incoming.forEach { log -> merged[log.day] = merged[log.day]?.let { mergeDayLogs(it, log) } ?: log }
-        if (merged.size > CycleBackup.MAX_LOGS) throw IllegalArgumentException("Too many imported records")
-        replaceDayLogs(merged.values.toList())
+        mergeImportedLogs(incoming)
     }
 
     fun mergeTransfer(transfer: SeliaTransfer, restoreSettings: Boolean) = writableDatabase.runInTransaction {
         val currentSettings = readSettings(this)
-        val merged = readLogs(this).associateByTo(mutableMapOf(), DayLog::day)
-        transfer.backup.logs.forEach { log -> merged[log.day] = merged[log.day]?.let { mergeDayLogs(it, log) } ?: log }
-        if (merged.size > CycleBackup.MAX_LOGS) throw IllegalArgumentException("Too many imported records")
-        replaceDayLogs(merged.values.toList())
+        mergeImportedLogs(transfer.backup.logs)
         val settings = if (restoreSettings) mergedTransferSettings(currentSettings, transfer.backup.settings).normalized()
             else currentSettings
         check(update("settings", settingsValues(settings), "id = 1", null) == 1)
@@ -290,6 +284,17 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
     }
 
     fun clearAll() = replace(CycleBackup())
+
+    private fun SQLiteDatabase.mergeImportedLogs(incoming: List<DayLog>) {
+        val today = LocalDate.now()
+        val merged = readLogs(this).associateByTo(mutableMapOf(), DayLog::day)
+        // A future confirmation would clear the local automatic flag and make the day disappear on save.
+        PeriodActions.removeFutureBleeding(incoming, today).forEach { log ->
+            merged[log.day] = merged[log.day]?.let { mergeDayLogs(it, log) } ?: log
+        }
+        if (merged.size > CycleBackup.MAX_LOGS) throw IllegalArgumentException("Too many imported records")
+        replaceDayLogs(merged.values.toList(), today)
+    }
 
     private fun SQLiteDatabase.replaceDayLogs(logs: List<DayLog>, today: LocalDate = LocalDate.now()) {
         val normalized = PeriodActions.removeFutureBleeding(logs, today).sortedBy(DayLog::day)

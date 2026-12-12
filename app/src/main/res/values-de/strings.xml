@@ -335,6 +335,8 @@
     <string name="merge_import">Daten importieren</string>
     <string name="my_calendar_import_complete">Daten wurden importiert.</string>
     <string name="my_calendar_export_complete">.pc-Sicherung wurde exportiert.</string>
+    <string name="my_calendar_export_failed">Sicherung fehlgeschlagen. Die .pc-Datei könnte unvollständig sein. Versuche es mit einer neuen Datei in einem anderen Ordner.</string>
+    <string name="my_calendar_export_too_large">Dieses Profil ist zu groß für eine .pc-Sicherung. Behalte die Daten in der App.</string>
     <string name="my_calendar_import_unsupported">Dies ist keine unterstützte .pc-Sicherung.</string>
     <string name="my_calendar_import_empty">Die Sicherung enthält keine datierten Perioden- oder Notizdaten.</string>
     <string name="my_calendar_import_damaged">Die Sicherung konnte nicht gelesen werden.</string>

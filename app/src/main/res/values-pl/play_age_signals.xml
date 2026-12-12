@@ -1,0 +1,5 @@
+<resources>
+    <string name="play_age_verify">Google Play musi zweryfikować Twój wiek. Otwórz Google Play, aby dokończyć weryfikację.</string>
+    <string name="play_age_open_store">Otwórz Google Play</string>
+    <string name="play_age_store_unavailable">Nie udało się otworzyć Google Play. Zweryfikuj swój wiek w Sklepie Play.</string>
+</resources>

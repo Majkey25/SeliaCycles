@@ -115,6 +115,8 @@
     <string name="merge_import">Import data</string>
     <string name="my_calendar_import_complete">Data imported.</string>
     <string name="my_calendar_export_complete">.pc backup exported.</string>
+    <string name="my_calendar_export_failed">Backup failed. This .pc file may be incomplete. Try a new file in another folder.</string>
+    <string name="my_calendar_export_too_large">This profile exceeds the .pc backup size limit. Keep the data in the app.</string>
     <string name="my_calendar_import_unsupported">This is not a supported .pc backup.</string>
     <string name="my_calendar_import_empty">The backup contains no dated period or note data.</string>
     <string name="my_calendar_import_damaged">The backup could not be read.</string>

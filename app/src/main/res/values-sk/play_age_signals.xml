@@ -1,0 +1,5 @@
+<resources>
+    <string name="play_age_verify">Google Play potrebuje overiť váš vek. Ak chcete overenie dokončiť, otvorte Google Play.</string>
+    <string name="play_age_open_store">Otvoriť Google Play</string>
+    <string name="play_age_store_unavailable">Google Play sa nepodarilo otvoriť. Overte svoj vek v Obchode Play.</string>
+</resources>
