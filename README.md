@@ -58,6 +58,19 @@ Existing local records remain in the SQLite database across normal app updates. 
 
 ## Home-screen widget
 
+Each widget keeps its own profile selection. If two widgets show different markings for the same day, check the selected profile and the visibility switch on each widget before editing the calendar.
+
+```mermaid
+flowchart TD
+    Profile["Selected local profile"] --> Month["Month view"]
+    Prefs["Settings for this widget"] --> Month
+    Month --> Show{"Show markings?"}
+    Show -->|Yes| Marked["Calendar with cycle markings"]
+    Show -->|No| Plain["Calendar without markings"]
+```
+
+[Widget configuration](app/src/main/java/com/majkeylab/seliacycles/CalendarWidgetConfiguration.kt) controls what appears on the home screen. Hiding markings leaves the [local profiles](app/src/main/java/com/majkeylab/seliacycles/LocalProfiles.kt) and their records in place.
+
 Add the calendar widget from **Settings > Appearance and language > Add calendar widget**, or from your launcher's widget picker. Choose its profile and whether to show cycle markings. Tap the three-dot control to change those choices. Today returns to the current month; changing records or appearance in the app refreshes existing widgets.
 
 Each widget also has its own background transparency and optional background, text, and accent colors. The color picker and preview are available during setup or reconfiguration. Reset restores the app colors and an opaque background; Cancel leaves saved settings unchanged. Text contrast on a transparent widget depends on the wallpaper behind it.
