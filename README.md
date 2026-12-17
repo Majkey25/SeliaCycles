@@ -2,7 +2,7 @@
 
 [![Android CI](https://github.com/Majkey25/SeliaCycles/actions/workflows/android.yml/badge.svg)](https://github.com/Majkey25/SeliaCycles/actions/workflows/android.yml)
 [![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com/about/versions/10)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 <p align="center">
   <img src="docs/play-store/assets/icon-512.png" width="180" alt="Selia Cycles calendar icon">
@@ -113,4 +113,6 @@ Use [GitHub Issues](https://github.com/Majkey25/SeliaCycles/issues) for bugs. Fo
 
 ## License
 
-Copyright © 2026 Majkey25. Licensed under the [Apache License 2.0](LICENSE).
+Original source code is available under the [MIT License](LICENSE). Third-party components retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md).
+
+[Earlier copies](https://github.com/Majkey25/SeliaCycles/tree/5c0da5989954463ed312e829e602b96adf71213e) distributed under the [Apache License 2.0](LICENSES/Apache-2.0.txt) retain that grant.
