@@ -47,7 +47,13 @@ class AppLockTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             // The app asks by itself. The system screen covers it, so cancel first to inspect what stays behind.
             compose.waitUntil(20_000) { credentialScreenVisible() }
-            shell("input keyevent 4")
+            repeat(3) {
+                // The first Back may only close the PIN keyboard.
+                if (credentialScreenVisible()) {
+                    shell("input keyevent 4")
+                    Thread.sleep(2_000)
+                }
+            }
             compose.waitUntil(20_000) { count(R.string.app_lock_locked) == 1 }
             assertEquals("No part of the app may be composed behind the lock", 0, count(R.string.nav_calendar))
 

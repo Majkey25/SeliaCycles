@@ -516,12 +516,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 )
             },
         )
-        // Scheduling waits for system services, so it follows the visible update instead of delaying it.
-        loaded.getOrNull()?.let { syncReminders(it.content.backup, session.profile.id, revision) }
-        // Widget updates reread committed local data and never trigger calendar synchronization.
-        withContext(Dispatchers.IO) {
-            runCatching { CalendarWidget.refresh(getApplication()) }
-                .onFailure { Log.e("SeliaWidget", "Could not refresh home-screen widgets", it) }
+        // System services can be slow. A saved editor closes with the visible update and does not wait for them.
+        val profileId = session.profile.id
+        viewModelScope.launch {
+            loaded.getOrNull()?.let { syncReminders(it.content.backup, profileId, revision) }
+            // Widget updates reread committed local data and never trigger calendar synchronization.
+            withContext(Dispatchers.IO) {
+                runCatching { CalendarWidget.refresh(getApplication()) }
+                    .onFailure { Log.e("SeliaWidget", "Could not refresh home-screen widgets", it) }
+            }
         }
         if (loaded.isSuccess) refreshForToday()
     }
