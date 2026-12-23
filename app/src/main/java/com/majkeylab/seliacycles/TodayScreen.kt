@@ -1,5 +1,6 @@
 package com.majkeylab.seliacycles
 
+import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +21,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Autorenew
@@ -61,6 +63,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -91,7 +94,11 @@ internal fun TodayScreen(state: AppState, tracks: CalendarTracks, day: LocalDate
     val settings = state.backup.settings
     val locale = currentLocale()
     val shortDateFormat = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
-    val longDateFormat = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
+    val dateLabel = remember(locale, day, today) {
+        val skeleton = if (day.year == today.year) "EEEEdMMMM" else "EEEEdMMMMyyyy"
+        day.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
+            .replaceFirstChar { it.titlecase(locale) }
+    }
     val style = CalendarDayStyle.remember(state)
     val insight = remember(state.content, day) { if (day == today) state.todayInsight else state.content.model.forDate(day) }
     val ring = remember(state.content, state.showFertility, day) { cycleRing(state.content, state.showFertility, day, tracks) }
@@ -112,9 +119,10 @@ internal fun TodayScreen(state: AppState, tracks: CalendarTracks, day: LocalDate
         if (backupFailed) DashboardLinkRow(Icons.Outlined.CloudOff, R.string.auto_backup, R.string.auto_backup_failed_body, actions.openBackup)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             WeekStrip(state, tracks, style, day, actions.selectDay)
-            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(day.format(longDateFormat).replaceFirstChar { it.titlecase(locale) }, Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Always one line: a wrapped date would move the ring away from the finger that drags along it.
+                Text(dateLabel, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = MaterialTheme.typography.bodyLarge.fontSize))
                 if (day != today) TextButton(onClick = { actions.selectDay(today) }) { Text(stringResource(R.string.back_to_today)) }
             }
         }
