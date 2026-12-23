@@ -1,6 +1,7 @@
 package com.majkeylab.seliacycles
 
 import java.time.LocalDate
+import java.time.YearMonth
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -112,6 +113,38 @@ class OvulationSignalsTest {
         val (nearEarliest, nearLatest) = model.prediction.uncertaintyWindow(next)
         val (farEarliest, farLatest) = model.prediction.uncertaintyWindow(next.plusDays(28))
         assertTrue(farLatest.toEpochDay() - farEarliest.toEpochDay() > nearLatest.toEpochDay() - nearEarliest.toEpochDay())
+    }
+
+    @Test
+    fun `a signal also replaces the saved forecast after the month changes`() {
+        val starts = listOf(LocalDate.of(2026, 12, 3), LocalDate.of(2026, 12, 31), LocalDate.of(2027, 1, 28))
+        val base = history(starts, listOf(14, 14))
+        val backup = base.copy(logs = base.logs + DayLog(LocalDate.of(2027, 2, 17), ovulationTest = TestResult.POSITIVE))
+        val saved = LocalDate.of(2027, 2, 25)
+        val snapshots = mapOf(YearMonth.of(2027, 2) to
+            ForecastSnapshot(YearMonth.of(2027, 2), saved, saved.minusDays(2), saved.plusDays(2), 5, reconstructed = false))
+        listOf(LocalDate.of(2027, 2, 27), LocalDate.of(2027, 3, 1)).forEach { today ->
+            val content = CycleContent(backup, snapshots, today)
+            assertEquals(LocalDate.of(2027, 3, 4), content.todayInsight.nextPeriodStart, "next period on $today")
+            assertEquals(CyclePhase.LUTEAL, content.todayInsight.phase, "phase on $today")
+            assertEquals(listOf(LocalDate.of(2027, 2, 18)),
+                content.model.fertilityEstimates.map { it.ovulation }.filter { it > starts.last() && it < LocalDate.of(2027, 3, 4) })
+        }
+        val march = CycleContent(backup, snapshots, LocalDate.of(2027, 3, 1))
+        assertEquals(CalendarPeriodLayer.PREDICTED,
+            CalendarTracks(march, showFertility = true, showOriginalForecasts = true).forDay(saved).period, "the original stays available")
+    }
+
+    @Test
+    fun `a short false rise gives way to later evidence but a drop before the period does not`() {
+        fun day(index: Long, value: Double, test: TestResult? = null) = DayLog(first.plusDays(index), temperatureC = value, ovulationTest = test)
+        val noisy = (1L..7L).map { day(it, 36.4) } + (8L..10L).map { day(it, 36.65) } +
+            (11L..17L).map { day(it, 36.4, TestResult.POSITIVE.takeIf { _ -> it == 16L }) }
+        assertEquals(ObservedOvulation(first.plusDays(17), OvulationEvidence.TEST), OvulationDetector.find(noisy))
+        val confirmed = noisy + (18L..22L).map { day(it, 36.75) }
+        assertEquals(ObservedOvulation(first.plusDays(17), OvulationEvidence.TEMPERATURE), OvulationDetector.find(confirmed))
+        val premenstrualDrop = (8L..14L).map { day(it, 36.4) } + (15L..25L).map { day(it, 36.75) } + (26L..27L).map { day(it, 36.35) }
+        assertEquals(first.plusDays(14), OvulationDetector.find(premenstrualDrop)?.day)
     }
 
     @Test

@@ -5,6 +5,8 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
@@ -43,17 +45,23 @@ class AppLockTest {
     @Test
     fun recordsStayHiddenUntilTheScreenLockIsConfirmed() {
         ActivityScenario.launch(MainActivity::class.java).use {
-            compose.waitUntil(15_000) { count(R.string.app_lock_locked) == 1 }
+            // The app asks by itself. The system screen covers it, so cancel first to inspect what stays behind.
+            compose.waitUntil(20_000) { credentialScreenVisible() }
+            shell("input keyevent 4")
+            compose.waitUntil(20_000) { count(R.string.app_lock_locked) == 1 }
             assertEquals("No part of the app may be composed behind the lock", 0, count(R.string.nav_calendar))
 
-            // The system asks for the PIN by itself; the app never sees it.
-            compose.waitUntil(15_000) { "ConfirmLock" in shell("dumpsys window windows") || "BiometricPrompt" in shell("dumpsys window windows") }
+            compose.onNodeWithText(context.getString(R.string.app_lock_unlock)).performClick()
+            compose.waitUntil(20_000) { credentialScreenVisible() }
             shell("input text $PIN")
             shell("input keyevent 66")
             compose.waitUntil(20_000) { count(R.string.app_lock_locked) == 0 && count(R.string.nav_calendar) > 0 }
         }
         assertTrue(AppLock.isEnabled(context))
     }
+
+    private fun credentialScreenVisible(): Boolean = shell("dumpsys activity activities").lineSequence()
+        .any { "mResumedActivity" in it && "com.android.settings" in it }
 
     private fun count(text: Int): Int = compose.onAllNodesWithText(context.getString(text)).fetchSemanticsNodes(atLeastOneRootRequired = false).size
 

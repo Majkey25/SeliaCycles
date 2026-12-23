@@ -17,6 +17,11 @@ internal data class CycleSignals(
     fun ovulationBefore(cycleStart: LocalDate, nextStart: LocalDate): ObservedOvulation? =
         observed[cycleStart]?.takeIf { ChronoUnit.DAYS.between(it.day, nextStart).toInt() in LUTEAL_RANGE }
 
+    /** Length of the unfinished cycle when its own signal places ovulation. A fixed length is an explicit choice and wins. */
+    fun expectedLength(cycleStart: LocalDate?, settings: AppSettings): Int? = observed[cycleStart]
+        ?.takeIf { settings.cycleLengthOverride == null }
+        ?.let { ChronoUnit.DAYS.between(cycleStart, it.day).toInt() + lutealPhaseLength }
+
     companion object {
         val LUTEAL_RANGE = 7..19
         // An earlier signal is far more likely a faulty test or a disturbed reading than an ovulation.
@@ -55,7 +60,10 @@ internal object OvulationDetector {
 
     data class TemperatureShift(val firstHighDay: LocalDate, val coverLine: Double)
 
-    /** Three-over-six: three readings above the previous six, with the third at least 0.2 °C higher. */
+    /**
+     * Three-over-six: three readings above the previous six, with the third at least 0.2 °C higher.
+     * Most of the next readings must stay high too; a single drop is normal shortly before a period.
+     */
     fun temperatureShift(entries: List<DayLog>): TemperatureShift? {
         val readings = entries.mapNotNull { log -> log.temperatureC?.takeIf { it < FEVER_C }?.let { log.day to it } }
         for (first in BASELINE_READINGS..readings.size - HIGH_READINGS) {
@@ -65,6 +73,8 @@ internal object OvulationDetector {
                 ChronoUnit.DAYS.between(baseline.last().first, high.first().first) > MAX_READING_GAP_DAYS ||
                 ChronoUnit.DAYS.between(high.first().first, high.last().first) > MAX_HIGH_SPAN_DAYS) continue
             val coverLine = baseline.maxOf { it.second }
+            val later = readings.drop(first + HIGH_READINGS).take(BASELINE_READINGS)
+            if (later.count { it.second <= coverLine } * 2 > later.size) continue
             // Compare hundredths: 36.6 - 36.4 is slightly below 0.2 in binary floating point.
             if (high.all { it.second > coverLine } &&
                 Math.round((high.last().second - coverLine) * 100) >= MIN_RISE_HUNDREDTHS) {

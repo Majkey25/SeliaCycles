@@ -77,13 +77,13 @@ internal class CycleModel(
 
     val prediction: CyclePrediction
 
+    private val movedBySignal: Boolean
+
     init {
         val starts = CyclePredictor.periodStarts(periods, automaticDays)
         signals = CycleSignals.of(backup, starts)
-        // A fixed cycle length is an explicit choice, so recorded signals do not move it.
-        val observed = starts.lastOrNull()?.takeIf { settings.cycleLengthOverride == null }?.let { start ->
-            signals.observed[start]?.let { ChronoUnit.DAYS.between(start, it.day).toInt() + signals.lutealPhaseLength }
-        }
+        val observed = signals.expectedLength(starts.lastOrNull(), settings)
+        movedBySignal = observed != null
         prediction = CyclePredictor.predict(
             bleedingDays = bleedingDays,
             defaultCycleLength = settings.cycleLength,
@@ -102,6 +102,8 @@ internal class CycleModel(
     val calendarEstimates: List<PeriodEstimate> by lazy {
         val currentMonth = YearMonth.from(referenceDate)
         val history = periodEstimates.filter { !settings.canPredictPeriods || YearMonth.from(it.start) < currentMonth }
+            // A signal in the unfinished cycle is newer than any forecast saved for its next period.
+            .filterNot { movedBySignal && it.start > prediction.periodStarts.last() }
         val ongoing = settings.activePeriodStart?.takeIf { start ->
             settings.canPredictPeriods && start <= referenceDate
         }?.let { start ->

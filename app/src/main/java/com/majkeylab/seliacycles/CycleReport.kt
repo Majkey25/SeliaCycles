@@ -31,6 +31,8 @@ internal data class CycleReport(
     val shortestCycle: Int?,
     val longestCycle: Int?,
     val averagePeriod: Int?,
+    /** A distance outside the plausible range is usually missing entries, so averages leave it out. */
+    val hasGaps: Boolean,
     val symptoms: List<ReportSymptom>,
     val notes: List<CycleHealthNote>,
 ) {
@@ -53,7 +55,8 @@ internal data class CycleReport(
                     worstPain = entries.mapNotNull(DayLog::painLevel).maxOrNull(),
                 )
             }
-            val lengths = cycles.mapNotNull(ReportCycle::cycleDays)
+            val recorded = cycles.mapNotNull(ReportCycle::cycleDays)
+            val lengths = recorded.filter { it in CycleAnalysis.PLAUSIBLE_CYCLE_DAYS }
             val periods = cycles.filter { it.cycleDays != null }.map(ReportCycle::periodDays).filter { it > 0 }
             val symptoms = Symptom.entries.mapNotNull { symptom ->
                 val days = logs.filter { symptom in it.symptoms }
@@ -66,6 +69,7 @@ internal data class CycleReport(
                 shortestCycle = lengths.minOrNull(),
                 longestCycle = lengths.maxOrNull(),
                 averagePeriod = periods.takeIf { it.isNotEmpty() }?.average()?.let(Math::round)?.toInt(),
+                hasGaps = lengths.size < recorded.size,
                 symptoms = symptoms,
                 notes = CycleHealth.notes(model),
             )
@@ -100,6 +104,7 @@ internal class CycleReportPdf(private val context: Context, private val profileN
                 fact(R.string.cycle_range, string(R.string.cycle_range_value, report.shortestCycle, report.longestCycle))
             }
             fact(R.string.average_period, days(report.averagePeriod))
+            if (report.hasGaps) text(string(R.string.report_gaps), muted)
             report.notes.forEach { text("• " + string(cycleHealthLabel(it)), body) }
 
             section(R.string.report_cycles)

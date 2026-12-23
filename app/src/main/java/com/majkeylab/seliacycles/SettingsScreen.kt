@@ -83,6 +83,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -543,10 +544,16 @@ private val AppState.shownSignals: CycleSignals
 @Composable
 private fun TimeButton(minute: Int, onChange: (Int) -> Unit) {
     val context = LocalContext.current
-    OutlinedButton(onClick = {
-        android.app.TimePickerDialog(context, { _, hour, chosen -> onChange(hour * 60 + chosen) },
-            minute / 60, minute % 60, android.text.format.DateFormat.is24HourFormat(context)).show()
-    }) {
+    var choosing by remember { mutableStateOf(false) }
+    if (choosing) DisposableEffect(Unit) {
+        val dialog = android.app.TimePickerDialog(context, { _, hour, chosen -> onChange(hour * 60 + chosen) },
+            minute / 60, minute % 60, android.text.format.DateFormat.is24HourFormat(context))
+        dialog.setOnDismissListener { choosing = false }
+        dialog.show()
+        // The platform dialog is not part of the composition, so close it when the app locks.
+        onDispose { dialog.dismiss() }
+    }
+    OutlinedButton(onClick = { choosing = true }) {
         Icon(Icons.Outlined.Timelapse, contentDescription = null)
         Spacer(Modifier.width(8.dp))
         Text(stringResource(R.string.contraception_time, clockTime(minute)))

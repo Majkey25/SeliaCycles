@@ -59,6 +59,17 @@ class ForecastSnapshotPlannerTest {
     }
 
     @Test
+    fun `the saved forecast of a new month includes a signal recorded before it`() {
+        val logs = period(LocalDate.of(2026, 7, 5)) + period(LocalDate.of(2026, 8, 2)) +
+            DayLog(LocalDate.of(2026, 8, 21), ovulationTest = TestResult.POSITIVE)
+        fun september(settings: AppSettings) = ForecastSnapshotPlanner
+            .missingSnapshots(CycleBackup(logs, settings), emptyMap(), LocalDate.of(2026, 9, 1))
+            .firstOrNull { it.month == YearMonth.of(2026, 9) }
+        assertEquals(LocalDate.of(2026, 9, 5), september(AppSettings())?.periodStart)
+        assertEquals(LocalDate.of(2026, 9, 27), september(AppSettings(cycleLengthOverride = 28))?.periodStart)
+    }
+
+    @Test
     fun neverReplacesAnExistingMonthlyBaseline() {
         val month = YearMonth.of(2026, 8)
         val existing = ForecastSnapshot(

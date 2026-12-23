@@ -25,6 +25,8 @@ data class PredictionAccuracySummary(
 )
 
 object CycleAnalysis {
+    internal val PLAUSIBLE_CYCLE_DAYS = 15..90
+
     fun averageRecordedPeriodDays(
         periodStarts: List<LocalDate>,
         bleedingDays: Set<LocalDate>,
@@ -43,7 +45,7 @@ object CycleAnalysis {
 
     fun recentLengths(periodStarts: List<LocalDate>): List<CycleLengthSample> = periodStarts
         .zipWithNext { start, next -> CycleLengthSample(start, ChronoUnit.DAYS.between(start, next).toInt()) }
-        .filter { it.days in 15..90 }
+        .filter { it.days in PLAUSIBLE_CYCLE_DAYS }
         .takeLast(6)
 
     internal fun recentHistory(
@@ -52,7 +54,7 @@ object CycleAnalysis {
         lutealPhaseDays: Int,
         signals: CycleSignals = CycleSignals(lutealPhaseDays),
     ): List<CycleHistorySample> = periodStarts.zipWithNext().mapNotNull { (start, next) ->
-        if (ChronoUnit.DAYS.between(start, next) !in 15L..90L) null
+        if (ChronoUnit.DAYS.between(start, next).toInt() !in PLAUSIBLE_CYCLE_DAYS) null
         else CycleInsights.fertilityForCycle(start, next, signals)?.let { Triple(start, next, it) }
     }.takeLast(6).map { (start, next, fertility) ->
         val cycleDays = ChronoUnit.DAYS.between(start, next).toInt()

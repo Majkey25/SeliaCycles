@@ -45,7 +45,9 @@ class CycleOverviewTest {
         assertEquals(emptyList(), notes(backup(22, 22, 22)), "three cycles are not enough")
         assertEquals(listOf(CycleHealthNote.SHORT_CYCLES), notes(backup(22, 23, 28, 28)))
         assertEquals(listOf(CycleHealthNote.LONG_CYCLES, CycleHealthNote.VARIABLE_CYCLES), notes(backup(40, 28, 41, 28)))
-        assertEquals(listOf(CycleHealthNote.VARIABLE_CYCLES), notes(backup(45, 28, 28, 28)), "one long cycle may be a missed entry")
+        assertEquals(emptyList(), notes(backup(45, 28, 28, 28)), "one long cycle may be a missed entry")
+        assertEquals(emptyList(), notes(backup(28, 28, 300, 28, 28)), "a tracking gap is not a cycle")
+        assertEquals(listOf(CycleHealthNote.VARIABLE_CYCLES), notes(backup(25, 37, 26, 38, 27)))
         assertEquals(listOf(CycleHealthNote.LONG_PERIODS), notes(backup(28, 28, 28, 28, periodDays = 9)))
         val teenager = AppSettings(profile = UserProfile(age = 15))
         assertEquals(emptyList(), notes(backup(22, 23, 28, 28).copy(settings = teenager)))
@@ -68,6 +70,16 @@ class CycleOverviewTest {
         assertEquals(listOf(ReportSymptom(Symptom.CRAMPS, 2, 1), ReportSymptom(Symptom.ACNE, 1, 1)), report.symptoms)
         assertFalse("private" in report.toString())
         assertNull(CycleReport.from(CycleModel(CycleBackup(), referenceDate = start)))
+    }
+
+    @Test
+    fun `report averages leave out tracking gaps and say so`() {
+        val backup = backup(28, 28, 300, 28, 28)
+        val report = assertNotNull(CycleReport.from(CycleModel(backup, referenceDate = backup.logs.maxOf(DayLog::day))))
+        assertEquals(28, report.averageCycle)
+        assertEquals(28, report.longestCycle)
+        assertTrue(report.hasGaps)
+        assertTrue(report.cycles.any { it.cycleDays == 300 }, "the table still shows the recorded dates")
     }
 
     @Test

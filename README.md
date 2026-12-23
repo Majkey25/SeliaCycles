@@ -66,7 +66,7 @@ Without any signals, ovulation is counted back from the next period by the lutea
 
 | Recorded signal | What the app does |
 | --- | --- |
-| Three temperatures above the previous six, the third at least 0.2 °C higher | Places ovulation on the day before the rise |
+| Three temperatures above the previous six, the third at least 0.2 °C higher, and most of the next readings stay high | Places ovulation on the day before the rise |
 | A positive ovulation test, when no temperature rise is found | Places ovulation on the day after the first positive test of the last run |
 | Signals in at least two completed cycles | Uses your median luteal phase for the remaining cycles |
 | A signal in the current cycle | Moves the next period to that ovulation plus the luteal phase |

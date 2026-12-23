@@ -13,7 +13,8 @@ internal object CycleHealth {
         val profile = model.backup.settings.profile
         if (profile.lifeSituation != LifeSituation.REGULAR_CYCLES || profile.age != null && profile.age !in 18..45) return emptyList()
         val starts = model.prediction.periodStarts.filter { it <= model.referenceDate }
-        val cycles = starts.zipWithNext { start, next -> ChronoUnit.DAYS.between(start, next).toInt() }.takeLast(RECENT_CYCLES)
+        val cycles = starts.zipWithNext { start, next -> ChronoUnit.DAYS.between(start, next).toInt() }
+            .filter { it in CycleAnalysis.PLAUSIBLE_CYCLE_DAYS }.takeLast(RECENT_CYCLES)
         if (cycles.size < MIN_CYCLES) return emptyList()
         val confirmed = model.periods.map { period -> period.filter { model.logsByDay[it]?.confirmedBleeding == true } }
             .filter { it.isNotEmpty() }.takeLast(RECENT_CYCLES)
@@ -21,7 +22,10 @@ internal object CycleHealth {
         return buildList {
             if (cycles.count { it < 24 } >= MIN_MATCHES) add(CycleHealthNote.SHORT_CYCLES)
             if (cycles.count { it > 38 } >= MIN_MATCHES) add(CycleHealthNote.LONG_CYCLES)
-            if (cycles.max() - cycles.min() > MAX_VARIATION_DAYS) add(CycleHealthNote.VARIABLE_CYCLES)
+            val sorted = cycles.sorted()
+            // The spread must remain without the single most extreme cycle.
+            val spread = minOf(sorted[sorted.lastIndex - 1] - sorted.first(), sorted.last() - sorted[1])
+            if (spread > MAX_VARIATION_DAYS) add(CycleHealthNote.VARIABLE_CYCLES)
             if (confirmed.count { it > 8 } >= MIN_MATCHES) add(CycleHealthNote.LONG_PERIODS)
         }
     }

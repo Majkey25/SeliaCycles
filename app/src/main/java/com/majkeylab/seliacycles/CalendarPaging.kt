@@ -70,7 +70,7 @@ internal class CalendarTracks(content: CycleContent, showFertility: Boolean, sho
     private val predicted = (estimates.flatMap { estimate ->
         generateSequence(estimate.start) { it.plusDays(1) }.takeWhile { it < estimate.endExclusive }.toList()
     } + content.forecastSnapshots.values.filter {
-        showOriginalForecasts && it.month in recordedMonths &&
+        showOriginalForecasts && (it.month in recordedMonths || it.month < YearMonth.from(content.referenceDate)) &&
             (content.backup.settings.canPredictPeriods || it.periodStart <= content.referenceDate)
     }.flatMap { snapshot ->
         (0L until snapshot.periodLength.toLong()).map(snapshot.periodStart::plusDays)

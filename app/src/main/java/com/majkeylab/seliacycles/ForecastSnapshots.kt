@@ -30,14 +30,21 @@ object ForecastSnapshotPlanner {
     ): List<ForecastSnapshot> {
         if (!backup.settings.canPredictPeriods) return emptyList()
         val currentMonth = YearMonth.from(referenceDate)
+        val signalLength = observedCycleLength(backup, currentMonth.atDay(1))
         // Only bleeding days matter here; most records of a long history are ordinary daily entries.
         val bleeding = backup.logs.filter(DayLog::bleeding).sortedBy(DayLog::day)
         val firstMonth = bleeding.firstOrNull()?.let { YearMonth.from(it.day) } ?: return emptyList()
         return generateSequence(firstMonth) { it.plusMonths(1) }
             .takeWhile { !it.isAfter(currentMonth) }.mapNotNull { month ->
             if (month in existing) return@mapNotNull null
-            snapshotForMonth(backup.settings, bleeding, month, currentMonth)
+            snapshotForMonth(backup.settings, bleeding, month, currentMonth, signalLength.takeIf { month == currentMonth })
         }.toList()
+    }
+
+    /** Save what the app really showed at the start of the month, including a signal in the unfinished cycle. */
+    private fun observedCycleLength(backup: CycleBackup, firstDay: LocalDate): Int? {
+        val known = CycleModel(backup.copy(logs = backup.logs.filter { it.day < firstDay }), referenceDate = firstDay)
+        return known.signals.expectedLength(known.prediction.periodStarts.lastOrNull(), backup.settings)
     }
 
     private fun snapshotForMonth(
@@ -45,6 +52,7 @@ object ForecastSnapshotPlanner {
         bleeding: List<DayLog>,
         month: YearMonth,
         currentMonth: YearMonth,
+        observedCycleLength: Int?,
     ): ForecastSnapshot? {
         val firstDay = month.atDay(1)
         val firstInMonth = bleeding.binarySearchBy(firstDay, selector = DayLog::day).let { if (it < 0) -it - 1 else it }
@@ -59,6 +67,7 @@ object ForecastSnapshotPlanner {
             periodLengthOverride = settings.periodLengthOverride,
             activePeriodStart = settings.activePeriodStart,
             automaticBleedingDays = earlier.filter(DayLog::automaticBleeding).mapTo(mutableSetOf(), DayLog::day),
+            observedCycleLength = observedCycleLength,
         ).monthlyForecasts.first { it.month == month }
         if (forecast.status != ForecastStatus.ESTIMATED) return null
         return ForecastSnapshot(
