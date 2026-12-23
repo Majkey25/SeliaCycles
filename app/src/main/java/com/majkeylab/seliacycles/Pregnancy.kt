@@ -3,7 +3,7 @@ package com.majkeylab.seliacycles
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/** Counted from the first day of the last recorded period, the usual starting point before an ultrasound. */
+/** Completed weeks and days from the first day of the last recorded period, the usual starting point before an ultrasound. */
 internal data class PregnancyProgress(val weeks: Int, val days: Int, val dueDate: LocalDate)
 
 internal object Pregnancy {
@@ -11,11 +11,11 @@ internal object Pregnancy {
     private const val MAX_DAYS = 301
     private const val TEST_VALID_DAYS = 60L
 
-    fun progress(model: CycleModel): PregnancyProgress? {
+    fun progress(model: CycleModel, day: LocalDate = model.referenceDate): PregnancyProgress? {
         if (model.backup.settings.profile.lifeSituation != LifeSituation.PREGNANT) return null
         val start = model.prediction.periodStarts.lastOrNull { it <= model.referenceDate } ?: return null
-        val elapsed = ChronoUnit.DAYS.between(start, model.referenceDate).toInt()
-        return if (elapsed > MAX_DAYS) null else PregnancyProgress(elapsed / 7, elapsed % 7, start.plusDays(DURATION_DAYS))
+        val elapsed = ChronoUnit.DAYS.between(start, day).toInt()
+        return if (elapsed !in 0..MAX_DAYS) null else PregnancyProgress(elapsed / 7, elapsed % 7, start.plusDays(DURATION_DAYS))
     }
 
     /** A positive test makes the running period estimates misleading, so Today offers to pause them. */

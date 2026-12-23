@@ -16,7 +16,6 @@
     <string name="setup_lengths_hint">Nevieš presne? Nechaj zvyčajné hodnoty. Aplikácia ich nahradí podľa tvojich zapísaných cyklov.</string>
     <string name="setup_confirm">Zobraziť môj kalendár</string>
     <string name="setup_import">Mám zálohu</string>
-    <string name="pregnancy_week">%1$d. týždeň + %2$d. deň</string>
     <string name="pregnancy_due">Odhad termínu pôrodu: %1$s</string>
     <string name="pregnancy_note">Počíta sa od prvého dňa poslednej zapísanej menštruácie. Ultrazvuk ho môže spresniť.</string>
     <string name="pregnancy_prompt_title">Zapísala si si pozitívny tehotenský test</string>
@@ -30,7 +29,7 @@
     <string name="cycle_ongoing">Prebieha</string>
     <string name="symptom_peak_day">Najčastejšie %1$d. deň</string>
     <string name="symptom_peak_days">Najčastejšie %1$d. až %2$d. deň</string>
-    <string name="symptom_no_peak">Počas celého cyklu</string>
+    <string name="symptom_no_peak">Bez jasného načasovania</string>
     <string name="symptom_nausea">Nevoľnosť</string>
     <string name="symptom_digestion">Tráviace ťažkosti</string>
     <string name="symptom_dizziness">Závraty</string>
@@ -56,6 +55,7 @@
     <string name="auto_backup_pending">čaká na prvú kópiu</string>
     <string name="auto_backup_failed">posledný pokus zlyhal</string>
     <string name="auto_backup_failed_body">Posledná záloha zlyhala. Skontroluj, či priečinok ešte existuje, alebo vyber iný.</string>
+    <string name="auto_backup_empty">Zatiaľ nie je čo zálohovať.</string>
     <string name="auto_backup_now">Zálohovať teraz</string>
     <string name="auto_backup_change">Zmeniť priečinok alebo heslo</string>
     <string name="auto_backup_saved">Záloha je uložená.</string>
@@ -71,5 +71,6 @@
     <string name="backup_password_wrong">Týmto heslom sa záloha nedá otvoriť.</string>
     <string name="password_show">Zobraziť heslo</string>
     <string name="password_hide">Skryť heslo</string>
+    <plurals name="weeks_value"><item quantity="one">%d týždeň</item><item quantity="few">%d týždne</item><item quantity="many">%d týždňa</item><item quantity="other">%d týždňov</item></plurals>
     <plurals name="symptom_timeline_body"><item quantity="one">Každý štvorček je jeden deň cyklu. Čím je tmavší, tým častejšie sa príznak vrátil. Počíta sa %d posledný cyklus.</item><item quantity="few">Každý štvorček je jeden deň cyklu. Čím je tmavší, tým častejšie sa príznak vrátil. Počítajú sa %d posledné cykly.</item><item quantity="many">Každý štvorček je jeden deň cyklu. Čím je tmavší, tým častejšie sa príznak vrátil. Počíta sa posledného %d cyklu.</item><item quantity="other">Každý štvorček je jeden deň cyklu. Čím je tmavší, tým častejšie sa príznak vrátil. Počíta sa %d posledných cyklov.</item></plurals>
 </resources>

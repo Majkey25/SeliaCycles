@@ -16,7 +16,6 @@
     <string name="setup_lengths_hint">Nie masz pewności? Zostaw typowe wartości. Aplikacja zastąpi je twoimi zapisanymi cyklami.</string>
     <string name="setup_confirm">Pokaż mój kalendarz</string>
     <string name="setup_import">Mam kopię zapasową</string>
-    <string name="pregnancy_week">%1$d. tydzień + %2$d. dzień</string>
     <string name="pregnancy_due">Szacowany termin porodu: %1$s</string>
     <string name="pregnancy_note">Liczone od pierwszego dnia ostatniej zapisanej miesiączki. USG może to zmienić.</string>
     <string name="pregnancy_prompt_title">Zapisano pozytywny test ciążowy</string>
@@ -30,7 +29,7 @@
     <string name="cycle_ongoing">Bieżący cykl</string>
     <string name="symptom_peak_day">Najczęściej %1$d. dnia</string>
     <string name="symptom_peak_days">Najczęściej od %1$d. do %2$d. dnia</string>
-    <string name="symptom_no_peak">Przez cały cykl</string>
+    <string name="symptom_no_peak">Brak wyraźnej pory</string>
     <string name="symptom_nausea">Nudności</string>
     <string name="symptom_digestion">Kłopoty trawienne</string>
     <string name="symptom_dizziness">Zawroty głowy</string>
@@ -56,6 +55,7 @@
     <string name="auto_backup_pending">oczekuje na pierwszą kopię</string>
     <string name="auto_backup_failed">ostatnia próba nie powiodła się</string>
     <string name="auto_backup_failed_body">Ostatnia kopia nie powiodła się. Sprawdź, czy folder nadal istnieje, lub wybierz inny.</string>
+    <string name="auto_backup_empty">Nie ma jeszcze wpisów do zapisania.</string>
     <string name="auto_backup_now">Utwórz teraz</string>
     <string name="auto_backup_change">Zmień folder lub hasło</string>
     <string name="auto_backup_saved">Kopia zapisana.</string>
@@ -71,5 +71,6 @@
     <string name="backup_password_wrong">To hasło nie otwiera kopii.</string>
     <string name="password_show">Pokaż hasło</string>
     <string name="password_hide">Ukryj hasło</string>
+    <plurals name="weeks_value"><item quantity="one">%d tydzień</item><item quantity="few">%d tygodnie</item><item quantity="many">%d tygodni</item><item quantity="other">%d tygodnia</item></plurals>
     <plurals name="symptom_timeline_body"><item quantity="one">Każdy kwadrat to jeden dzień cyklu. Im ciemniejszy, tym częściej objaw wracał. Uwzględniono %d ostatni cykl.</item><item quantity="few">Każdy kwadrat to jeden dzień cyklu. Im ciemniejszy, tym częściej objaw wracał. Uwzględniono %d ostatnie cykle.</item><item quantity="many">Każdy kwadrat to jeden dzień cyklu. Im ciemniejszy, tym częściej objaw wracał. Uwzględniono %d ostatnich cykli.</item><item quantity="other">Każdy kwadrat to jeden dzień cyklu. Im ciemniejszy, tym częściej objaw wracał. Uwzględniono %d ostatniego cyklu.</item></plurals>
 </resources>

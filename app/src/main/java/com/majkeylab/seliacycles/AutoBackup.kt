@@ -18,8 +18,10 @@ import java.io.File
 import java.security.MessageDigest
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Base64
 import java.util.Properties
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,11 +30,22 @@ import kotlinx.coroutines.withContext
 
 internal data class AutoBackupStatus(val folder: String, val lastSuccess: Long?, val failed: Boolean)
 
+internal enum class AutoBackupResult { SAVED, NOTHING_TO_SAVE, FAILED }
+
 /** Own files beyond the newest [KEPT_BACKUPS] of one profile. Other files in the folder are never returned. */
 internal fun expiredBackups(names: List<String>, prefix: String): List<String> = names
     .filter { it.startsWith(prefix) && BACKUP_SUFFIX.matches(it.removePrefix(prefix)) }
     .sortedDescending().drop(KEPT_BACKUPS)
 
+/** Later than every existing copy, even after the phone clock was wrong, so the newest file always sorts last. */
+internal fun nextBackupName(names: Collection<String>, prefix: String, now: LocalDateTime): String {
+    val newest = names.filter { it.startsWith(prefix) && BACKUP_SUFFIX.matches(it.removePrefix(prefix)) }.maxOrNull()
+        ?.let { runCatching { LocalDateTime.parse(it.removePrefix(prefix).substringBefore('.'), TIMESTAMP) }.getOrNull() }
+    val time = if (newest != null && newest >= now.truncatedTo(ChronoUnit.SECONDS)) newest.plusSeconds(1) else now
+    return prefix + time.format(TIMESTAMP) + "." + BackupCrypto.EXTENSION
+}
+
+private val TIMESTAMP = DateTimeFormatter.ofPattern("uuuu-MM-dd-HHmmss")
 private val BACKUP_SUFFIX = Regex("""\d{4}-\d{2}-\d{2}-\d{6}\.${BackupCrypto.EXTENSION}""")
 private const val KEPT_BACKUPS = 3
 
@@ -50,10 +63,13 @@ internal object AutoBackup {
     fun load(context: Context) = synchronized(lock) { publish(read(context)) }
 
     fun enable(context: Context, folder: Uri, key: BackupKey) = synchronized(lock) {
-        read(context)?.getProperty(FOLDER)?.takeIf { it != folder.toString() }?.let { release(context, it.toUri()) }
+        val previous = readFile(context)
+        previous?.getProperty(FOLDER)?.takeIf { it != folder.toString() }?.let { release(context, it.toUri()) }
         context.contentResolver.takePersistableUriPermission(folder, FOLDER_ACCESS)
         write(context, Properties().apply {
             setProperty(FOLDER, folder.toString())
+            // Another phone or an earlier installation can use the same folder. Its copies belong to it.
+            setProperty(INSTALLATION, previous?.getProperty(INSTALLATION) ?: UUID.randomUUID().toString().take(8))
             // The records in this app's private storage are readable to the same reader, so the key adds no exposure.
             setProperty(SALT, key.salt.encoded())
             setProperty(ITERATIONS, key.iterations.toString())
@@ -66,51 +82,54 @@ internal object AutoBackup {
 
     fun disable(context: Context) = synchronized(lock) {
         WorkManager.getInstance(context).cancelUniqueWork(WORK)
-        read(context)?.getProperty(FOLDER)?.let { release(context, it.toUri()) }
-        file(context).delete()
-        publish(null)
+        val previous = read(context) ?: return@synchronized
+        release(context, previous.getProperty(FOLDER).toUri())
+        write(context, Properties().apply { setProperty(INSTALLATION, previous.getProperty(INSTALLATION)) })
     }
 
-    /** Writes each calendar that changed since its last copy. Returns whether every calendar is safely stored. */
-    fun run(context: Context, force: Boolean = false): Boolean = synchronized(lock) {
-        val state = read(context) ?: return@synchronized false
-        val folder = state.getProperty(FOLDER).toUri()
-        val key = BackupKey(state.getProperty(SALT).decoded(), state.getProperty(ITERATIONS).toInt(), state.getProperty(SECRET).decoded())
-        val failure = runCatching {
-            synchronized(LocalProfiles.lock) { LocalProfiles(context).profiles() }.forEach { profile ->
-                val transfer = synchronized(LocalProfiles.lock) {
-                    if (!context.getDatabasePath(profileDatabaseName(profile.id)).exists()) return@forEach
-                    CycleStore(context, profile.id).use { SeliaTransfer(it.load(), it.loadForecastSnapshots()) }
-                }
-                if (transfer.backup.logs.isEmpty()) return@forEach
-                val fingerprint = MessageDigest.getInstance("SHA-256").digest(SeliaBackupCodec.encode(transfer)).encoded()
-                val prefix = filePrefix(profile.id)
-                if (!force && state.getProperty(FINGERPRINT + profile.id) == fingerprint && names(context, folder).values.any { it.startsWith(prefix) }) {
-                    return@forEach
-                }
-                val archive = ByteArrayOutputStream().also { MyCalendarExporter(context).write(transfer, it) }.toByteArray()
-                store(context, folder, prefix + LocalDateTime.now().format(TIMESTAMP) + "." + BackupCrypto.EXTENSION,
-                    BackupCrypto.encrypt(archive, key))
-                // Remove an old copy only after the new one is complete.
-                val files = names(context, folder)
-                val expired = expiredBackups(files.values.toList(), prefix).toSet()
-                files.filterValues(expired::contains).keys.forEach { DocumentsContract.deleteDocument(context.contentResolver, it) }
-                state.setProperty(FINGERPRINT + profile.id, fingerprint)
-            }
-        }.exceptionOrNull()
-        if (failure == null) {
-            state.setProperty(LAST_SUCCESS, System.currentTimeMillis().toString())
-            state.remove(FAILED)
-        } else {
-            Log.e("SeliaCycles", "Automatic backup failed (${failure.javaClass.simpleName})")
-            state.setProperty(FAILED, "true")
+    /** Writes each calendar that changed since its last copy. One unreadable calendar does not stop the others. */
+    fun run(context: Context, force: Boolean = false): AutoBackupResult = synchronized(lock) {
+        val state = read(context) ?: return@synchronized AutoBackupResult.FAILED
+        val results = runCatching { synchronized(LocalProfiles.lock) { LocalProfiles(context).profiles() } }.fold(
+            onSuccess = { profiles -> profiles.map { profile -> runCatching { backUp(context, state, profile.id, force) } } },
+            onFailure = { listOf(Result.failure(it)) },
+        )
+        val failures = results.mapNotNull { it.exceptionOrNull() }
+        failures.forEach { Log.e("SeliaCycles", "Automatic backup failed (${it.javaClass.simpleName})") }
+        val result = when {
+            failures.isNotEmpty() -> AutoBackupResult.FAILED
+            results.none { it.getOrThrow() } -> AutoBackupResult.NOTHING_TO_SAVE
+            else -> AutoBackupResult.SAVED
         }
+        if (result == AutoBackupResult.SAVED) state.setProperty(LAST_SUCCESS, System.currentTimeMillis().toString())
+        if (result == AutoBackupResult.FAILED) state.setProperty(FAILED, "true") else state.remove(FAILED)
         write(context, state)
-        failure == null
+        result
     }
 
-    private fun filePrefix(profileId: String) =
-        "Selia-Cycles-auto-${if (profileId == LocalProfiles.DEFAULT_ID) "main" else profileId.take(8)}-"
+    /** Returns whether the folder now holds a current copy; false when the calendar has no records yet. */
+    private fun backUp(context: Context, state: Properties, profileId: String, force: Boolean): Boolean {
+        val folder = state.getProperty(FOLDER).toUri()
+        val transfer = synchronized(LocalProfiles.lock) {
+            if (!context.getDatabasePath(profileDatabaseName(profileId)).exists()) return false
+            CycleStore(context, profileId).use { SeliaTransfer(it.load(), it.loadForecastSnapshots()) }
+        }
+        if (transfer.backup.logs.isEmpty()) return false
+        val prefix = "Selia-Cycles-auto-${state.getProperty(INSTALLATION)}-" +
+            "${if (profileId == LocalProfiles.DEFAULT_ID) "main" else profileId.take(8)}-"
+        val fingerprint = MessageDigest.getInstance("SHA-256").digest(SeliaBackupCodec.encode(transfer)).encoded()
+        val before = names(context, folder).values
+        if (!force && state.getProperty(FINGERPRINT + profileId) == fingerprint && before.any { it.startsWith(prefix) }) return true
+        val key = BackupKey(state.getProperty(SALT).decoded(), state.getProperty(ITERATIONS).toInt(), state.getProperty(SECRET).decoded())
+        val archive = ByteArrayOutputStream().also { MyCalendarExporter(context).write(transfer, it) }.toByteArray()
+        store(context, folder, nextBackupName(before, prefix, LocalDateTime.now()), BackupCrypto.encrypt(archive, key))
+        state.setProperty(FINGERPRINT + profileId, fingerprint)
+        // Remove an old copy only after the new one is complete.
+        val files = names(context, folder)
+        val expired = expiredBackups(files.values.toList(), prefix).toSet()
+        files.filterValues(expired::contains).keys.forEach { DocumentsContract.deleteDocument(context.contentResolver, it) }
+        return true
+    }
 
     private fun store(context: Context, folder: Uri, name: String, bytes: ByteArray) {
         val parent = DocumentsContract.buildDocumentUriUsingTree(folder, DocumentsContract.getTreeDocumentId(folder))
@@ -142,7 +161,10 @@ internal object AutoBackup {
 
     private fun file(context: Context) = AtomicFile(File(context.noBackupFilesDir, "auto-backup.properties"))
 
-    private fun read(context: Context): Properties? = file(context).takeIf { it.baseFile.exists() }
+    /** Null while automatic backup is off. */
+    private fun read(context: Context): Properties? = readFile(context)?.takeIf { it.getProperty(FOLDER) != null }
+
+    private fun readFile(context: Context): Properties? = file(context).takeIf { it.baseFile.exists() }
         ?.let { file -> Properties().apply { file.openRead().use(::load) } }
 
     private fun write(context: Context, state: Properties) {
@@ -159,7 +181,7 @@ internal object AutoBackup {
     }
 
     private fun publish(state: Properties?) {
-        _status.value = state?.let {
+        _status.value = state?.takeIf { it.getProperty(FOLDER) != null }?.let {
             AutoBackupStatus(
                 folder = DocumentsContract.getTreeDocumentId(it.getProperty(FOLDER).toUri()).substringAfter(':')
                     .removePrefix("/storage/emulated/0/").ifBlank { "/" },
@@ -174,6 +196,7 @@ internal object AutoBackup {
 
     private const val WORK = "selia-cycles-auto-backup"
     private const val FOLDER = "folder"
+    private const val INSTALLATION = "installation"
     private const val SALT = "salt"
     private const val ITERATIONS = "iterations"
     private const val SECRET = "secret"
@@ -181,7 +204,6 @@ internal object AutoBackup {
     private const val FAILED = "failed"
     private const val FINGERPRINT = "fingerprint_"
     private const val FOLDER_ACCESS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-    private val TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss")
 }
 
 class AutoBackupWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {

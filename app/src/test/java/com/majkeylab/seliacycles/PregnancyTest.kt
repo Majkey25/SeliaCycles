@@ -19,6 +19,9 @@ class PregnancyTest {
         assertNull(progress(start.plusDays(59), LifeSituation.REGULAR_CYCLES))
         assertNull(progress(start.plusDays(59), logs = emptyList()))
         assertNull(progress(start.plusDays(302)), "an old period is not a starting point")
+        val pregnant = CycleModel(CycleBackup(period, AppSettings(profile = UserProfile(lifeSituation = LifeSituation.PREGNANT))), referenceDate = start.plusDays(59))
+        assertEquals(7 to 0, Pregnancy.progress(pregnant, start.plusDays(49))?.let { it.weeks to it.days }, "a selected earlier day")
+        assertNull(Pregnancy.progress(pregnant, start.minusDays(1)))
     }
 
     @Test

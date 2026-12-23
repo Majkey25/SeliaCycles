@@ -16,7 +16,6 @@
     <string name="setup_lengths_hint">Not sure? Leave the usual values. The app replaces them with your recorded cycles.</string>
     <string name="setup_confirm">Show my calendar</string>
     <string name="setup_import">I have a backup</string>
-    <string name="pregnancy_week">Week %1$d, day %2$d</string>
     <string name="pregnancy_due">Estimated due date: %1$s</string>
     <string name="pregnancy_note">Counted from the first day of your last recorded period. An ultrasound can change it.</string>
     <string name="pregnancy_prompt_title">You recorded a positive pregnancy test</string>
@@ -30,7 +29,7 @@
     <string name="cycle_ongoing">Current cycle</string>
     <string name="symptom_peak_day">Mostly on day %1$d</string>
     <string name="symptom_peak_days">Mostly on days %1$d to %2$d</string>
-    <string name="symptom_no_peak">Throughout the cycle</string>
+    <string name="symptom_no_peak">No clear timing</string>
     <string name="symptom_nausea">Nausea</string>
     <string name="symptom_digestion">Digestive trouble</string>
     <string name="symptom_dizziness">Dizziness</string>
@@ -56,6 +55,7 @@
     <string name="auto_backup_pending">waiting for the first copy</string>
     <string name="auto_backup_failed">last attempt failed</string>
     <string name="auto_backup_failed_body">The last backup failed. Check that the folder still exists, or choose another one.</string>
+    <string name="auto_backup_empty">There are no records to back up yet.</string>
     <string name="auto_backup_now">Back up now</string>
     <string name="auto_backup_change">Change folder or password</string>
     <string name="auto_backup_saved">Backup saved.</string>
@@ -71,5 +71,6 @@
     <string name="backup_password_wrong">This password does not open the backup.</string>
     <string name="password_show">Show password</string>
     <string name="password_hide">Hide password</string>
+    <plurals name="weeks_value"><item quantity="one">%d week</item><item quantity="other">%d weeks</item></plurals>
     <plurals name="symptom_timeline_body"><item quantity="one">Each square is one cycle day. The darker it is, the more often the symptom came back in the last %d cycle.</item><item quantity="other">Each square is one cycle day. The darker it is, the more often the symptom came back in the last %d cycles.</item></plurals>
 </resources>

@@ -16,7 +16,6 @@
     <string name="setup_lengths_hint">Nicht sicher? Lass die üblichen Werte stehen. Die App ersetzt sie durch deine erfassten Zyklen.</string>
     <string name="setup_confirm">Meinen Kalender anzeigen</string>
     <string name="setup_import">Ich habe eine Sicherung</string>
-    <string name="pregnancy_week">Woche %1$d + Tag %2$d</string>
     <string name="pregnancy_due">Voraussichtlicher Geburtstermin: %1$s</string>
     <string name="pregnancy_note">Berechnet ab dem ersten Tag deiner letzten erfassten Periode. Ein Ultraschall kann ihn ändern.</string>
     <string name="pregnancy_prompt_title">Du hast einen positiven Schwangerschaftstest erfasst</string>
@@ -30,7 +29,7 @@
     <string name="cycle_ongoing">Aktueller Zyklus</string>
     <string name="symptom_peak_day">Meist an Tag %1$d</string>
     <string name="symptom_peak_days">Meist an Tag %1$d bis %2$d</string>
-    <string name="symptom_no_peak">Über den ganzen Zyklus</string>
+    <string name="symptom_no_peak">Kein klarer Zeitpunkt</string>
     <string name="symptom_nausea">Übelkeit</string>
     <string name="symptom_digestion">Verdauungsbeschwerden</string>
     <string name="symptom_dizziness">Schwindel</string>
@@ -56,6 +55,7 @@
     <string name="auto_backup_pending">wartet auf die erste Kopie</string>
     <string name="auto_backup_failed">letzter Versuch fehlgeschlagen</string>
     <string name="auto_backup_failed_body">Die letzte Sicherung ist fehlgeschlagen. Prüfe, ob der Ordner noch existiert, oder wähle einen anderen.</string>
+    <string name="auto_backup_empty">Es gibt noch keine Einträge zum Sichern.</string>
     <string name="auto_backup_now">Jetzt sichern</string>
     <string name="auto_backup_change">Ordner oder Passwort ändern</string>
     <string name="auto_backup_saved">Sicherung gespeichert.</string>
@@ -71,5 +71,6 @@
     <string name="backup_password_wrong">Dieses Passwort öffnet die Sicherung nicht.</string>
     <string name="password_show">Passwort anzeigen</string>
     <string name="password_hide">Passwort verbergen</string>
+    <plurals name="weeks_value"><item quantity="one">%d Woche</item><item quantity="other">%d Wochen</item></plurals>
     <plurals name="symptom_timeline_body"><item quantity="one">Jedes Quadrat ist ein Zyklustag. Je dunkler es ist, desto öfter kam das Symptom im letzten %d Zyklus zurück.</item><item quantity="other">Jedes Quadrat ist ein Zyklustag. Je dunkler es ist, desto öfter kam das Symptom in den letzten %d Zyklen zurück.</item></plurals>
 </resources>

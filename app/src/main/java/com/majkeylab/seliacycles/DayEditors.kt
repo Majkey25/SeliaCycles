@@ -493,32 +493,37 @@ internal fun DayLogSheet(
     saveFailed: Boolean,
     onRetryLoad: (() -> Unit)?,
     onDismiss: () -> Unit,
-    onSave: (DayLog) -> Unit,
+    /** [contraceptionChosen] is false when the entry only repeats the stored contraception answer. */
+    onSave: (log: DayLog, contraceptionChosen: Boolean) -> Unit,
 ) {
     val busy = isBusy()
     val editable = !busy && onRetryLoad == null
     fun edit(change: () -> Unit) { if (!isBusy() && onRetryLoad == null) change() }
-    var flow by rememberSaveable(day, initial) { mutableStateOf(initial?.flow?.takeIf { initial.bleeding } ?: Flow.UNKNOWN) }
-    var spotting by rememberSaveable(day, initial) { mutableStateOf(initial?.spotting == true) }
-    var mood by rememberSaveable(day, initial) { mutableStateOf(initial?.mood) }
-    var symptoms by rememberSaveable(day, initial) { mutableStateOf(initial?.symptoms.orEmpty()) }
-    var note by rememberSaveable(day, initial) { mutableStateOf(initial?.note.orEmpty()) }
+    // Drafts belong to the day, not to the stored entry: a notification button can change that entry behind this sheet.
+    var flow by rememberSaveable(day) { mutableStateOf(initial?.flow?.takeIf { initial.bleeding } ?: Flow.UNKNOWN) }
+    var spotting by rememberSaveable(day) { mutableStateOf(initial?.spotting == true) }
+    var mood by rememberSaveable(day) { mutableStateOf(initial?.mood) }
+    var symptoms by rememberSaveable(day) { mutableStateOf(initial?.symptoms.orEmpty()) }
+    var note by rememberSaveable(day) { mutableStateOf(initial?.note.orEmpty()) }
     var showMore by rememberSaveable(day) { mutableStateOf(mode == UiMode.DETAILED) }
-    var weight by rememberSaveable(day, initial) { mutableStateOf(initial?.weightKg?.toString().orEmpty()) }
-    var temperature by rememberSaveable(day, initial) { mutableStateOf(initial?.temperatureC?.toString().orEmpty()) }
-    var sleep by rememberSaveable(day, initial) { mutableStateOf(initial?.sleepHours?.toString().orEmpty()) }
-    var intimacy by rememberSaveable(day, initial) { mutableStateOf(initial?.intimacy) }
-    var cervicalMucus by rememberSaveable(day, initial) { mutableStateOf(initial?.cervicalMucus) }
-    var ovulationTest by rememberSaveable(day, initial) { mutableStateOf(initial?.ovulationTest) }
-    var pregnancyTest by rememberSaveable(day, initial) { mutableStateOf(initial?.pregnancyTest) }
-    var painLevel by rememberSaveable(day, initial) { mutableStateOf(initial?.painLevel) }
-    var energy by rememberSaveable(day, initial) { mutableStateOf(initial?.energy) }
-    var stress by rememberSaveable(day, initial) { mutableStateOf(initial?.stress) }
-    var activity by rememberSaveable(day, initial) { mutableStateOf(initial?.activity) }
-    var medication by rememberSaveable(day, initial) { mutableStateOf(initial?.medication) }
-    var contraception by rememberSaveable(day, initial) { mutableStateOf(initial?.contraception) }
-    var tags by rememberSaveable(day, initial) { mutableStateOf(initial?.tags.orEmpty().toList()) }
-    var newTag by rememberSaveable(day, initial) { mutableStateOf("") }
+    var weight by rememberSaveable(day) { mutableStateOf(initial?.weightKg?.toString().orEmpty()) }
+    var temperature by rememberSaveable(day) { mutableStateOf(initial?.temperatureC?.toString().orEmpty()) }
+    var sleep by rememberSaveable(day) { mutableStateOf(initial?.sleepHours?.toString().orEmpty()) }
+    var intimacy by rememberSaveable(day) { mutableStateOf(initial?.intimacy) }
+    var cervicalMucus by rememberSaveable(day) { mutableStateOf(initial?.cervicalMucus) }
+    var ovulationTest by rememberSaveable(day) { mutableStateOf(initial?.ovulationTest) }
+    var pregnancyTest by rememberSaveable(day) { mutableStateOf(initial?.pregnancyTest) }
+    var painLevel by rememberSaveable(day) { mutableStateOf(initial?.painLevel) }
+    var energy by rememberSaveable(day) { mutableStateOf(initial?.energy) }
+    var stress by rememberSaveable(day) { mutableStateOf(initial?.stress) }
+    var activity by rememberSaveable(day) { mutableStateOf(initial?.activity) }
+    var medication by rememberSaveable(day) { mutableStateOf(initial?.medication) }
+    var contraceptionChoice by rememberSaveable(day) { mutableStateOf<ContraceptionStatus?>(null) }
+    var contraceptionChosen by rememberSaveable(day) { mutableStateOf(false) }
+    // Until the user answers here, the newest stored answer counts.
+    val contraception = if (contraceptionChosen) contraceptionChoice else initial?.contraception
+    var tags by rememberSaveable(day) { mutableStateOf(initial?.tags.orEmpty().toList()) }
+    var newTag by rememberSaveable(day) { mutableStateOf("") }
     var confirmDelete by rememberSaveable(day) { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable(day) { mutableStateOf(false) }
     val weightValue = parseDecimal(weight)
@@ -597,7 +602,10 @@ internal fun DayLogSheet(
                 if (usesContraception || contraception != null) {
                     ChoiceRow(R.string.contraception_tracker, contraceptionStatusLabels, contraception,
                         icon = Icons.Outlined.Medication, enabled = editable && day <= LocalDate.now()) {
-                        edit { contraception = it.takeUnless { contraception == it } }
+                        edit {
+                            contraceptionChoice = it.takeUnless { contraception == it }
+                            contraceptionChosen = true
+                        }
                     }
                 }
                 if (initial?.bleeding == true) {
@@ -758,14 +766,14 @@ internal fun DayLogSheet(
                     }
                 }
                 TextButton(onClick = requestDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) }
-                Button(onClick = { draftLog()?.let(onSave) }, enabled = canSave && editable) { Text(stringResource(R.string.save)) }
+                Button(onClick = { draftLog()?.let { onSave(it, contraceptionChosen) } }, enabled = canSave && editable) { Text(stringResource(R.string.save)) }
             }
         }
     }
     if (confirmDelete) DeleteInformationDialog(
         dateLabel = dateLabel,
         onCancel = { confirmDelete = false },
-        onConfirm = { confirmDelete = false; onSave(DayLog(day).preservePeriodFrom(initial)) },
+        onConfirm = { confirmDelete = false; onSave(DayLog(day).preservePeriodFrom(initial), true) },
     )
     if (confirmDiscard) DiscardChangesDialog(
         onKeepEditing = { confirmDiscard = false },

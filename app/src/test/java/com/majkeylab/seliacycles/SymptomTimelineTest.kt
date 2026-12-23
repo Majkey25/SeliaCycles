@@ -42,6 +42,17 @@ class SymptomTimelineTest {
     }
 
     @Test
+    fun `days filled by one cycle only are not named as a pattern`() {
+        val logs = cycles(3) { cycle, offset ->
+            DayLog(cycle.plusDays(offset), bleeding = offset < 4, flow = if (offset < 4) Flow.LIGHT else Flow.NONE,
+                symptoms = if (cycle == start && offset < 3 || cycle == start.plusDays(28) && offset == 20L) setOf(Symptom.CRAMPS) else emptySet())
+        }
+        val row = assertNotNull(SymptomTimeline.of(CycleModel(CycleBackup(logs), referenceDate = start.plusDays(83)))).rows.single()
+        assertEquals(listOf(4, 2), listOf(row.records, row.cycles))
+        assertNull(row.peak)
+    }
+
+    @Test
     fun `a single cycle or a rare symptom shows nothing`() {
         fun timeline(count: Int, symptomCycles: Int) = SymptomTimeline.of(CycleModel(CycleBackup(cycles(count) { cycle, offset ->
             DayLog(cycle.plusDays(offset), bleeding = offset < 4, flow = if (offset < 4) Flow.LIGHT else Flow.NONE,

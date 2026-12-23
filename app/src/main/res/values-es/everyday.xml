@@ -16,7 +16,6 @@
     <string name="setup_lengths_hint">¿No lo sabes? Deja los valores habituales. La aplicación los sustituirá por tus ciclos registrados.</string>
     <string name="setup_confirm">Ver mi calendario</string>
     <string name="setup_import">Tengo una copia de seguridad</string>
-    <string name="pregnancy_week">Semana %1$d + día %2$d</string>
     <string name="pregnancy_due">Fecha estimada de parto: %1$s</string>
     <string name="pregnancy_note">Se cuenta desde el primer día de tu último periodo registrado. Una ecografía puede cambiarla.</string>
     <string name="pregnancy_prompt_title">Has registrado una prueba de embarazo positiva</string>
@@ -30,7 +29,7 @@
     <string name="cycle_ongoing">Ciclo actual</string>
     <string name="symptom_peak_day">Sobre todo el día %1$d</string>
     <string name="symptom_peak_days">Sobre todo del día %1$d al %2$d</string>
-    <string name="symptom_no_peak">Durante todo el ciclo</string>
+    <string name="symptom_no_peak">Sin momento claro</string>
     <string name="symptom_nausea">Náuseas</string>
     <string name="symptom_digestion">Problemas digestivos</string>
     <string name="symptom_dizziness">Mareos</string>
@@ -56,6 +55,7 @@
     <string name="auto_backup_pending">a la espera de la primera copia</string>
     <string name="auto_backup_failed">el último intento falló</string>
     <string name="auto_backup_failed_body">La última copia falló. Comprueba que la carpeta siga existiendo o elige otra.</string>
+    <string name="auto_backup_empty">Todavía no hay registros que copiar.</string>
     <string name="auto_backup_now">Copiar ahora</string>
     <string name="auto_backup_change">Cambiar carpeta o contraseña</string>
     <string name="auto_backup_saved">Copia guardada.</string>
@@ -71,5 +71,6 @@
     <string name="backup_password_wrong">Esta contraseña no abre la copia.</string>
     <string name="password_show">Mostrar contraseña</string>
     <string name="password_hide">Ocultar contraseña</string>
+    <plurals name="weeks_value"><item quantity="one">%d semana</item><item quantity="many">%d semanas</item><item quantity="other">%d semanas</item></plurals>
     <plurals name="symptom_timeline_body"><item quantity="one">Cada cuadrado es un día del ciclo. Cuanto más oscuro, más veces volvió el síntoma en el último %d ciclo.</item><item quantity="many">Cada cuadrado es un día del ciclo. Cuanto más oscuro, más veces volvió el síntoma en los últimos %d ciclos.</item><item quantity="other">Cada cuadrado es un día del ciclo. Cuanto más oscuro, más veces volvió el síntoma en los últimos %d ciclos.</item></plurals>
 </resources>

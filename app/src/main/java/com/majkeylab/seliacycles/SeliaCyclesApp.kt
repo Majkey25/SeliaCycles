@@ -65,7 +65,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -93,7 +93,7 @@ private enum class DaySheetMode { OVERVIEW, PERIOD, DETAILS }
 private enum class BackupDialog { EXPORT, AUTOMATIC }
 
 /** From this width the navigation moves to the side and Today uses two columns. */
-private const val WIDE_LAYOUT_DP = 600
+private val WIDE_LAYOUT = 600.dp
 
 @Composable
 fun SeliaCyclesApp(
@@ -125,9 +125,10 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var selfCareDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     var calendarTargetDay by remember { mutableStateOf<LocalDate?>(null) }
-    // Null follows today, also after midnight.
     var chosenDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
-    val shownDay = chosenDay ?: state.referenceDate
+    var chosenOn by rememberSaveable { mutableStateOf<LocalDate?>(null) }
+    // A choice made yesterday must not collect today's entries.
+    val shownDay = chosenDay?.takeIf { chosenOn == state.referenceDate } ?: state.referenceDate
     var phaseDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     var settingsPage by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
     var backupDialog by rememberSaveable { mutableStateOf<BackupDialog?>(null) }
@@ -135,8 +136,8 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
     val tracks = remember(state.content, state.showFertility) { CalendarTracks(state.content, state.showFertility) }
     val autoBackup by viewModel.autoBackup.collectAsStateWithLifecycle()
     val undo by viewModel.undo.collectAsStateWithLifecycle()
-    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_LAYOUT_DP
-    BackHandler(enabled = screen != Screen.TODAY || chosenDay != null) {
+    val wide = LocalWindowInfo.current.containerDpSize.width >= WIDE_LAYOUT
+    BackHandler(enabled = screen != Screen.TODAY || shownDay != state.referenceDate) {
         if (screen == Screen.TODAY) chosenDay = null else screen = Screen.TODAY
     }
     val widgetDestination by viewModel.calendarDestination.collectAsStateWithLifecycle()
@@ -281,7 +282,10 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                     screenStates.SaveableStateProvider(shown.name) {
                     when (shown) {
                         Screen.TODAY -> TodayScreen(state, tracks, shownDay, autoBackup?.failed == true, wide, TodayActions(
-                            selectDay = { chosenDay = it.takeIf { day -> day != state.referenceDate } },
+                            selectDay = {
+                                chosenDay = it.takeIf { day -> day != state.referenceDate }
+                                chosenOn = state.referenceDate
+                            },
                             openDay = {
                                 selectedDay = it
                                 daySheetMode = DaySheetMode.OVERVIEW
@@ -459,7 +463,7 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                     saveFailed = saveFailed,
                     onRetryLoad = if (state.loadFailed) viewModel::retryLoad else null,
                     onDismiss = closeEditor,
-                    onSave = { saveEditor { viewModel.saveLog(it) } },
+                    onSave = { log, contraceptionChosen -> saveEditor { viewModel.saveLog(log, contraceptionChosen) } },
                 )
             }
         }

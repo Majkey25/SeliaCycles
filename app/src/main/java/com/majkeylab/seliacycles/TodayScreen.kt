@@ -241,7 +241,7 @@ private fun FirstCycleSetup(state: AppState, onSetUp: (LocalDate, Int, Int) -> U
 @Composable
 private fun TodaySummary(state: AppState, day: LocalDate, phase: String?, timing: String?) {
     val settings = state.backup.settings
-    val pregnancy = remember(state.content) { Pregnancy.progress(state.content.model) }
+    val pregnancy = remember(state.content, day) { Pregnancy.progress(state.content.model, day) }
     val locale = currentLocale()
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val paused = settings.predictionsEnabled && !settings.canPredictPeriods
@@ -260,7 +260,8 @@ private fun TodaySummary(state: AppState, day: LocalDate, phase: String?, timing
         phase?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
         timing?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         pregnancy?.let {
-            Text(stringResource(R.string.pregnancy_week, it.weeks, it.days), style = MaterialTheme.typography.titleLarge)
+            Text(pluralStringResource(R.plurals.weeks_value, it.weeks, it.weeks) + " + " +
+                pluralStringResource(R.plurals.days_value, it.days, it.days), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.pregnancy_due,
                 it.dueDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale))))
             Text(stringResource(R.string.pregnancy_note), style = MaterialTheme.typography.bodySmall,

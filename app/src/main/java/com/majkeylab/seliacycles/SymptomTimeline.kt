@@ -14,7 +14,7 @@ internal data class SymptomRow(
     val cyclesPerDay: List<Int>,
     val records: Int,
     val cycles: Int,
-    /** Up to three neighbouring cycle days, one-based, or null when the records are spread over the cycle. */
+    /** Up to three neighbouring cycle days, one-based, or null when most records lie elsewhere. */
     val peak: IntRange?,
 )
 
@@ -29,7 +29,7 @@ internal data class SymptomTimeline(val cycles: Int, val rows: List<SymptomRow>)
         private const val MIN_RECORDS = 3
         private const val MIN_CYCLES = 2
         private const val PEAK_DAYS = 3
-        private const val PEAK_SHARE = 0.4
+        private const val PEAK_SHARE = 0.5
 
         /** Null until something repeats in at least two cycles. */
         fun of(model: CycleModel): SymptomTimeline? {
@@ -57,8 +57,9 @@ internal data class SymptomTimeline(val cycles: Int, val rows: List<SymptomRow>)
                     (first until minOf(first + PEAK_DAYS, length)).sumOf(perDay::get)
                 }
                 val busy = (window until minOf(window + PEAK_DAYS, length)).filter { perDay[it] > 0 }
-                // Even random records have a busiest spot. It is named only when it holds a large part of them.
-                val concentrated = busy.sumOf(perDay::get) >= found.size * PEAK_SHARE
+                // Even random records have a busiest spot. It is named only when it holds most of them and more than one cycle.
+                val inWindow = found.filter { (_, offset) -> offset in busy }
+                val concentrated = inWindow.size > found.size * PEAK_SHARE && inWindow.distinctBy { it.first }.size >= MIN_CYCLES
                 SymptomRow(key, perDay.toList(), found.size, inCycles, if (concentrated) busy.first() + 1..busy.last() + 1 else null)
             }.sortedByDescending(SymptomRow::records).take(MAX_ROWS)
             return if (rows.isEmpty()) null else SymptomTimeline(cycles.size, rows)

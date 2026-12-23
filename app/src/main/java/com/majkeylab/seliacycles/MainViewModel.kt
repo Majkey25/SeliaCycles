@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
@@ -47,7 +48,8 @@ data class PeriodUndo(
     val profileId: String,
     val before: Map<java.time.LocalDate, BleedingState>,
     val after: Map<java.time.LocalDate, BleedingState>,
-    val previousActiveStart: java.time.LocalDate?,
+    val activeStartBefore: java.time.LocalDate?,
+    val activeStartAfter: java.time.LocalDate?,
 )
 
 /** A protected backup that waits for its password. */
@@ -214,8 +216,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (revision == storeRevision) reload(if (result.isFailure) R.string.operation_failed else null, revision)
     }
 
-    fun saveLog(log: DayLog) = runStoreAction {
-        store.saveLog(log)
+    /** Without a choice in the editor the stored contraception answer stays, because a notification can add it meanwhile. */
+    fun saveLog(log: DayLog, contraceptionChosen: Boolean = true) = runStoreAction {
+        store.updateLog(log.day) { stored -> if (contraceptionChosen) log else log.copy(contraception = stored.contraception) }
     }.also { editorSaveResult = it }
 
     /** One-tap entries. The change applies to the stored day, so quick consecutive taps add up. */
@@ -232,15 +235,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** One tap writes several days, so every such change can be taken back. */
     private fun changePeriod(change: (CycleBackup) -> Pair<List<DayLog>, java.time.LocalDate?>) = viewModelScope.async {
         var undo: PeriodUndo? = null
+        _undo.value = null
         val saved = runStoreAction {
             val backup = store.load()
             val (logs, activeStart) = change(backup)
             store.savePeriodState(logs, backup.settings.copy(activePeriodStart = activeStart))
             val before = PeriodActions.bleedingBefore(backup.logs, logs)
             val after = logs.associateBy(DayLog::day)
-            undo = PeriodUndo(profile.id, before, before.mapValues { (day, _) -> BleedingState.of(after[day]) }, backup.settings.activePeriodStart)
+            undo = PeriodUndo(profile.id, before, before.mapValues { (day, _) -> BleedingState.of(after[day]) },
+                backup.settings.activePeriodStart, activeStart)
         }.await()
-        if (saved) _undo.value = undo?.takeIf { it.before.isNotEmpty() }
+        // A quick next entry replaces the result of this one, but the period is stored and can still be taken back.
+        _undo.value = undo?.takeIf { it.before.isNotEmpty() }
         saved
     }
 
@@ -250,9 +256,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         runStoreAction {
             val backup = store.load()
             val current = backup.logs.associateBy(DayLog::day)
-            check(undo.after.all { (day, state) -> BleedingState.of(current[day]) == state }) { "The period changed again" }
+            check(backup.settings.activePeriodStart == undo.activeStartAfter &&
+                undo.after.all { (day, state) -> BleedingState.of(current[day]) == state }) { "The period changed again" }
             store.savePeriodState(PeriodActions.restoreBleeding(backup.logs, undo.before),
-                backup.settings.copy(activePeriodStart = undo.previousActiveStart))
+                backup.settings.copy(activePeriodStart = undo.activeStartBefore))
         }
     }
 
@@ -273,6 +280,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun savePeriodDays(day: java.time.LocalDate, selectedDays: Set<java.time.LocalDate>) = runStoreAction {
         val backup = store.load()
         val today = java.time.LocalDate.now()
+        _undo.value = null
         val originalDays = PeriodActions.periodDays(day, backup.logs)
         val logs = PeriodActions.replace(day, selectedDays, backup.logs, today)
         val active = PeriodActions.activeStartAfterEdit(backup.settings.activePeriodStart, originalDays, logs, today)
@@ -518,18 +526,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         exportPassword = null
         runAutoBackup {
             AutoBackup.enable(getApplication(), folder, BackupCrypto.deriveKey(checkNotNull(password) { "The backup password is gone" }))
-            check(AutoBackup.run(getApplication(), force = true)) { "The first backup failed" }
+            AutoBackup.run(getApplication(), force = true)
         }
     }
 
-    fun backUpNow() = viewModelScope.launch { runAutoBackup { check(AutoBackup.run(getApplication(), force = true)) { "Backup failed" } } }
+    fun backUpNow() = viewModelScope.launch { runAutoBackup { AutoBackup.run(getApplication(), force = true) } }
 
-    fun disableAutoBackup() = viewModelScope.launch { runAutoBackup(success = null) { AutoBackup.disable(getApplication()) } }
+    fun disableAutoBackup() = viewModelScope.launch {
+        runAutoBackup {
+            AutoBackup.disable(getApplication())
+            null
+        }
+    }
 
-    private suspend fun runAutoBackup(@StringRes success: Int? = R.string.auto_backup_saved, action: () -> Unit) {
-        val failure = withContext(Dispatchers.IO) { runCatching(action).exceptionOrNull() }
-        if (failure != null) Log.e("SeliaCycles", "Automatic backup change failed (${failure.javaClass.simpleName})")
-        _state.value = _state.value.copy(exportMessage = if (failure == null) success else R.string.my_calendar_export_failed)
+    private suspend fun runAutoBackup(action: () -> AutoBackupResult?) {
+        val result = withContext(Dispatchers.IO) { runCatching(action) }
+        result.exceptionOrNull()?.let { Log.e("SeliaCycles", "Automatic backup change failed (${it.javaClass.simpleName})") }
+        _state.value = _state.value.copy(exportMessage = when (result.getOrDefault(AutoBackupResult.FAILED)) {
+            AutoBackupResult.SAVED -> R.string.auto_backup_saved
+            AutoBackupResult.NOTHING_TO_SAVE -> R.string.auto_backup_empty
+            AutoBackupResult.FAILED -> R.string.auto_backup_failed_body
+            null -> null
+        })
     }
 
     fun cancelMyCalendarImport() {
@@ -629,11 +647,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
         // System services can be slow. A saved editor closes with the visible update and does not wait for them.
         val target = session
+        loaded.onSuccess { updateCalendar(it.content, target) }
         viewModelScope.launch {
             loaded.getOrNull()?.let {
                 launch(Dispatchers.Default) { it.content.history }
                 syncReminders(it.content.backup, target.profile.id, revision)
-                updateCalendar(it.content, target, revision)
             }
             // Widget updates reread committed local data and never trigger calendar synchronization.
             withContext(Dispatchers.IO) {
@@ -644,16 +662,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (loaded.isSuccess) refreshForToday()
     }
 
-    private suspend fun updateCalendar(content: CycleContent, target: ProfileSession, revision: Long) {
-        runCatching {
-            storeMutex.withLock {
-                if (revision == storeRevision && session === target) {
-                    withContext(Dispatchers.IO) { target.calendarMirror.update(content.backup, content.forecastSnapshots) }
+    /** Outlives this view model, so closing the app or switching the profile right after a change does not drop the last copy. */
+    private val calendarScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val latestCalendarContent = mutableMapOf<String, CycleContent>()
+
+    private fun updateCalendar(content: CycleContent, target: ProfileSession) {
+        latestCalendarContent[target.profile.id] = content
+        calendarScope.launch {
+            val failure = storeMutex.withLock {
+                // Only the newest records matter. The mirror checks by itself whether synchronization is still on.
+                if (latestCalendarContent[target.profile.id] !== content) return@launch
+                withContext(Dispatchers.IO) {
+                    runCatching { target.calendarMirror.update(content.backup, content.forecastSnapshots) }.exceptionOrNull()
                 }
-            }
-        }.onFailure {
-            if (it is CancellationException) throw it
-            Log.e("SeliaCycles", "Calendar synchronization failed (${it.javaClass.simpleName})")
+            } ?: return@launch
+            Log.e("SeliaCycles", "Calendar synchronization failed (${failure.javaClass.simpleName})")
             if (session === target) _state.value = _state.value.copy(message = R.string.calendar_sync_failed)
         }
     }

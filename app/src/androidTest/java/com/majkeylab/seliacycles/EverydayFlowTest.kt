@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
@@ -71,6 +72,40 @@ class EverydayFlowTest {
             compose.onNodeWithText(text(R.string.undo)).performClick()
             compose.waitUntil(10_000) { idle() && model.state.value.backup.settings.activePeriodStart == null }
             assertEquals(before, CycleStore(context).use { it.load().logs })
+        }
+    }
+
+    @Test fun undoRefusesAPeriodEditedMeanwhile() {
+        val before = period(today.minusDays(27), 5)
+        CycleStore(context).use { it.replace(CycleBackup(before)) }
+        launch().use { activity ->
+            activity.onActivity { model.startPeriod(today) }
+            compose.waitUntil(10_000) { idle() && model.undo.value != null }
+            val undo = checkNotNull(model.undo.value)
+            val edited = (-1L..4L).map(today::plusDays).toSet()
+            activity.onActivity { model.savePeriodDays(today, edited) }
+            compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[today.minusDays(1)]?.bleeding == true }
+            assertNull("A later edit withdraws the offer", model.undo.value)
+            activity.onActivity { model.undoPeriod(undo) }
+            compose.waitUntil(10_000) { idle() && model.state.value.message == R.string.operation_failed }
+            assertEquals(edited, CycleStore(context).use { it.load().logs.drop(before.size).map(DayLog::day).toSet() })
+        }
+    }
+
+    @Test fun takenButtonKeepsAnUnfinishedEntry() {
+        CycleStore(context).use {
+            it.replace(CycleBackup(period(today.minusDays(9), 3),
+                AppSettings(profile = UserProfile(lifeSituation = LifeSituation.HORMONAL_CONTRACEPTION))))
+        }
+        launch().use {
+            compose.onNodeWithText(text(R.string.more_details)).performScrollTo().performClick()
+            compose.onNodeWithText(text(R.string.note)).performScrollTo().performTextInput("Unfinished")
+            context.sendBroadcast(ContraceptionReminder.takenIntent(context, LocalProfiles.DEFAULT_ID, today))
+            compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[today]?.contraception == ContraceptionStatus.TAKEN }
+            compose.onNodeWithText("Unfinished").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText(text(R.string.save)).performClick()
+            compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[today]?.note == "Unfinished" }
+            assertEquals(ContraceptionStatus.TAKEN, CycleStore(context).use { store -> store.load().logs.last().contraception })
         }
     }
 

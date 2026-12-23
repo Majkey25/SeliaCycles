@@ -43,6 +43,18 @@ class BackupCryptoTest {
     }
 
     @Test
+    fun `the newest copy sorts last even after the clock was wrong`() {
+        val prefix = "Selia-Cycles-auto-0a1b2c3d-main-"
+        val now = java.time.LocalDateTime.of(2026, 12, 23, 19, 30, 5, 900)
+        assertEquals("${prefix}2026-12-23-193005.selia", nextBackupName(listOf("${prefix}2026-12-22-193005.selia", "${prefix}notes.txt"), prefix, now))
+        val future = listOf("${prefix}2030-01-01-000000.selia", "${prefix}2030-01-01-000001.selia", "${prefix}2030-12-31-235959.selia")
+        val next = nextBackupName(future, prefix, now)
+        assertEquals("${prefix}2031-01-01-000000.selia", next)
+        assertEquals(listOf(future.first()), expiredBackups(future + next, prefix))
+        assertEquals("${prefix}2026-12-23-193006.selia", nextBackupName(listOf("${prefix}2026-12-23-193005.selia"), prefix, now))
+    }
+
+    @Test
     fun `cleanup removes only older automatic copies of the same calendar`() {
         val prefix = "Selia-Cycles-auto-main-"
         val own = (1..5).map { "${prefix}2026-12-0$it-030000.selia" }
