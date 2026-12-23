@@ -5,7 +5,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -47,8 +46,7 @@ class AppearanceUiTest {
             compose.onAllNodesWithText(context.getString(R.string.nav_settings)).onLast().performClick()
             reset.assertIsDisplayed()
             scenario.recreate()
-            // The new activity may not have drawn yet; a lost scroll position still fails here.
-            compose.waitUntil(5_000) { reset.isDisplayed() }
+            reset.assertIsDisplayed()
         }
     }
 

@@ -40,6 +40,8 @@ class AppLockTest {
         if (!pinSet) return
         check(preferences.edit().clear().commit())
         shell("locksettings clear --old $PIN")
+        // Typing the PIN switches the whole device to keyboard focus, which scrolls screens in later tests.
+        instrumentation.setInTouchMode(true)
     }
 
     @Test

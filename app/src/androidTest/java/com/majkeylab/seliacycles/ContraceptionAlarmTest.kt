@@ -42,6 +42,9 @@ class ContraceptionAlarmTest {
             val disabled = settings.copy(contraceptionReminderEnabled = false)
             CycleStore(context, profile.id).use { it.saveSettings(disabled) }
             ContraceptionReminder.sync(context, CycleBackup(settings = disabled), profile.id)
+            // Android removes a cancelled notification asynchronously.
+            val removedBy = SystemClock.elapsedRealtime() + 10_000
+            while (SystemClock.elapsedRealtime() < removedBy && manager.activeNotifications.any { it.tag == profile.id }) Thread.sleep(100)
             assertFalse(manager.activeNotifications.any { it.tag == profile.id })
             val queued = Intent(context, ContraceptionReminder::class.java)
                 .setAction("com.majkeylab.seliacycles.CONTRACEPTION_REMINDER")
