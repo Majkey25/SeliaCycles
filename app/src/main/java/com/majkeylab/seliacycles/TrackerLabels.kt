@@ -1,0 +1,153 @@
+package com.majkeylab.seliacycles
+
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
+import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Air
+import androidx.compose.material.icons.outlined.AirlineSeatReclineNormal
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.EventBusy
+import androidx.compose.material.icons.outlined.FaceRetouchingNatural
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Healing
+import androidx.compose.material.icons.outlined.Medication
+import androidx.compose.material.icons.outlined.PsychologyAlt
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.RemoveCircleOutline
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.WaterDrop
+
+@StringRes
+internal fun dailyFertilityLabel(level: DailyFertilityLevel): Int = when (level) {
+    DailyFertilityLevel.UNAVAILABLE -> R.string.fertility_unavailable
+    DailyFertilityLevel.OUTSIDE_ESTIMATE -> R.string.fertility_outside_estimate
+    DailyFertilityLevel.POSSIBLE -> R.string.fertility_possible
+    DailyFertilityLevel.FERTILE_WINDOW -> R.string.fertility_window
+    DailyFertilityLevel.ESTIMATED_OVULATION -> R.string.fertility_estimated_ovulation
+}
+
+@StringRes
+internal fun phaseHeadingLabel(phase: CyclePhase): Int = when (phase) {
+    CyclePhase.MENSTRUAL -> R.string.phase_heading_menstrual
+    CyclePhase.FOLLICULAR -> R.string.phase_heading_follicular
+    CyclePhase.FERTILE -> R.string.phase_heading_fertile
+    CyclePhase.LUTEAL -> R.string.phase_heading_luteal
+}
+
+@StringRes
+internal fun flowLabel(flow: Flow): Int = when (flow) {
+    Flow.NONE -> R.string.flow_none
+    Flow.UNKNOWN -> R.string.flow_unknown
+    Flow.LIGHT -> R.string.flow_light
+    Flow.MEDIUM -> R.string.flow_medium
+    Flow.HEAVY -> R.string.flow_heavy
+}
+
+@StringRes
+internal fun moodLabel(mood: Mood): Int = when (mood) {
+    Mood.GREAT -> R.string.mood_great
+    Mood.GOOD -> R.string.mood_good
+    Mood.OKAY -> R.string.mood_okay
+    Mood.LOW -> R.string.mood_low
+    Mood.BAD -> R.string.mood_bad
+}
+
+@StringRes
+internal fun trackerFilterLabel(filter: TrackerFilter): Int = when (filter) {
+    TrackerFilter.CRAMPS -> R.string.symptom_cramps
+    TrackerFilter.HEADACHE -> R.string.symptom_headache
+    TrackerFilter.BLOATING -> R.string.symptom_bloating
+    TrackerFilter.TENDER_BREASTS -> R.string.symptom_tender_breasts
+    TrackerFilter.FATIGUE -> R.string.symptom_fatigue
+    TrackerFilter.ACNE -> R.string.symptom_acne
+    TrackerFilter.CRAVINGS -> R.string.symptom_cravings
+    TrackerFilter.BACKACHE -> R.string.symptom_backache
+    TrackerFilter.SPOTTING -> R.string.spotting
+    TrackerFilter.MOOD -> R.string.mood
+    TrackerFilter.PAIN -> R.string.pain_level
+    TrackerFilter.ENERGY -> R.string.energy
+    TrackerFilter.STRESS -> R.string.stress
+    TrackerFilter.INTIMACY -> R.string.intimacy
+    TrackerFilter.TESTS -> R.string.calendar_filter_tests
+    TrackerFilter.CONTRACEPTION -> R.string.contraception_tracker
+    TrackerFilter.NOTES -> R.string.note
+}
+
+@StringRes
+internal fun lifeSituationLabel(situation: LifeSituation): Int = when (situation) {
+    LifeSituation.REGULAR_CYCLES -> R.string.situation_regular
+    LifeSituation.PREGNANT -> R.string.situation_pregnant
+    LifeSituation.HORMONAL_CONTRACEPTION -> R.string.situation_hormonal_contraception
+    LifeSituation.PERIMENOPAUSE -> R.string.situation_perimenopause
+    LifeSituation.MENOPAUSE -> R.string.situation_menopause
+}
+
+internal val symptomLabels = listOf(
+    ChoiceOption(Symptom.CRAMPS, R.string.symptom_cramps, Icons.Outlined.Healing),
+    ChoiceOption(Symptom.HEADACHE, R.string.symptom_headache, Icons.Outlined.PsychologyAlt),
+    ChoiceOption(Symptom.BLOATING, R.string.symptom_bloating, Icons.Outlined.Air),
+    ChoiceOption(Symptom.TENDER_BREASTS, R.string.symptom_tender_breasts, Icons.Outlined.FavoriteBorder),
+    ChoiceOption(Symptom.FATIGUE, R.string.symptom_fatigue, Icons.Outlined.Bedtime),
+    ChoiceOption(Symptom.ACNE, R.string.symptom_acne, Icons.Outlined.FaceRetouchingNatural),
+    ChoiceOption(Symptom.CRAVINGS, R.string.symptom_cravings, Icons.Outlined.Restaurant),
+    ChoiceOption(Symptom.BACKACHE, R.string.symptom_backache, Icons.Outlined.AirlineSeatReclineNormal),
+)
+
+internal val cervicalMucusLabels = listOf(
+    ChoiceOption(CervicalMucus.DRY, R.string.cervical_dry, Icons.Outlined.Air),
+    ChoiceOption(CervicalMucus.STICKY, R.string.cervical_sticky, Icons.Outlined.WaterDrop),
+    ChoiceOption(CervicalMucus.CREAMY, R.string.cervical_creamy, Icons.Outlined.WaterDrop),
+    ChoiceOption(CervicalMucus.WATERY, R.string.cervical_watery, Icons.Outlined.WaterDrop),
+    ChoiceOption(CervicalMucus.EGG_WHITE, R.string.cervical_egg_white, Icons.Outlined.WaterDrop),
+    ChoiceOption(CervicalMucus.UNUSUAL, R.string.cervical_unusual, Icons.AutoMirrored.Outlined.HelpOutline),
+)
+
+internal val testResultLabels = listOf(
+    ChoiceOption(TestResult.NEGATIVE, R.string.test_negative, Icons.Outlined.RemoveCircleOutline),
+    ChoiceOption(TestResult.POSITIVE, R.string.test_positive, Icons.Outlined.CheckCircle),
+    ChoiceOption(TestResult.INVALID, R.string.test_invalid, Icons.AutoMirrored.Outlined.HelpOutline),
+)
+
+internal val wellbeingLevelLabels = listOf(
+    ChoiceOption(WellbeingLevel.LOW, R.string.level_low, Icons.Outlined.ArrowDownward),
+    ChoiceOption(WellbeingLevel.MEDIUM, R.string.level_medium, Icons.Outlined.Remove),
+    ChoiceOption(WellbeingLevel.HIGH, R.string.level_high, Icons.Outlined.ArrowUpward),
+)
+
+internal val activityLevelLabels = listOf(
+    ChoiceOption(ActivityLevel.LIGHT, R.string.activity_light, Icons.AutoMirrored.Outlined.DirectionsWalk),
+    ChoiceOption(ActivityLevel.MODERATE, R.string.activity_moderate, Icons.AutoMirrored.Outlined.DirectionsRun),
+    ChoiceOption(ActivityLevel.INTENSE, R.string.activity_intense, Icons.Outlined.FitnessCenter),
+)
+
+internal val medicationStatusLabels = listOf(
+    ChoiceOption(MedicationStatus.TAKEN, R.string.medication_taken, Icons.Outlined.Medication),
+    ChoiceOption(MedicationStatus.MISSED, R.string.medication_missed, Icons.Outlined.EventBusy),
+)
+
+internal val contraceptionStatusLabels = listOf(
+    ChoiceOption(ContraceptionStatus.TAKEN, R.string.medication_taken, Icons.Outlined.CheckCircle),
+    ChoiceOption(ContraceptionStatus.MISSED, R.string.medication_missed, Icons.Outlined.EventBusy),
+    ChoiceOption(ContraceptionStatus.PAUSE, R.string.contraception_pause, Icons.Outlined.RemoveCircleOutline),
+)
+
+@StringRes
+internal fun cervicalMucusLabel(value: CervicalMucus): Int = cervicalMucusLabels.first { it.value == value }.label
+
+@StringRes
+internal fun testResultLabel(value: TestResult): Int = testResultLabels.first { it.value == value }.label
+
+@StringRes
+internal fun wellbeingLevelLabel(value: WellbeingLevel): Int = wellbeingLevelLabels.first { it.value == value }.label
+
+@StringRes
+internal fun activityLevelLabel(value: ActivityLevel): Int = activityLevelLabels.first { it.value == value }.label
+
+@StringRes
+internal fun medicationStatusLabel(value: MedicationStatus): Int = medicationStatusLabels.first { it.value == value }.label
