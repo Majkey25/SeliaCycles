@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.BorderStroke
@@ -55,6 +56,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.ImportExport
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.MonitorWeight
@@ -214,7 +216,7 @@ internal fun SettingsScreen(
                     InfoBlock(R.string.daily_measurements, R.string.daily_measurements_body, Icons.Outlined.MonitorHeart)
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     SectionLabel(Icons.Outlined.PersonOutline, R.string.settings_profile)
-                    ProfileSettings(settings, onSave)
+                    ProfileSettings(settings, state.shownSignals, onSave)
                     ContraceptionSettings(settings, onSave, onContraceptionReminderChange)
                 }
                 SettingsPage.HOME -> {
@@ -266,6 +268,7 @@ internal fun SettingsScreen(
                         Stepper(R.string.remind_before, settings.reminderDays, 0..14, Icons.Outlined.NotificationsNone) {
                             onSave(settings.copy(reminderDays = it))
                         }
+                        TimeButton(settings.reminderMinute) { onSave(settings.copy(reminderMinute = it)) }
                     }
                 }
                 SettingsPage.CALENDAR -> CalendarSyncSettings(
@@ -308,6 +311,7 @@ internal fun SettingsScreen(
                     }
                 }
                 SettingsPage.PRIVACY -> {
+                    AppLockSettings()
                     val legalPage = if (currentLocale().language in listOf("cs", "sk")) "legal-cs.html" else "legal.html"
                     SettingsLink(Icons.Outlined.VerifiedUser, R.string.privacy_policy) {
                         context.startActivity(Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URL.toUri()))
@@ -365,7 +369,7 @@ private fun PredictionSettingsPreview(state: AppState) {
             }
         }
         Text(stringResource(R.string.prediction_settings_lengths, prediction.averageCycleLength, prediction.averagePeriodLength))
-        if (settings.canEstimateFertility && prediction.averageCycleLength <= settings.lutealPhaseLength) {
+        if (settings.canEstimateFertility && prediction.averageCycleLength <= state.content.model.signals.lutealPhaseLength) {
             Text(stringResource(R.string.prediction_fertility_unavailable), color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall)
         }
@@ -417,7 +421,7 @@ internal fun MyCalendarPreviewDialog(
 }
 
 @Composable
-private fun ProfileSettings(settings: AppSettings, onSave: (AppSettings) -> Unit) {
+private fun ProfileSettings(settings: AppSettings, signals: CycleSignals, onSave: (AppSettings) -> Unit) {
     val profile = settings.profile
     var age by remember(profile.age) { mutableStateOf(profile.age?.toString().orEmpty()) }
     var height by remember(profile.heightCm) { mutableStateOf(profile.heightCm?.toString().orEmpty()) }
@@ -480,12 +484,21 @@ private fun ProfileSettings(settings: AppSettings, onSave: (AppSettings) -> Unit
             onSave(settings.copy(profile = profile.copy(weightKg = parsed)))
         }
     }, R.string.profile_weight, R.string.profile_weight_example, weightValid, decimal = true, icon = Icons.Outlined.MonitorWeight)
+    SwitchRow(R.string.luteal_automatic, settings.lutealPhaseAutomatic, Icons.Outlined.Timelapse) {
+        onSave(settings.copy(lutealPhaseAutomatic = it, lutealPhaseLength = signals.lutealPhaseLength))
+    }
+    Text(
+        if (signals.learnedCycles > 0) pluralStringResource(R.plurals.luteal_learned, signals.learnedCycles, signals.learnedCycles)
+        else stringResource(R.string.luteal_automatic_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     Stepper(
         R.string.luteal_phase_length,
-        settings.lutealPhaseLength,
-        7..19,
+        signals.lutealPhaseLength,
+        CycleSignals.LUTEAL_RANGE,
         Icons.Outlined.Timelapse,
-    ) { onSave(settings.copy(lutealPhaseLength = it)) }
+    ) { onSave(settings.copy(lutealPhaseLength = it, lutealPhaseAutomatic = false)) }
     Text(stringResource(R.string.luteal_phase_help), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
     InfoBlock(R.string.settings_profile, R.string.profile_context_notice, Icons.Outlined.VerifiedUser)
@@ -506,16 +519,7 @@ private fun ContraceptionSettings(settings: AppSettings, onSave: (AppSettings) -
     SwitchRow(R.string.contraception_reminder, settings.contraceptionReminderEnabled,
         Icons.Outlined.NotificationsNone, onChange = onReminderChange)
     if (settings.contraceptionReminderEnabled) {
-        OutlinedButton(onClick = {
-            android.app.TimePickerDialog(context, { _, hour, minute ->
-                onSave(settings.copy(contraceptionReminderMinute = hour * 60 + minute))
-            }, settings.contraceptionReminderMinute / 60, settings.contraceptionReminderMinute % 60,
-                android.text.format.DateFormat.is24HourFormat(context)).show()
-        }) {
-            Icon(Icons.Outlined.Timelapse, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.contraception_time, contraceptionTime(settings)))
-        }
+        TimeButton(settings.contraceptionReminderMinute) { onSave(settings.copy(contraceptionReminderMinute = it)) }
         if (Build.VERSION.SDK_INT >= 31) {
             TextButton(onClick = {
                 context.startActivity(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
@@ -527,8 +531,47 @@ private fun ContraceptionSettings(settings: AppSettings, onSave: (AppSettings) -
     Text(stringResource(R.string.contraception_schedule_hint), style = MaterialTheme.typography.bodySmall)
 }
 
-internal fun contraceptionTime(settings: AppSettings): String =
-    String.format(Locale.ROOT, "%02d:%02d", settings.contraceptionReminderMinute / 60, settings.contraceptionReminderMinute % 60)
+internal fun contraceptionTime(settings: AppSettings): String = clockTime(settings.contraceptionReminderMinute)
+
+private fun clockTime(minute: Int): String = String.format(Locale.ROOT, "%02d:%02d", minute / 60, minute % 60)
+
+/** Shows pending settings immediately; the learned value follows after the reload. */
+private val AppState.shownSignals: CycleSignals
+    get() = if (backup.settings.lutealPhaseAutomatic) content.model.signals
+    else CycleSignals(backup.settings.lutealPhaseLength)
+
+@Composable
+private fun TimeButton(minute: Int, onChange: (Int) -> Unit) {
+    val context = LocalContext.current
+    OutlinedButton(onClick = {
+        android.app.TimePickerDialog(context, { _, hour, chosen -> onChange(hour * 60 + chosen) },
+            minute / 60, minute % 60, android.text.format.DateFormat.is24HourFormat(context)).show()
+    }) {
+        Icon(Icons.Outlined.Timelapse, contentDescription = null)
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.contraception_time, clockTime(minute)))
+    }
+}
+
+@Composable
+private fun AppLockSettings() {
+    val activity = LocalActivity.current ?: return
+    var enabled by remember { mutableStateOf(AppLock.isEnabled(activity)) }
+    val available = AppLock.isAvailable(activity)
+    val prompt = stringResource(R.string.app_lock)
+    SwitchRow(R.string.app_lock, enabled && available, Icons.Outlined.Lock, enabled = available) { wanted ->
+        // Confirm both directions: turning it on proves that unlocking works, turning it off is a privacy change.
+        AppLock.authenticate(activity, prompt) { confirmed ->
+            if (confirmed) {
+                AppLock.setEnabled(activity, wanted)
+                enabled = wanted
+            }
+        }
+    }
+    Text(stringResource(if (available) R.string.app_lock_body else R.string.app_lock_unavailable),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+}
 
 @Composable
 private fun ProfileNumberField(

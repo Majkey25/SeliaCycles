@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cycle_ring_description">Den cyklu %1$d z přibližně %2$d</string>
+    <string name="check_in_title">Jak ti dnes je?</string>
+    <string name="evidence_temperature">Ovulace určená podle vzestupu tvé teploty</string>
+    <string name="evidence_test">Ovulace určená podle tvého pozitivního testu</string>
+    <string name="luteal_automatic">Učit se luteální fázi z mých záznamů</string>
+    <string name="luteal_automatic_hint">Využívá vzestup teploty a pozitivní ovulační testy z aspoň dvou dokončených cyklů. Do té doby platí délka níže.</string>
+    <string name="trends_title">Měření</string>
+    <string name="trend_temperature">Teplota</string>
+    <string name="trend_weight">Hmotnost</string>
+    <string name="trend_sleep">Spánek</string>
+    <string name="trend_range">Rozsah: %1$s až %2$s</string>
+    <string name="trend_cover_line">Čárkovaná linka: nejvyšší hodnota před vzestupem, %1$s</string>
+    <string name="trend_description">%1$s: počet hodnot %2$d, nejnižší %3$s, nejvyšší %4$s, poslední %5$s</string>
+    <string name="health_title">Stojí za zmínku u lékaře</string>
+    <string name="health_short_cycles">Několik posledních cyklů bylo kratších než 24 dní.</string>
+    <string name="health_long_cycles">Několik posledních cyklů bylo delších než 38 dní.</string>
+    <string name="health_variable_cycles">Nejkratší a nejdelší z posledních cyklů se liší o víc než 9 dní.</string>
+    <string name="health_long_periods">Několik posledních menstruací trvalo déle než 8 dní.</string>
+    <string name="health_notice">Jde o obecné rozsahy pro věk 18 až 45 let, ne o diagnózu. Rozdíl může způsobit chybějící záznam, stres, nemoc nebo léky.</string>
+    <string name="health_source">Zdroj: FIGO, 2018</string>
+    <string name="report_title">Přehled cyklu</string>
+    <string name="report_action">Uložit PDF pro lékaře</string>
+    <string name="report_body">Obsahuje data, krvácení, bolest a příznaky až z 12 dokončených cyklů. Poznámky, intimitu ani testy neobsahuje. Soubor není šifrovaný.</string>
+    <string name="report_saved">PDF je uložené.</string>
+    <string name="report_failed">PDF se nepodařilo uložit.</string>
+    <string name="report_created">Vytvořeno %1$s</string>
+    <string name="report_summary">Souhrn</string>
+    <string name="cycle_range">Rozsah cyklů</string>
+    <string name="cycle_range_value">%1$d až %2$d dní</string>
+    <string name="report_cycles">Zapsané cykly</string>
+    <string name="report_first_day">První den</string>
+    <string name="report_cycle_days">Cyklus (dny)</string>
+    <string name="report_period_days">Krvácení (dny)</string>
+    <string name="report_flow">Nejsilnější krvácení</string>
+    <string name="report_pain">Nejsilnější bolest</string>
+    <string name="report_ongoing">probíhá</string>
+    <string name="report_symptom_value">Dny: %1$d · Cykly: %2$d</string>
+    <string name="report_footer">Vytvořeno z vlastních záznamů v aplikaci Selia Cycles. Nejde o zdravotnickou dokumentaci, měření ani diagnózu.</string>
+    <string name="app_lock">Zámek aplikace</string>
+    <string name="app_lock_body">Po minutě mimo aplikaci si vyžádá otisk, obličej nebo zámek obrazovky. Skryje také náhled v posledních aplikacích. Záznamy nešifruje a widgety neskrývá.</string>
+    <string name="app_lock_unavailable">Nejdřív nastav na telefonu zámek obrazovky.</string>
+    <string name="app_lock_locked">Aplikace Selia Cycles je zamčená</string>
+    <string name="app_lock_unlock">Odemknout</string>
+    <plurals name="luteal_learned"><item quantity="one">Naučeno z %d dokončeného cyklu.</item><item quantity="few">Naučeno ze %d dokončených cyklů.</item><item quantity="many">Naučeno z %d dokončeného cyklu.</item><item quantity="other">Naučeno z %d dokončených cyklů.</item></plurals>
+</resources>

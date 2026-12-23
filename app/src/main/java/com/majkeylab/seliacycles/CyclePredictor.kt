@@ -30,10 +30,13 @@ data class CyclePrediction(
     val latestPeriodStart: LocalDate?,
     val estimatedPeriodStarts: List<LocalDate>,
     val monthlyForecasts: List<MonthlyForecast>,
+    /** Expected length of the unfinished cycle. Observed ovulation can move it away from the average. */
+    val currentCycleLength: Int = averageCycleLength,
 ) {
     fun uncertaintyWindow(start: LocalDate): Pair<LocalDate, LocalDate> {
         require(start in estimatedPeriodStarts)
-        val cyclesAhead = (ChronoUnit.DAYS.between(periodStarts.last(), start) / averageCycleLength).toInt()
+        val afterCurrent = ChronoUnit.DAYS.between(periodStarts.last(), start) - currentCycleLength
+        val cyclesAhead = 1 + (afterCurrent / averageCycleLength).toInt()
         return forecastWindow(start, uncertaintyDays, cyclesAhead)
     }
 }
@@ -56,22 +59,15 @@ object CyclePredictor {
         periodLengthOverride: Int? = null,
         activePeriodStart: LocalDate? = null,
         automaticBleedingDays: Set<LocalDate> = emptySet(),
+        observedCycleLength: Int? = null,
     ): CyclePrediction {
         require(defaultCycleLength in MIN_CYCLE_LENGTH..MAX_CYCLE_LENGTH)
         require(defaultPeriodLength in 1..14)
         require(cycleLengthOverride == null || cycleLengthOverride in MIN_CYCLE_LENGTH..MAX_CYCLE_LENGTH)
         require(periodLengthOverride == null || periodLengthOverride in 1..14)
 
-        val periods = bleedingDays.sorted().fold(mutableListOf<MutableList<LocalDate>>()) { groups, day ->
-            val current = groups.lastOrNull()
-            if (current == null || ChronoUnit.DAYS.between(current.last(), day) > MAX_PERIOD_GAP_DAYS) {
-                groups += mutableListOf(day)
-            } else {
-                current += day
-            }
-            groups
-        }
-        val starts = periods.mapNotNull { period -> period.firstOrNull { it !in automaticBleedingDays } }
+        val periods = periods(bleedingDays)
+        val starts = periodStarts(periods, automaticBleedingDays)
         val rawIntervals = starts.zipWithNext { first, second ->
             ChronoUnit.DAYS.between(first, second).toInt()
         }.filter { it in MIN_CYCLE_LENGTH..MAX_CYCLE_LENGTH }.takeLast(MAX_RECENT_CYCLES)
@@ -89,8 +85,10 @@ object CyclePredictor {
             else -> rawIntervals.weightedAverageOf { abs(it - cycleLength).toDouble() }.roundToInt()
                 .coerceIn(1, MAX_UNCERTAINTY_DAYS)
         }
+        val currentCycleLength = observedCycleLength?.takeIf { it in MIN_CYCLE_LENGTH..MAX_CYCLE_LENGTH } ?: cycleLength
         val predictions = predictedStarts(
             anchor = starts.lastOrNull(),
+            currentCycleLength = currentCycleLength,
             cycleLength = cycleLength,
             referenceMonth = YearMonth.from(referenceDate),
             periodLength = periodLength,
@@ -119,8 +117,24 @@ object CyclePredictor {
                 monthlyForecast(month, periods.map { period -> period.filterNot { it in automaticBleedingDays } }
                     .filter { it.isNotEmpty() }, predictions, periodLength, uncertainty)
             },
+            currentCycleLength = currentCycleLength,
         )
     }
+
+    /** Bleeding days grouped into periods; a gap of up to two days stays inside one period. */
+    internal fun periods(bleedingDays: Collection<LocalDate>): List<List<LocalDate>> = bleedingDays.sorted()
+        .fold(mutableListOf<MutableList<LocalDate>>()) { groups, day ->
+            val current = groups.lastOrNull()
+            if (current == null || ChronoUnit.DAYS.between(current.last(), day) > MAX_PERIOD_GAP_DAYS) {
+                groups += mutableListOf(day)
+            } else {
+                current += day
+            }
+            groups
+        }
+
+    internal fun periodStarts(periods: List<List<LocalDate>>, automaticBleedingDays: Set<LocalDate>): List<LocalDate> =
+        periods.mapNotNull { period -> period.firstOrNull { it !in automaticBleedingDays } }
 
     private fun robustCycleLengths(rawIntervals: List<Int>, fallback: Int): List<Int> {
         if (rawIntervals.size < 3) return rawIntervals
@@ -133,6 +147,7 @@ object CyclePredictor {
 
     private fun predictedStarts(
         anchor: LocalDate?,
+        currentCycleLength: Int,
         cycleLength: Int,
         referenceMonth: YearMonth,
         periodLength: Int,
@@ -143,7 +158,7 @@ object CyclePredictor {
         val lastVisibleDay = referenceMonth.plusMonths(FORECAST_MONTHS.toLong()).atEndOfMonth()
         val result = mutableListOf<PredictedStart>()
         var cyclesAhead = 1
-        var day = anchor.plusDays(cycleLength.toLong())
+        var day = anchor.plusDays(currentCycleLength.toLong())
         while (!day.isAfter(lastVisibleDay)) {
             val prediction = PredictedStart(day, cyclesAhead)
             val visibleEnd = maxOf(

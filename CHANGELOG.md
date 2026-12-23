@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.0.0 - 2026-12-23
+
+### Added
+
+- Today shows the whole cycle as a ring, with one-tap mood, flow and symptom entries below it.
+- Recorded temperature rises and positive ovulation tests place ovulation, move the next period estimate and teach the app your luteal phase. A fixed cycle length or a manual luteal phase still takes precedence.
+- History charts temperature, weight and sleep, and points out repeated values outside the FIGO reference ranges.
+- History saves a PDF for a doctor with cycle dates, bleeding, pain and symptom counts. Notes, intimacy and tests are left out.
+- An optional app lock uses the phone's fingerprint, face or screen lock.
+- Period reminders arrive at a chosen time.
+
+### Changed
+
+- Saving an entry writes only the changed days, and every screen shares one calculation of the cycle.
+- Navigation bars, sheets and dividers follow the chosen palette.
+
+### Fixed
+
+- The app no longer flashes the default colors before a saved dark theme loads.
+- The period reminder no longer arrives at an arbitrary hour.
+
 ## 0.9.0-beta.32 - 2026-12-12
 
 - Preserve automatically filled future days when importing a calendar.

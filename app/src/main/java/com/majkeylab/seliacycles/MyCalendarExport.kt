@@ -340,13 +340,17 @@ internal fun encryptedMyCalendarJson(json: String): ByteArray {
 
 object SeliaBackupCodec {
     private const val MAGIC = 0x53434C31
-    private const val VERSION = 4
+    private const val VERSION = 5
     const val MAX_BYTES = 5 * 1024 * 1024
 
     fun encode(transfer: SeliaTransfer): ByteArray {
         val bytes = PayloadBuffer()
         DataOutputStream(bytes).use { output ->
             val version = when {
+                transfer.backup.settings.let { settings ->
+                    settings.reminderMinute != AppSettings().reminderMinute ||
+                        settings.lutealPhaseAutomatic != automaticByDefault(settings.lutealPhaseLength)
+                } -> 5
                 transfer.backup.settings.let { settings ->
                     settings.darkPalette != null || settings.textScalePercent != 100 ||
                         settings.palette.ordinal > AppPalette.CUSTOM.ordinal ||
@@ -449,7 +453,14 @@ object SeliaBackupCodec {
             writeNullableInt(settings.customPalette.surfaceRgb)
             writeNullableInt(settings.customPalette.textRgb)
         }
+        if (version >= 5) {
+            writeInt(settings.reminderMinute)
+            writeBoolean(settings.lutealPhaseAutomatic)
+        }
     }
+
+    /** Older backups have no flag. A changed luteal phase there was a manual choice. */
+    private fun automaticByDefault(lutealPhaseLength: Int): Boolean = lutealPhaseLength == AppSettings().lutealPhaseLength
 
     private fun DataInputStream.readSettings(version: Int): AppSettings {
         val settings = AppSettings(
@@ -481,11 +492,13 @@ object SeliaBackupCodec {
             contraceptionReminderEnabled = version >= 3 && readBoolean(),
             contraceptionReminderMinute = if (version >= 3) readInt() else AppSettings().contraceptionReminderMinute,
         )
-        return if (version < 4) settings else settings.copy(
+        val appearance = if (version < 4) settings else settings.copy(
             darkPalette = readNullableEnum(AppPalette.entries.toTypedArray()),
             textScalePercent = readInt(),
             customPalette = settings.customPalette.copy(backgroundRgb = readNullableInt(), surfaceRgb = readNullableInt(), textRgb = readNullableInt()),
         )
+        return if (version < 5) appearance.copy(lutealPhaseAutomatic = automaticByDefault(appearance.lutealPhaseLength))
+        else appearance.copy(reminderMinute = readInt(), lutealPhaseAutomatic = readBoolean())
     }
 
     private fun DataOutputStream.writeLog(log: DayLog, version: Int) {

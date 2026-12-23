@@ -54,6 +54,7 @@ class ReminderDeliveryTest {
             assertFalse(manager.activeNotifications.any { it.tag == profile.id })
         } finally {
             workManager.cancelAllWorkByTag(profile.id).result.get(10, TimeUnit.SECONDS)
+            ReminderWorker.cancel(context, profile.id)
             synchronized(LocalProfiles.lock) {
                 manager.cancel(profile.id, NOTIFICATION)
                 context.deleteSharedPreferences(reminderStateName(profile.id))
@@ -88,6 +89,7 @@ class ReminderDeliveryTest {
             assertFalse(manager.activeNotifications.any { it.tag == profile.id })
         } finally {
             workManager.cancelAllWorkByTag(profile.id).result.get(10, TimeUnit.SECONDS)
+            ReminderWorker.cancel(context, profile.id)
             synchronized(LocalProfiles.lock) {
                 manager.cancel(profile.id, NOTIFICATION)
                 context.deleteSharedPreferences(reminderStateName(profile.id))

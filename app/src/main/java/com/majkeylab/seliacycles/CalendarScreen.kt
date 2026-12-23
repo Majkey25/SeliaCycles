@@ -267,10 +267,11 @@ private fun CalendarMonthPage(
     } else {
         listOf(DayOfWeek.SUNDAY) + DayOfWeek.entries.dropLast(1)
     }
-    val days = CalendarPaging.gridDays(shownMonth, firstDay)
+    val days = remember(shownMonth, firstDay) { CalendarPaging.gridDays(shownMonth, firstDay) }
+    val descriptions = remember(days, longDateFormat) { days.associateWith { it.format(longDateFormat) } }
     val dailyFertility = remember(shownMonth, firstDay, state.content, state.activeProfile.mode) {
-        if (state.activeProfile.mode == UiMode.DETAILED && state.showFertility) days.associateWith {
-            DailyFertility.forDate(it, state.backup, state.prediction, state.periodEstimates, state.referenceDate)
+        if (state.activeProfile.mode == UiMode.DETAILED && state.showFertility) {
+            DailyFertility.forDates(days, state.backup, state.prediction, state.periodEstimates, state.referenceDate)
         } else emptyMap()
     }
     var legendExpanded by remember { mutableStateOf(false) }
@@ -311,7 +312,7 @@ private fun CalendarMonthPage(
                     val tracks = tracksFor(day)
                     CalendarDay(
                         day = day,
-                        dateDescription = day.format(longDateFormat),
+                        dateDescription = descriptions.getValue(day),
                         isToday = day == today,
                         tracks = tracks,
                         automaticPeriod = state.logsByDay[day]?.automaticBleeding == true,

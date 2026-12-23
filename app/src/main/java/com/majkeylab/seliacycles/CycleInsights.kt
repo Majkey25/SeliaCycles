@@ -35,6 +35,8 @@ data class FertilityEstimate(
     val ovulation: LocalDate,
     val fertileStart: LocalDate,
     val fertileEnd: LocalDate,
+    /** Set when the user's temperatures or tests placed this ovulation instead of the calendar. */
+    val evidence: OvulationEvidence? = null,
 )
 
 data class PersonalMoodTrend(
@@ -53,39 +55,85 @@ data class DailyCycleInsight(
     val menstrualStage: MenstrualStage? = null,
 )
 
-object CycleInsights {
-    fun canEstimateFertility(backup: CycleBackup, prediction: CyclePrediction): Boolean =
-        backup.settings.canEstimateFertility && prediction.averageCycleLength > backup.settings.lutealPhaseLength
+/**
+ * Everything derived from one immutable set of records. Each value is computed at most once, so screens,
+ * the widget and reminders can share it instead of repeating the prediction for every date.
+ */
+internal class CycleModel(
+    val backup: CycleBackup,
+    val snapshots: Map<YearMonth, ForecastSnapshot> = emptyMap(),
+    val referenceDate: LocalDate = LocalDate.now(),
+) {
+    private val settings get() = backup.settings
 
-    internal fun hasElapsedCycle(
-        backup: CycleBackup,
-        prediction: CyclePrediction,
-        date: LocalDate,
-        referenceDate: LocalDate,
-    ): Boolean {
-        val lastStart = prediction.periodStarts.lastOrNull() ?: return false
-        return backup.settings.canPredictPeriods && date <= referenceDate &&
-            date > lastStart.plusDays((prediction.averageCycleLength +
-                maxOf(prediction.averagePeriodLength - 1, prediction.uncertaintyDays)).toLong()) &&
-            !backup.logs.any { it.day == date && it.confirmedBleeding }
-    }
+    val logsByDay: Map<LocalDate, DayLog> = backup.logs.associateBy(DayLog::day)
+    val bleedingDays: Set<LocalDate> = backup.logs.filter(DayLog::bleeding).mapTo(mutableSetOf(), DayLog::day)
+    private val automaticDays = backup.logs.filter(DayLog::automaticBleeding).mapTo(mutableSetOf(), DayLog::day)
 
-    fun fertilityForPeriod(periodStart: LocalDate, lutealPhaseDays: Int = DEFAULT_LUTEAL_PHASE_DAYS): FertilityEstimate {
-        require(lutealPhaseDays in 7..19)
-        val ovulation = periodStart.minusDays(lutealPhaseDays.toLong())
-        return FertilityEstimate(
-            periodStart = periodStart,
-            ovulation = ovulation,
-            fertileStart = ovulation.minusDays(FERTILE_DAYS_BEFORE),
-            fertileEnd = ovulation.plusDays(FERTILE_DAYS_AFTER),
+    /** Marked days grouped into periods, oldest first. */
+    val periods: List<List<LocalDate>> = CyclePredictor.periods(bleedingDays)
+
+    val signals: CycleSignals
+
+    val prediction: CyclePrediction
+
+    init {
+        val starts = CyclePredictor.periodStarts(periods, automaticDays)
+        signals = CycleSignals.of(backup, starts)
+        // A fixed cycle length is an explicit choice, so recorded signals do not move it.
+        val observed = starts.lastOrNull()?.takeIf { settings.cycleLengthOverride == null }?.let { start ->
+            signals.observed[start]?.let { ChronoUnit.DAYS.between(start, it.day).toInt() + signals.lutealPhaseLength }
+        }
+        prediction = CyclePredictor.predict(
+            bleedingDays = bleedingDays,
+            defaultCycleLength = settings.cycleLength,
+            defaultPeriodLength = settings.periodLength,
+            referenceDate = referenceDate,
+            cycleLengthOverride = settings.cycleLengthOverride,
+            periodLengthOverride = settings.periodLengthOverride,
+            activePeriodStart = settings.activePeriodStart,
+            automaticBleedingDays = automaticDays,
+            observedCycleLength = observed,
         )
     }
 
-    fun periodEstimates(
-        backup: CycleBackup,
-        snapshots: Map<YearMonth, ForecastSnapshot>,
-        referenceDate: LocalDate = LocalDate.now(),
-    ): List<PeriodEstimate> {
+    val periodEstimates: List<PeriodEstimate> by lazy { periodEstimates(snapshots) }
+
+    val calendarEstimates: List<PeriodEstimate> by lazy {
+        val currentMonth = YearMonth.from(referenceDate)
+        val history = periodEstimates.filter { !settings.canPredictPeriods || YearMonth.from(it.start) < currentMonth }
+        val ongoing = settings.activePeriodStart?.takeIf { start ->
+            settings.canPredictPeriods && start <= referenceDate
+        }?.let { start ->
+            val marked = markedPeriod(start)
+            val end = if (marked.any(automaticDays::contains)) marked.max().plusDays(1)
+                else start.plusDays(prediction.averagePeriodLength.toLong())
+            if (start == prediction.periodStarts.lastOrNull() && referenceDate < end) {
+                PeriodEstimate(start, end, start, start, EstimateOrigin.ONGOING)
+            } else null
+        }
+        (listOfNotNull(ongoing) + history + currentEstimates).distinctBy(PeriodEstimate::start)
+            .sortedBy(PeriodEstimate::start)
+    }
+
+    /** Estimates from the current records only, without saved monthly forecasts. */
+    val currentEstimates: List<PeriodEstimate> by lazy { periodEstimates(emptyMap()) }
+
+    val fertilityEstimates: List<FertilityEstimate> by lazy {
+        if (!settings.canEstimateFertility) emptyList()
+        else CycleInsights.fertilityEstimates(backup, prediction, calendarEstimates, signals)
+    }
+
+    /** Shared by daily details: the ongoing period is a record, not an estimate of the next one. */
+    private val upcomingEstimates by lazy { calendarEstimates.filterNot { it.origin == EstimateOrigin.ONGOING } }
+
+    fun hasElapsedCycle(date: LocalDate): Boolean = CycleInsights.hasElapsedCycle(backup, prediction, date, referenceDate)
+
+    /** The whole marked period that contains [day], or an empty set. */
+    fun markedPeriod(day: LocalDate): Set<LocalDate> =
+        periods.firstOrNull { day in it.first()..it.last() }?.toSet().orEmpty()
+
+    private fun periodEstimates(snapshots: Map<YearMonth, ForecastSnapshot>): List<PeriodEstimate> {
         val saved = snapshots.values.map { snapshot ->
             PeriodEstimate(
                 start = snapshot.periodStart,
@@ -95,10 +143,9 @@ object CycleInsights {
                 origin = if (snapshot.reconstructed) EstimateOrigin.RECONSTRUCTED else EstimateOrigin.SAVED,
             )
         }
-        if (!backup.settings.canPredictPeriods) {
+        if (!settings.canPredictPeriods) {
             return saved.filter { !it.start.isAfter(referenceDate) }.sortedBy(PeriodEstimate::start)
         }
-        val prediction = prediction(backup, referenceDate)
         val dynamic = prediction.estimatedPeriodStarts.mapNotNull { start ->
             val month = YearMonth.from(start)
             val snapshot = snapshots[month]
@@ -118,122 +165,47 @@ object CycleInsights {
         return (saved + dynamic).sortedBy(PeriodEstimate::start)
     }
 
-    fun calendarPeriodEstimates(
-        backup: CycleBackup,
-        snapshots: Map<YearMonth, ForecastSnapshot>,
-        referenceDate: LocalDate = LocalDate.now(),
-    ): List<PeriodEstimate> {
-        val currentMonth = YearMonth.from(referenceDate)
-        val history = periodEstimates(backup, snapshots, referenceDate)
-            .filter { !backup.settings.canPredictPeriods || YearMonth.from(it.start) < currentMonth }
-        val current = periodEstimates(backup, emptyMap(), referenceDate)
-        val ongoing = backup.settings.activePeriodStart?.takeIf { start ->
-            backup.settings.canPredictPeriods && start <= referenceDate
-        }?.let { start ->
-            val prediction = prediction(backup, referenceDate)
-            val marked = PeriodActions.periodDays(start, backup.logs)
-            val end = if (backup.logs.any { it.day in marked && it.automaticBleeding }) {
-                marked.max().plusDays(1)
-            } else start.plusDays(prediction.averagePeriodLength.toLong())
-            if (start == prediction.periodStarts.lastOrNull() && referenceDate < end) {
-                PeriodEstimate(start, end, start, start, EstimateOrigin.ONGOING)
-            } else null
-        }
-        return (listOfNotNull(ongoing) + history + current).distinctBy(PeriodEstimate::start).sortedBy(PeriodEstimate::start)
-    }
-
-    fun fertilityEstimates(
-        backup: CycleBackup,
-        snapshots: Map<YearMonth, ForecastSnapshot>,
-        referenceDate: LocalDate = LocalDate.now(),
-    ): List<FertilityEstimate> {
-        if (!backup.settings.canEstimateFertility) return emptyList()
-        return fertilityEstimates(
-            backup, prediction(backup, referenceDate), calendarPeriodEstimates(backup, snapshots, referenceDate),
-        )
-    }
-
-    internal fun fertilityEstimates(
-        backup: CycleBackup,
-        prediction: CyclePrediction,
-        estimates: List<PeriodEstimate>,
-    ): List<FertilityEstimate> {
-        if (!canEstimateFertility(backup, prediction)) return emptyList()
-        val recorded = prediction.periodStarts
-        val recordedSet = recorded.toSet()
-        val previousByStart = recorded.zipWithNext().associate { (previous, next) -> next to previous }
-        val estimated = estimates.filterNot { it.origin == EstimateOrigin.ONGOING }.map(PeriodEstimate::start)
-            .filterNot { start ->
-                recorded.size > 1 && start > recorded.first() && start < recorded.last() ||
-                    CycleAnalysis.closestRecordedStart(start, recorded) != null
-            }
-        return (estimated + recorded).distinct().sorted().mapNotNull { start ->
-            if (start in recordedSet) {
-                val previous = previousByStart[start]
-                if (previous != null && ChronoUnit.DAYS.between(previous, start) <= backup.settings.lutealPhaseLength) {
-                    return@mapNotNull null
-                }
-            }
-            fertilityForPeriod(start, backup.settings.lutealPhaseLength)
-        }
-    }
-
-    fun forDate(
-        backup: CycleBackup,
-        snapshots: Map<YearMonth, ForecastSnapshot>,
-        date: LocalDate = LocalDate.now(),
-        referenceDate: LocalDate = date,
-    ): DailyCycleInsight {
-        val prediction = prediction(backup, referenceDate)
-        val calendarEstimates = calendarPeriodEstimates(backup, snapshots, referenceDate)
+    fun forDate(date: LocalDate): DailyCycleInsight {
         val ongoing = calendarEstimates.any { it.origin == EstimateOrigin.ONGOING && date >= it.start && date < it.endExclusive }
-        val estimates = calendarEstimates.filterNot { it.origin == EstimateOrigin.ONGOING }
-        val coveringEstimates = estimates.filter { date >= it.start && date < it.endExclusive }
+        val coveringEstimates = upcomingEstimates.filter { date >= it.start && date < it.endExclusive }
         val estimatedPeriod = coveringEstimates.firstOrNull { it.origin == EstimateOrigin.CURRENT }
             ?: coveringEstimates.firstOrNull()
         val matchedSnapshot = estimatedPeriod?.takeIf { it.origin != EstimateOrigin.CURRENT }?.let { estimate ->
             snapshots.values.firstOrNull { it.periodStart == estimate.start }
         }?.takeIf { CycleAnalysis.closestRecordedStart(it, prediction.periodStarts) != null }
-        val unresolvedEstimate = estimatedPeriod.takeIf { backup.settings.canPredictPeriods && matchedSnapshot == null }
+        val unresolvedEstimate = estimatedPeriod.takeIf { settings.canPredictPeriods && matchedSnapshot == null }
         val unconfirmedStart = prediction.periodStarts.lastOrNull()
-            ?.takeIf { it <= date && date <= referenceDate && backup.settings.canPredictPeriods }
-            ?.plusDays(prediction.averageCycleLength.toLong())
+            ?.takeIf { it <= date && date <= referenceDate && settings.canPredictPeriods }
+            ?.plusDays(prediction.currentCycleLength.toLong())
             ?.takeIf { it <= date }
-        val recordedBleeding = backup.logs.any { it.day == date && it.confirmedBleeding }
-        val elapsedCycle = hasElapsedCycle(backup, prediction, date, referenceDate)
-        val overduePrediction = estimates.firstOrNull { estimate ->
-            backup.settings.canPredictPeriods && estimate.origin == EstimateOrigin.CURRENT && estimate.start < date &&
+        val recordedBleeding = logsByDay[date]?.confirmedBleeding == true
+        val elapsedCycle = hasElapsedCycle(date)
+        val overduePrediction = upcomingEstimates.firstOrNull { estimate ->
+            settings.canPredictPeriods && estimate.origin == EstimateOrigin.CURRENT && estimate.start < date &&
                 date <= maxOf(estimate.endExclusive.minusDays(1), estimate.latestStart ?: estimate.start)
         }?.start
-        val futurePeriod = if (!backup.settings.canPredictPeriods) null else {
+        val futurePeriod = if (!settings.canPredictPeriods) null else {
             prediction.periodStarts.firstOrNull { it.isAfter(date) }
-                ?: estimates.firstOrNull { it.start.isAfter(date) }?.start
+                ?: upcomingEstimates.firstOrNull { it.start.isAfter(date) }?.start
         }
         val displayedPeriod = unconfirmedStart ?: overduePrediction ?: unresolvedEstimate?.start ?: futurePeriod
         val activeStart = prediction.periodStarts.lastOrNull { !it.isAfter(date) }
-        val markedDays = activeStart?.let { PeriodActions.periodDays(it, backup.logs) }.orEmpty()
+        val markedDays = activeStart?.let(::markedPeriod).orEmpty()
         val guidanceDuration = if (markedDays.isNotEmpty() &&
-            (backup.settings.activePeriodStart !in markedDays || backup.logs.any { it.day in markedDays && it.automaticBleeding })) {
+            (settings.activePeriodStart !in markedDays || markedDays.any(automaticDays::contains))) {
             (ChronoUnit.DAYS.between(markedDays.min(), markedDays.max()).toInt() + 1).coerceIn(1, 14)
         } else prediction.averagePeriodLength
-        val fertilityEstimates = fertilityEstimates(backup, prediction, estimates)
         val fertility = fertilityEstimates.firstOrNull { it.ovulation == date }
             ?: fertilityEstimates.firstOrNull { date in it.fertileStart..it.fertileEnd }
             ?: fertilityEstimates.firstOrNull { it.periodStart == futurePeriod }
         val phase = when {
-            !backup.settings.canPredictPeriods -> null
+            !settings.canPredictPeriods -> null
             recordedBleeding || ongoing -> CyclePhase.MENSTRUAL
             elapsedCycle -> null
             overduePrediction != null && unresolvedEstimate?.origin != EstimateOrigin.CURRENT -> null
             unresolvedEstimate != null -> CyclePhase.MENSTRUAL
             activeStart == null || fertility == null -> null
-            else -> phaseFor(
-                day = date,
-                cycleStart = activeStart,
-                nextPeriodStart = fertility.periodStart,
-                periodLength = guidanceDuration,
-                lutealPhaseDays = backup.settings.lutealPhaseLength,
-            )
+            else -> phaseFor(date, activeStart, fertility, guidanceDuration)
         }
         val menstrualStart = if (recordedBleeding || ongoing) activeStart else unresolvedEstimate?.start
         val menstrualDay = menstrualStart?.takeIf { phase == CyclePhase.MENSTRUAL }
@@ -249,7 +221,7 @@ object CycleInsights {
                 date in fertility.fertileStart..fertility.fertileEnd -> FertilityStatus.FERTILE
                 else -> FertilityStatus.OUTSIDE
             },
-            moodTrend = phase?.let { moodTrend(backup, prediction, it, menstrualDay) },
+            moodTrend = phase?.let { moodTrend(it, menstrualDay) },
             menstrualDay = menstrualDay,
             menstrualStage = menstrualDay?.let {
                 menstrualStage(it, if (recordedBleeding || ongoing) guidanceDuration else prediction.averagePeriodLength)
@@ -257,80 +229,146 @@ object CycleInsights {
         )
     }
 
-    private fun moodTrend(
-        backup: CycleBackup,
-        prediction: CyclePrediction,
-        targetPhase: CyclePhase,
-        menstrualDay: Int?,
-    ): PersonalMoodTrend? {
-        val cycles = prediction.periodStarts.zipWithNext().takeLast(MAX_MOOD_CYCLES)
-        val samples = cycles.flatMap { (start, next) ->
-            backup.logs.asSequence()
-                .filter { it.mood != null && it.day >= start && it.day < next }
-                .filter {
-                    menstrualDay == null || it.confirmedBleeding &&
-                        kotlin.math.abs(ChronoUnit.DAYS.between(start, it.day) + 1 - menstrualDay) <= 1
-                }
-                .filter {
-                    if (targetPhase == CyclePhase.MENSTRUAL) it.confirmedBleeding else !it.bleeding && phaseFor(
-                        it.day,
-                        start,
-                        next,
-                        prediction.averagePeriodLength,
-                        backup.settings.lutealPhaseLength,
-                    ) == targetPhase
-                }
-                .map { MoodSample(requireNotNull(it.mood), start) }
-                .toList()
+    private fun moodTrend(targetPhase: CyclePhase, menstrualDay: Int?): PersonalMoodTrend? {
+        val moods = moodLogs
+        val samples = prediction.periodStarts.zipWithNext().takeLast(MAX_MOOD_CYCLES).flatMap { (start, next) ->
+            val fertility = CycleInsights.fertilityForCycle(start, next, signals)
+            moods.filter { it.day >= start && it.day < next }.filter {
+                menstrualDay == null || it.confirmedBleeding &&
+                    kotlin.math.abs(ChronoUnit.DAYS.between(start, it.day) + 1 - menstrualDay) <= 1
+            }.filter {
+                if (targetPhase == CyclePhase.MENSTRUAL) it.confirmedBleeding
+                else !it.bleeding && phaseFor(it.day, start, fertility, prediction.averagePeriodLength) == targetPhase
+            }.map { MoodSample(requireNotNull(it.mood), start) }
         }
-        if (samples.size < MIN_MOOD_SAMPLES || samples.map(MoodSample::cycleStart).distinct().size < MIN_MOOD_CYCLES) {
-            return null
-        }
+        val cycleCount = samples.map(MoodSample::cycleStart).distinct().size
+        if (samples.size < MIN_MOOD_SAMPLES || cycleCount < MIN_MOOD_CYCLES) return null
         val sorted = samples.map(MoodSample::mood).sortedBy(Mood::ordinal)
         val mood = if (sorted.size % 2 == 1) {
             sorted[sorted.size / 2]
         } else {
             sorted[sorted.size / 2 - 1].takeIf { it == sorted[sorted.size / 2] }
         } ?: return null
-        return PersonalMoodTrend(mood, samples.size, samples.map(MoodSample::cycleStart).distinct().size)
+        return PersonalMoodTrend(mood, samples.size, cycleCount)
     }
 
-    private fun phaseFor(
-        day: LocalDate,
-        cycleStart: LocalDate,
-        nextPeriodStart: LocalDate,
-        periodLength: Int,
-        lutealPhaseDays: Int,
-    ): CyclePhase? {
-        if (day < cycleStart || !day.isBefore(nextPeriodStart)) return null
-        if (day < cycleStart.plusDays(periodLength.toLong())) return CyclePhase.MENSTRUAL
-        if (ChronoUnit.DAYS.between(cycleStart, nextPeriodStart) <= lutealPhaseDays) return null
-        val fertility = fertilityForPeriod(nextPeriodStart, lutealPhaseDays)
-        return when {
-            day < fertility.fertileStart -> CyclePhase.FOLLICULAR
-            !day.isAfter(fertility.fertileEnd) -> CyclePhase.FERTILE
-            else -> CyclePhase.LUTEAL
+    private val moodLogs by lazy { backup.logs.filter { it.mood != null } }
+
+    /** [fertility] is null when the cycle is too short to place ovulation in it. */
+    private fun phaseFor(day: LocalDate, cycleStart: LocalDate, fertility: FertilityEstimate?, periodLength: Int): CyclePhase? = when {
+        day < cycleStart || fertility != null && !day.isBefore(fertility.periodStart) -> null
+        day < cycleStart.plusDays(periodLength.toLong()) -> CyclePhase.MENSTRUAL
+        fertility == null || fertility.ovulation <= cycleStart -> null
+        else -> CycleInsights.phaseAround(day, fertility)
+    }
+
+    private data class MoodSample(val mood: Mood, val cycleStart: LocalDate)
+
+    private companion object {
+        const val MIN_MOOD_SAMPLES = 3
+        const val MIN_MOOD_CYCLES = 2
+        const val MAX_MOOD_CYCLES = 8
+        const val MIN_CYCLE_DAYS = 15L
+    }
+}
+
+object CycleInsights {
+    internal fun canEstimateFertility(backup: CycleBackup, prediction: CyclePrediction, signals: CycleSignals): Boolean =
+        backup.settings.canEstimateFertility && prediction.averageCycleLength > signals.lutealPhaseLength
+
+    internal fun hasElapsedCycle(
+        backup: CycleBackup,
+        prediction: CyclePrediction,
+        date: LocalDate,
+        referenceDate: LocalDate,
+    ): Boolean {
+        val lastStart = prediction.periodStarts.lastOrNull() ?: return false
+        return backup.settings.canPredictPeriods && date <= referenceDate &&
+            date > lastStart.plusDays((prediction.currentCycleLength +
+                maxOf(prediction.averagePeriodLength - 1, prediction.uncertaintyDays)).toLong()) &&
+            !backup.logs.any { it.day == date && it.confirmedBleeding }
+    }
+
+    fun fertilityForPeriod(periodStart: LocalDate, lutealPhaseDays: Int = DEFAULT_LUTEAL_PHASE_DAYS): FertilityEstimate {
+        require(lutealPhaseDays in CycleSignals.LUTEAL_RANGE)
+        return fertilityAround(periodStart, periodStart.minusDays(lutealPhaseDays.toLong()), evidence = null)
+    }
+
+    private fun fertilityAround(periodStart: LocalDate, ovulation: LocalDate, evidence: OvulationEvidence?) = FertilityEstimate(
+        periodStart = periodStart,
+        ovulation = ovulation,
+        fertileStart = ovulation.minusDays(FERTILE_DAYS_BEFORE),
+        fertileEnd = ovulation.plusDays(FERTILE_DAYS_AFTER),
+        evidence = evidence,
+    )
+
+    /** Fertility inside one recorded cycle: the user's own signals first, the calendar estimate otherwise. */
+    internal fun fertilityForCycle(cycleStart: LocalDate, nextStart: LocalDate, signals: CycleSignals): FertilityEstimate? {
+        signals.ovulationBefore(cycleStart, nextStart)?.let { return fertilityAround(nextStart, it.day, it.evidence) }
+        if (ChronoUnit.DAYS.between(cycleStart, nextStart) <= signals.lutealPhaseLength) return null
+        return fertilityForPeriod(nextStart, signals.lutealPhaseLength)
+    }
+
+    internal fun phaseAround(day: LocalDate, fertility: FertilityEstimate): CyclePhase = when {
+        day < fertility.fertileStart -> CyclePhase.FOLLICULAR
+        !day.isAfter(fertility.fertileEnd) -> CyclePhase.FERTILE
+        else -> CyclePhase.LUTEAL
+    }
+
+    fun periodEstimates(
+        backup: CycleBackup,
+        snapshots: Map<YearMonth, ForecastSnapshot>,
+        referenceDate: LocalDate = LocalDate.now(),
+    ): List<PeriodEstimate> = CycleModel(backup, snapshots, referenceDate).periodEstimates
+
+    fun calendarPeriodEstimates(
+        backup: CycleBackup,
+        snapshots: Map<YearMonth, ForecastSnapshot>,
+        referenceDate: LocalDate = LocalDate.now(),
+    ): List<PeriodEstimate> = CycleModel(backup, snapshots, referenceDate).calendarEstimates
+
+    fun fertilityEstimates(
+        backup: CycleBackup,
+        snapshots: Map<YearMonth, ForecastSnapshot>,
+        referenceDate: LocalDate = LocalDate.now(),
+    ): List<FertilityEstimate> = CycleModel(backup, snapshots, referenceDate).fertilityEstimates
+
+    internal fun fertilityEstimates(
+        backup: CycleBackup,
+        prediction: CyclePrediction,
+        estimates: List<PeriodEstimate>,
+        signals: CycleSignals,
+    ): List<FertilityEstimate> {
+        if (!canEstimateFertility(backup, prediction, signals)) return emptyList()
+        val recorded = prediction.periodStarts
+        val recordedSet = recorded.toSet()
+        val previousByStart = recorded.zipWithNext().associate { (previous, next) -> next to previous }
+        val estimated = estimates.filterNot { it.origin == EstimateOrigin.ONGOING }.map(PeriodEstimate::start)
+            .filterNot { start ->
+                recorded.size > 1 && start > recorded.first() && start < recorded.last() ||
+                    CycleAnalysis.closestRecordedStart(start, recorded) != null
+            }
+        // Only the unfinished cycle can carry a signal for a period that has not been recorded yet.
+        val currentStart = recorded.lastOrNull()
+        val expectedNext = currentStart?.plusDays(prediction.currentCycleLength.toLong())
+        return (estimated + recorded).distinct().sorted().mapNotNull { start ->
+            val cycleStart = if (start in recordedSet) previousByStart[start] else currentStart?.takeIf { start == expectedNext }
+            if (cycleStart == null) fertilityForPeriod(start, signals.lutealPhaseLength)
+            else fertilityForCycle(cycleStart, start, signals)
         }
     }
 
-    internal fun prediction(backup: CycleBackup, referenceDate: LocalDate): CyclePrediction = CyclePredictor.predict(
-        bleedingDays = backup.logs.filter(DayLog::bleeding).mapTo(mutableSetOf(), DayLog::day),
-        defaultCycleLength = backup.settings.cycleLength,
-        defaultPeriodLength = backup.settings.periodLength,
-        referenceDate = referenceDate,
-        cycleLengthOverride = backup.settings.cycleLengthOverride,
-        periodLengthOverride = backup.settings.periodLengthOverride,
-        activePeriodStart = backup.settings.activePeriodStart,
-        automaticBleedingDays = backup.logs.filter(DayLog::automaticBleeding).mapTo(mutableSetOf(), DayLog::day),
-    )
+    fun forDate(
+        backup: CycleBackup,
+        snapshots: Map<YearMonth, ForecastSnapshot>,
+        date: LocalDate = LocalDate.now(),
+        referenceDate: LocalDate = date,
+    ): DailyCycleInsight = CycleModel(backup, snapshots, referenceDate).forDate(date)
 
-    private data class MoodSample(val mood: Mood, val cycleStart: LocalDate)
+    internal fun prediction(backup: CycleBackup, referenceDate: LocalDate): CyclePrediction =
+        CycleModel(backup, emptyMap(), referenceDate).prediction
 
     private const val DEFAULT_LUTEAL_PHASE_DAYS = 14
     private const val FERTILE_DAYS_BEFORE = 5L
     private const val FERTILE_DAYS_AFTER = 1L
-    private const val MIN_MOOD_SAMPLES = 3
-    private const val MIN_MOOD_CYCLES = 2
-    private const val MAX_MOOD_CYCLES = 8
-    private const val MIN_CYCLE_DAYS = 15L
 }

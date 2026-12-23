@@ -29,6 +29,20 @@ class AppPaletteTest {
     }
 
     @Test
+    fun `secondary text stays readable on every bar and sheet color`() {
+        for (dark in listOf(false, true)) for (palette in AppPalette.entries) {
+            val scheme = paletteColorScheme(palette, CustomPalette(), dark)
+            listOf(scheme.background, scheme.surfaceContainerLow, scheme.surfaceContainer, scheme.surfaceContainerHigh,
+                scheme.surfaceContainerHighest, scheme.surfaceVariant).forEach { background ->
+                val text = scheme.onSurfaceVariant
+                val contrast = (maxOf(text.luminance(), background.luminance()) + 0.05f) /
+                    (minOf(text.luminance(), background.luminance()) + 0.05f)
+                assertTrue(contrast >= 4.5f, "$palette dark=$dark contrast=$contrast")
+            }
+        }
+    }
+
+    @Test
     fun `new users start with the current light Ocean appearance`() {
         assertEquals(AppTheme.LIGHT, AppSettings().theme)
         assertEquals(AppPalette.OCEAN, AppSettings().palette)

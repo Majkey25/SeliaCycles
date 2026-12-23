@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cycle_ring_description">Día %1$d de unos %2$d del ciclo</string>
+    <string name="check_in_title">¿Cómo te sientes hoy?</string>
+    <string name="evidence_temperature">Ovulación situada según la subida de tu temperatura</string>
+    <string name="evidence_test">Ovulación situada según tu test positivo</string>
+    <string name="luteal_automatic">Aprender la fase lútea de mis registros</string>
+    <string name="luteal_automatic_hint">Usa las subidas de temperatura y los tests de ovulación positivos de al menos dos ciclos completos. Hasta entonces se aplica la duración de abajo.</string>
+    <string name="trends_title">Mediciones</string>
+    <string name="trend_temperature">Temperatura</string>
+    <string name="trend_weight">Peso</string>
+    <string name="trend_sleep">Sueño</string>
+    <string name="trend_range">Rango: de %1$s a %2$s</string>
+    <string name="trend_cover_line">Línea discontinua: valor más alto antes de la subida, %1$s</string>
+    <string name="trend_description">%1$s: %2$d valores, mínimo %3$s, máximo %4$s, último %5$s</string>
+    <string name="health_title">Conviene comentarlo con un médico</string>
+    <string name="health_short_cycles">Varios ciclos recientes duraron menos de 24 días.</string>
+    <string name="health_long_cycles">Varios ciclos recientes duraron más de 38 días.</string>
+    <string name="health_variable_cycles">Tu ciclo reciente más corto y el más largo se diferencian en más de 9 días.</string>
+    <string name="health_long_periods">Varias menstruaciones recientes duraron más de 8 días.</string>
+    <string name="health_notice">Son rangos de referencia generales para edades de 18 a 45 años, no un diagnóstico. Un registro que falta, el estrés, una enfermedad o un medicamento pueden explicar la diferencia.</string>
+    <string name="health_source">Fuente: FIGO, 2018</string>
+    <string name="report_title">Informe del ciclo</string>
+    <string name="report_action">Guardar un PDF para tu médico</string>
+    <string name="report_body">Contiene fechas, sangrado, dolor y síntomas de hasta 12 ciclos completos. No incluye notas, intimidad ni tests. El archivo no está cifrado.</string>
+    <string name="report_saved">PDF guardado.</string>
+    <string name="report_failed">No se pudo guardar el PDF.</string>
+    <string name="report_created">Creado el %1$s</string>
+    <string name="report_summary">Resumen</string>
+    <string name="cycle_range">Rango de ciclos</string>
+    <string name="cycle_range_value">de %1$d a %2$d días</string>
+    <string name="report_cycles">Ciclos registrados</string>
+    <string name="report_first_day">Primer día</string>
+    <string name="report_cycle_days">Ciclo (días)</string>
+    <string name="report_period_days">Sangrado (días)</string>
+    <string name="report_flow">Flujo más intenso</string>
+    <string name="report_pain">Dolor máximo</string>
+    <string name="report_ongoing">en curso</string>
+    <string name="report_symptom_value">Días: %1$d · Ciclos: %2$d</string>
+    <string name="report_footer">Creado a partir de los registros propios en Selia Cycles. No es un historial médico, una medición ni un diagnóstico.</string>
+    <string name="app_lock">Bloqueo de la aplicación</string>
+    <string name="app_lock_body">Pide tu huella, rostro o bloqueo de pantalla tras un minuto fuera. También oculta la aplicación en la lista de recientes. El bloqueo no cifra tus registros ni oculta los widgets.</string>
+    <string name="app_lock_unavailable">Primero configura un bloqueo de pantalla en tu teléfono.</string>
+    <string name="app_lock_locked">Selia Cycles está bloqueada</string>
+    <string name="app_lock_unlock">Desbloquear</string>
+    <plurals name="luteal_learned"><item quantity="one">Aprendida de %d ciclo completo.</item><item quantity="many">Aprendida de %d ciclos completos.</item><item quantity="other">Aprendida de %d ciclos completos.</item></plurals>
+</resources>

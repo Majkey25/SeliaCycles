@@ -1,6 +1,6 @@
 # Google Play declarations
 
-Current source reference: code 33, version 0.9.0-beta.25. Source and signed-artifact permissions rechecked October 13, 2026. Saved Play form checks remain dated below.
+Current source reference: code 41, version 1.0.0. Source permissions rechecked December 23, 2026. Saved Play form checks remain dated below.
 
 ## Data safety
 
@@ -39,6 +39,10 @@ Current source reference: code 33, version 0.9.0-beta.25. Source and signed-arti
 - Contains ads: **No**.
 
 Recheck these answers after every dependency or feature change.
+
+## December 23 app lock and PDF report
+
+Code 41 adds the `USE_BIOMETRIC` permission for an optional app lock. Android performs the check and returns only its result, so no biometric data is collected. The PDF report is written on the device to a destination the user selects. Neither feature adds a network permission, service or shared data, and the answers above stay the same.
 
 ## October 13 artifact check
 

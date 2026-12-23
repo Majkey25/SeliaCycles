@@ -31,6 +31,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 internal val PRIVACY_POLICY_URL = "https://majkey25.github.io/SeliaCycles/" +
     if (BuildConfig.EXTERNAL_DONATIONS_ENABLED) "" else "play/"
@@ -61,6 +67,17 @@ internal data class ChoiceOption<T>(
     @param:StringRes val label: Int,
     val icon: ImageVector? = null,
 )
+
+/** True only when work takes long enough to notice, so quick saves do not blink the controls. */
+@Composable
+internal fun rememberLongBusy(busy: Boolean): Boolean {
+    var long by remember { mutableStateOf(false) }
+    LaunchedEffect(busy) {
+        if (busy) delay(300)
+        long = busy
+    }
+    return busy && long
+}
 
 @Composable
 internal fun DashboardLinkRow(

@@ -132,6 +132,12 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
         documentProfileId = null
     }
 
+    val createReport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        // The activity context carries the language chosen in the app.
+        if (uri != null) viewModel.exportReport(uri, context, documentProfileId)
+        documentProfileId = null
+    }
+
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
@@ -221,6 +227,11 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                             onEndPeriod = {
                                 viewModel.endPeriod(LocalDate.now(), suggestedPeriodStart(state, LocalDate.now()))
                             },
+                            onQuickLog = { viewModel.quickLog(state.referenceDate, it) },
+                            onEditDetails = {
+                                selectedDay = state.referenceDate
+                                daySheetMode = DaySheetMode.DETAILS
+                            },
                             onSelfCare = { selfCareDay = state.referenceDate },
                             onOpenCalendar = { day ->
                                 calendarTargetDay = day
@@ -243,7 +254,10 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                                 periodFromCalendar = true
                             },
                         )
-                        Screen.HISTORY -> HistoryScreen(state)
+                        Screen.HISTORY -> HistoryScreen(state, onExportReport = {
+                            documentProfileId = state.activeProfile.id
+                            createReport.launch("Selia-Cycles-${LocalDate.now()}.pdf")
+                        })
                         Screen.SETTINGS -> SettingsScreen(
                             state = state,
                             onSave = { viewModel.saveSettings(it) },
@@ -288,7 +302,7 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                     }
                 }
             }
-            if (state.busy) {
+            if (rememberLongBusy(state.busy)) {
                 LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
             }
         }
@@ -394,8 +408,8 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
         )
     }
     selfCareDay?.let { day ->
-        val insight = remember(state.backup, state.forecastSnapshots, day, state.referenceDate) {
-            CycleInsights.forDate(state.backup, state.forecastSnapshots, day, referenceDate = state.referenceDate)
+        val insight = remember(state.content, day) {
+            state.content.model.forDate(day)
         }
         SelfCareSheet(insight = insight, day = day, log = state.logsByDay[day],
             history = state.backup.logs,

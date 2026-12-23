@@ -200,7 +200,10 @@ data class AppSettings(
     val predictionsEnabled: Boolean = true,
     val reminderEnabled: Boolean = false,
     val reminderDays: Int = 2,
+    val reminderMinute: Int = 9 * 60,
     val lutealPhaseLength: Int = 14,
+    /** Learn the luteal phase from recorded signals; [lutealPhaseLength] applies until enough cycles have them. */
+    val lutealPhaseAutomatic: Boolean = true,
     val theme: AppTheme = AppTheme.LIGHT,
     val palette: AppPalette = AppPalette.OCEAN,
     val customPalette: CustomPalette = CustomPalette(),
@@ -223,7 +226,8 @@ data class AppSettings(
         require(activePeriodStart == null || activePeriodStart in DayLog.MIN_DATE..DayLog.MAX_DATE)
         require(firstDayOfWeek == DayOfWeek.MONDAY || firstDayOfWeek == DayOfWeek.SUNDAY)
         require(reminderDays in 0..14)
-        require(lutealPhaseLength in 7..19)
+        require(reminderMinute in 0 until 24 * 60)
+        require(lutealPhaseLength in CycleSignals.LUTEAL_RANGE)
         require(contraceptionReminderMinute in 0 until 24 * 60)
         require(textScalePercent in 85..140)
     }

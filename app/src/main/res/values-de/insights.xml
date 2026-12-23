@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cycle_ring_description">Zyklustag %1$d von etwa %2$d</string>
+    <string name="check_in_title">Wie geht es dir heute?</string>
+    <string name="evidence_temperature">Eisprung anhand deines Temperaturanstiegs bestimmt</string>
+    <string name="evidence_test">Eisprung anhand deines positiven Tests bestimmt</string>
+    <string name="luteal_automatic">Lutealphase aus meinen Einträgen lernen</string>
+    <string name="luteal_automatic_hint">Nutzt Temperaturanstiege und positive Ovulationstests aus mindestens zwei abgeschlossenen Zyklen. Bis dahin gilt die Länge unten.</string>
+    <string name="trends_title">Messwerte</string>
+    <string name="trend_temperature">Temperatur</string>
+    <string name="trend_weight">Gewicht</string>
+    <string name="trend_sleep">Schlaf</string>
+    <string name="trend_range">Bereich: %1$s bis %2$s</string>
+    <string name="trend_cover_line">Gestrichelte Linie: höchster Wert vor dem Anstieg, %1$s</string>
+    <string name="trend_description">%1$s: %2$d Werte, niedrigster %3$s, höchster %4$s, letzter %5$s</string>
+    <string name="health_title">Beim Arztbesuch erwähnenswert</string>
+    <string name="health_short_cycles">Mehrere der letzten Zyklen waren kürzer als 24 Tage.</string>
+    <string name="health_long_cycles">Mehrere der letzten Zyklen waren länger als 38 Tage.</string>
+    <string name="health_variable_cycles">Dein kürzester und dein längster der letzten Zyklen unterscheiden sich um mehr als 9 Tage.</string>
+    <string name="health_long_periods">Mehrere der letzten Perioden dauerten länger als 8 Tage.</string>
+    <string name="health_notice">Das sind allgemeine Referenzbereiche für 18 bis 45 Jahre, keine Diagnose. Ein fehlender Eintrag, Stress, Krankheit oder Medikamente können eine Abweichung erklären.</string>
+    <string name="health_source">Quelle: FIGO, 2018</string>
+    <string name="report_title">Zyklusbericht</string>
+    <string name="report_action">PDF für die Arztpraxis speichern</string>
+    <string name="report_body">Enthält Daten, Blutung, Schmerzen und Symptome aus bis zu 12 abgeschlossenen Zyklen. Notizen, Intimität und Tests sind nicht enthalten. Die Datei ist nicht verschlüsselt.</string>
+    <string name="report_saved">PDF gespeichert.</string>
+    <string name="report_failed">Das PDF konnte nicht gespeichert werden.</string>
+    <string name="report_created">Erstellt am %1$s</string>
+    <string name="report_summary">Zusammenfassung</string>
+    <string name="cycle_range">Zyklusspanne</string>
+    <string name="cycle_range_value">%1$d bis %2$d Tage</string>
+    <string name="report_cycles">Erfasste Zyklen</string>
+    <string name="report_first_day">Erster Tag</string>
+    <string name="report_cycle_days">Zyklus (Tage)</string>
+    <string name="report_period_days">Blutung (Tage)</string>
+    <string name="report_flow">Stärkste Blutung</string>
+    <string name="report_pain">Stärkster Schmerz</string>
+    <string name="report_ongoing">laufend</string>
+    <string name="report_symptom_value">Tage: %1$d · Zyklen: %2$d</string>
+    <string name="report_footer">Aus eigenen Einträgen in Selia Cycles erstellt. Dies ist keine Krankenakte, Messung oder Diagnose.</string>
+    <string name="app_lock">App-Sperre</string>
+    <string name="app_lock_body">Fragt nach einer Minute Abwesenheit nach Fingerabdruck, Gesicht oder Displaysperre. Verbirgt die App auch in der Übersicht der letzten Apps. Die Sperre verschlüsselt keine Einträge und verbirgt keine Widgets.</string>
+    <string name="app_lock_unavailable">Richte zuerst eine Displaysperre auf deinem Telefon ein.</string>
+    <string name="app_lock_locked">Selia Cycles ist gesperrt</string>
+    <string name="app_lock_unlock">Entsperren</string>
+    <plurals name="luteal_learned"><item quantity="one">Aus %d abgeschlossenem Zyklus gelernt.</item><item quantity="other">Aus %d abgeschlossenen Zyklen gelernt.</item></plurals>
+</resources>

@@ -21,6 +21,11 @@ import androidx.compose.material.icons.outlined.PsychologyAlt
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.SentimentDissatisfied
+import androidx.compose.material.icons.outlined.SentimentNeutral
+import androidx.compose.material.icons.outlined.SentimentSatisfied
+import androidx.compose.material.icons.outlined.SentimentVeryDissatisfied
+import androidx.compose.material.icons.outlined.SentimentVerySatisfied
 import androidx.compose.material.icons.outlined.WaterDrop
 
 @StringRes
@@ -151,3 +156,23 @@ internal fun activityLevelLabel(value: ActivityLevel): Int = activityLevelLabels
 
 @StringRes
 internal fun medicationStatusLabel(value: MedicationStatus): Int = medicationStatusLabels.first { it.value == value }.label
+
+@StringRes
+internal fun evidenceLabel(evidence: OvulationEvidence): Int = when (evidence) {
+    OvulationEvidence.TEMPERATURE -> R.string.evidence_temperature
+    OvulationEvidence.TEST -> R.string.evidence_test
+}
+
+internal val moodLabels = listOf(
+    ChoiceOption(Mood.GREAT, R.string.mood_great, Icons.Outlined.SentimentVerySatisfied),
+    ChoiceOption(Mood.GOOD, R.string.mood_good, Icons.Outlined.SentimentSatisfied),
+    ChoiceOption(Mood.OKAY, R.string.mood_okay, Icons.Outlined.SentimentNeutral),
+    ChoiceOption(Mood.LOW, R.string.mood_low, Icons.Outlined.SentimentDissatisfied),
+    ChoiceOption(Mood.BAD, R.string.mood_bad, Icons.Outlined.SentimentVeryDissatisfied),
+)
+
+internal val flowLabels = listOf(
+    ChoiceOption(Flow.LIGHT, R.string.flow_light, Icons.Outlined.WaterDrop),
+    ChoiceOption(Flow.MEDIUM, R.string.flow_medium, Icons.Outlined.WaterDrop),
+    ChoiceOption(Flow.HEAVY, R.string.flow_heavy, Icons.Outlined.WaterDrop),
+)

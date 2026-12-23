@@ -12,9 +12,13 @@ Full description:
 
 Selia Cycles keeps period tracking clear and private.
 
-Record when a period starts or ends, or tap individual calendar days to correct its length. Optional daily details include mood, symptoms, pain, energy, sleep, notes, measurements and fertility signs. They stay separate from period editing.
+Record when a period starts or ends, or tap individual calendar days to correct its length. Today shows your cycle as a ring and lets you add mood and symptoms with one tap. Optional daily details include pain, energy, sleep, notes, measurements and fertility signs. They stay separate from period editing.
 
-Estimates use your recorded cycle history. New records update future estimates, while saved forecasts remain available for comparison. Missed expected periods stay marked as overdue. Ovulation and fertile-window dates are estimates, not measurements or pregnancy probabilities.
+Estimates use your recorded cycle history. New records update future estimates, while saved forecasts remain available for comparison. Missed expected periods stay marked as overdue. Your recorded temperature rises and positive ovulation tests can refine the dates. Ovulation and fertile-window dates are estimates, not measurements or pregnancy probabilities.
+
+See temperature, weight and sleep in simple charts, and save a PDF with cycle dates, bleeding, pain and symptoms for your doctor. Notes, intimacy and tests are left out.
+
+Turn on the app lock to ask for your fingerprint, face or screen lock.
 
 Keep separate local calendars for yourself or family members and switch between them. Simple, Standard and Detailed display modes control how much information appears without deleting hidden records. These profiles are not locked accounts: anyone who can open the app can access them.
 
@@ -42,7 +46,9 @@ V jednom zařízení můžeš mít oddělené místní kalendáře pro sebe nebo
 
 Jedním klepnutím označ začátek nebo konec menstruace. Začátek zapíše jen potvrzený první den a konec doplní skutečně proběhlé období. Zapsanou menstruaci lze zkrátit, prodloužit, rozdělit nebo odstranit výběrem přesných dnů bez smazání ostatních informací. Volitelné příznaky, nálada, cervikální hlen, testy, kondice, poznámka a měření používají samostatný editor informací a nemohou změnit dny menstruace.
 
-Osobní odhad vychází ze zapsaných intervalů a omezuje vliv jednorázových neobvyklých mezer. Dlouhé cykly zůstávají dlouhými cykly; aplikace z nich nevytváří domnělé kratší záznamy. Uložený měsíční odhad zůstává vedle reality v historii. Hodnocení přesnosti používá pouze odhady uložené předem. Nový skutečný začátek nebo změna vlastní délky upraví budoucí měsíce. Aplikace přidává odhad ovulace a plodného období, zaznamenané známky plodnosti, fázi cyklu a osobní trend nálady při dostatku vlastních dat.
+Úvodní obrazovka ukazuje cyklus jako prstenec a náladu i příznaky zapíšeš jedním klepnutím. Teplotu, hmotnost a spánek najdeš v přehledných grafech. Pro lékaře si uložíš PDF s daty cyklů, krvácením, bolestí a příznaky, bez poznámek, intimity a testů. Volitelný zámek aplikace si vyžádá otisk, obličej nebo zámek obrazovky.
+
+Zapsaný vzestup teploty a pozitivní ovulační test zpřesní odhad ovulace i další menstruace. Osobní odhad vychází ze zapsaných intervalů a omezuje vliv jednorázových neobvyklých mezer. Dlouhé cykly zůstávají dlouhými cykly; aplikace z nich nevytváří domnělé kratší záznamy. Uložený měsíční odhad zůstává vedle reality v historii. Hodnocení přesnosti používá pouze odhady uložené předem. Nový skutečný začátek nebo změna vlastní délky upraví budoucí měsíce. Aplikace přidává odhad ovulace a plodného období, zaznamenané známky plodnosti, fázi cyklu a osobní trend nálady při dostatku vlastních dat.
 
 V rozbaleném přehledu měsíce najdeš počty zapsaných dní, oddělené časové osy reality a odhadů, všechna období zasahující do měsíce a souhrny zapsané nálady, energie, bolesti a spánku. Klepnutím na datum otevřeš příslušný den. Délka cyklu i menstruace se mohou nezávisle učit z historie nebo vycházet z vlastní hodnoty. Výsledek hned uvidíš v náhledu nastavení.
 

@@ -20,9 +20,12 @@ object DayOverview {
         day: LocalDate,
         backup: CycleBackup,
         snapshots: Map<YearMonth, ForecastSnapshot>,
-    ): DayEstimateComparison? {
-        val starts = CycleInsights.prediction(backup, day).periodStarts
-        val recordedStartForDay = if (backup.logs.any { it.day == day && it.bleeding }) {
+    ): DayEstimateComparison? = compare(day, CycleModel(backup, snapshots, day))
+
+    internal fun compare(day: LocalDate, model: CycleModel): DayEstimateComparison? {
+        val snapshots = model.snapshots
+        val starts = model.prediction.periodStarts
+        val recordedStartForDay = if (day in model.bleedingDays) {
             starts.lastOrNull { start -> !start.isAfter(day) && ChronoUnit.DAYS.between(start, day) in 0..13 }
         } else null
         val snapshot = recordedStartForDay?.let { CycleAnalysis.closestSnapshot(it, snapshots.values) }

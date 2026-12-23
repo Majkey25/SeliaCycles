@@ -41,11 +41,7 @@ import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.Opacity
 import androidx.compose.material.icons.outlined.PregnantWoman
 import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.SentimentDissatisfied
-import androidx.compose.material.icons.outlined.SentimentNeutral
 import androidx.compose.material.icons.outlined.SentimentSatisfied
-import androidx.compose.material.icons.outlined.SentimentVeryDissatisfied
-import androidx.compose.material.icons.outlined.SentimentVerySatisfied
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.Thermostat
@@ -106,11 +102,11 @@ internal fun DayOverviewSheet(
     val dateFormat = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale) }
     val shortDateFormat = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
     val log = state.logsByDay[day]
-    val insight = CycleInsights.forDate(state.backup, state.forecastSnapshots, day, referenceDate = state.referenceDate)
+    val insight = remember(day, state.content) { state.content.model.forDate(day) }
     val care = remember(day, log, state.content) {
         selfCarePlan(insight, log, day, state.backup.settings.profile.lifeSituation, state.backup.logs)
     }
-    val comparison = DayOverview.compare(day, state.backup, state.forecastSnapshots)
+    val comparison = remember(day, state.content) { DayOverview.compare(day, state.content.model) }
     val today = LocalDate.now()
     val canChangePeriod = !day.isAfter(today) || log?.automaticBleeding == true
     val showQuickPeriodEntry = DayOverview.showQuickPeriodEntry(day, today)
@@ -224,6 +220,9 @@ internal fun DayOverviewSheet(
                     }
                     SectionLabel(Icons.Outlined.Spa, R.string.fertility_daily_title)
                     Text(stringResource(dailyFertilityLabel(fertilityLevel)), fontWeight = FontWeight.SemiBold)
+                    insight.fertility?.takeIf { day in it.fertileStart..it.fertileEnd }?.evidence?.let {
+                        Text(stringResource(evidenceLabel(it)))
+                    }
                     Text(stringResource(R.string.fertility_uncertainty_warning),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -589,12 +588,7 @@ internal fun DayLogSheet(
                 if (initial?.bleeding == true) {
                     ChoiceRow(
                         label = R.string.flow,
-                        choices = listOf(
-                            ChoiceOption(Flow.UNKNOWN, R.string.flow_unknown, Icons.Outlined.WaterDrop),
-                            ChoiceOption(Flow.LIGHT, R.string.flow_light, Icons.Outlined.WaterDrop),
-                            ChoiceOption(Flow.MEDIUM, R.string.flow_medium, Icons.Outlined.WaterDrop),
-                            ChoiceOption(Flow.HEAVY, R.string.flow_heavy, Icons.Outlined.WaterDrop),
-                        ),
+                        choices = listOf(ChoiceOption(Flow.UNKNOWN, R.string.flow_unknown, Icons.Outlined.WaterDrop)) + flowLabels,
                         selected = flow,
                         icon = Icons.Outlined.WaterDrop,
                         enabled = editable,
@@ -602,13 +596,7 @@ internal fun DayLogSheet(
                 }
                 ChoiceRow(
                     label = R.string.mood,
-                    choices = listOf(
-                        ChoiceOption(Mood.GREAT, R.string.mood_great, Icons.Outlined.SentimentVerySatisfied),
-                        ChoiceOption(Mood.GOOD, R.string.mood_good, Icons.Outlined.SentimentSatisfied),
-                        ChoiceOption(Mood.OKAY, R.string.mood_okay, Icons.Outlined.SentimentNeutral),
-                        ChoiceOption(Mood.LOW, R.string.mood_low, Icons.Outlined.SentimentDissatisfied),
-                        ChoiceOption(Mood.BAD, R.string.mood_bad, Icons.Outlined.SentimentVeryDissatisfied),
-                    ),
+                    choices = moodLabels,
                     selected = mood,
                     icon = Icons.Outlined.SentimentSatisfied,
                     enabled = editable,

@@ -54,7 +54,7 @@ internal fun MonthOverview(state: AppState, month: YearMonth, locale: Locale, on
     val summary = remember(state.backup, state.forecastSnapshots, state.referenceDate, month) {
         MonthlySummary.create(
             month, state.backup.logs, state.periodEstimates,
-            CycleInsights.fertilityEstimates(state.backup, state.forecastSnapshots, state.referenceDate),
+            state.content.model.fertilityEstimates,
             state.referenceDate,
         )
     }
