@@ -19,10 +19,11 @@ class CycleAnalysisTest {
     fun `impossible luteal estimates are omitted without removing observed cycle lengths`() {
         val first = LocalDate.of(2026, 9, 1)
         val starts = listOf(first, first.plusDays(15), first.plusDays(43))
-        val history = CycleAnalysis.recentHistory(starts, starts.toSet(), lutealPhaseDays = 19)
+        val history = history(starts, periodDays = 1, lutealPhaseDays = 19)
 
         assertEquals(listOf(15, 28), CycleAnalysis.recentLengths(starts).map(CycleLengthSample::days))
-        assertEquals(listOf(first.plusDays(15)), history.map(CycleHistorySample::start))
+        assertEquals(listOf(15, 28, null), history.map(CycleHistorySample::cycleDays))
+        assertEquals(listOf(false, true, false), history.map { it.fertility != null })
     }
 
     @Test
@@ -48,44 +49,41 @@ class CycleAnalysisTest {
         val first = LocalDate.of(2026, 1, 1)
         val second = LocalDate.of(2026, 1, 29)
         val third = LocalDate.of(2026, 2, 26)
-        val bleeding = (0L..4L).map(first::plusDays) + (0L..2L).map(second::plusDays)
+        val bleeding = (0L..4L).map(first::plusDays) + (0L..2L).map(second::plusDays) + third
+        fun fertility(period: LocalDate, ovulation: LocalDate) =
+            FertilityEstimate(period, ovulation, ovulation.minusDays(5), ovulation.plusDays(1))
 
         assertEquals(
             listOf(
-                CycleHistorySample(
-                    start = first,
-                    cycleDays = 28,
-                    periodDays = 5,
-                    ovulation = LocalDate.of(2026, 1, 15),
-                    fertileStart = LocalDate.of(2026, 1, 10),
-                    fertileEnd = LocalDate.of(2026, 1, 16),
-                ),
-                CycleHistorySample(
-                    start = second,
-                    cycleDays = 28,
-                    periodDays = 3,
-                    ovulation = LocalDate.of(2026, 2, 12),
-                    fertileStart = LocalDate.of(2026, 2, 7),
-                    fertileEnd = LocalDate.of(2026, 2, 13),
-                ),
+                CycleHistorySample(first, cycleDays = 28, periodDays = 5, fertility(second, LocalDate.of(2026, 1, 15))),
+                CycleHistorySample(second, cycleDays = 28, periodDays = 3, fertility(third, LocalDate.of(2026, 2, 12))),
+                CycleHistorySample(third, cycleDays = null, periodDays = 1, fertility = null),
             ),
-            CycleAnalysis.recentHistory(listOf(first, second, third), bleeding.toSet(), lutealPhaseDays = 14),
+            CycleAnalysis.history(CycleModel(backup(bleeding), referenceDate = third.plusDays(3))),
         )
     }
 
     @Test
-    fun `history keeps last six valid cycles despite invalid final intervals`() {
+    fun `history keeps every cycle and gives no estimates for a tracking gap`() {
         val first = LocalDate.of(2025, 1, 1)
         val validStarts = (0L..8L).map { first.plusDays(it * 28) }
         val starts = validStarts + listOf(validStarts.last().plusDays(15), validStarts.last().plusDays(106))
-        val bleeding = starts.flatMap { start -> (0L..2L).map(start::plusDays) }.toSet()
 
-        val history = CycleAnalysis.recentHistory(starts, bleeding, lutealPhaseDays = 19)
+        val history = history(starts, periodDays = 3, lutealPhaseDays = 19)
 
-        assertEquals(validStarts.slice(2..7), history.map(CycleHistorySample::start))
-        assertEquals(List(6) { 28 }, history.map(CycleHistorySample::cycleDays))
-        assertEquals(List(6) { 3 }, history.map(CycleHistorySample::periodDays))
+        assertEquals(starts, history.map(CycleHistorySample::start))
+        assertEquals(List(8) { 28 } + listOf(15, 91, null), history.map(CycleHistorySample::cycleDays))
+        assertEquals(List(11) { 3 }, history.map(CycleHistorySample::periodDays))
+        assertEquals(validStarts.take(8), history.filter { it.fertility != null }.map(CycleHistorySample::start))
     }
+
+    private fun history(starts: List<LocalDate>, periodDays: Int, lutealPhaseDays: Int) = CycleAnalysis.history(CycleModel(
+        backup(starts.flatMap { start -> (0L until periodDays).map(start::plusDays) })
+            .copy(settings = AppSettings(lutealPhaseLength = lutealPhaseDays, lutealPhaseAutomatic = false)),
+        referenceDate = starts.last().plusDays(5),
+    ))
+
+    private fun backup(bleeding: List<LocalDate>) = CycleBackup(bleeding.map { DayLog(it, bleeding = true, flow = Flow.UNKNOWN) })
 
     @Test
     fun `accuracy summarizes saved windows against recorded starts`() {

@@ -22,7 +22,7 @@
     <string name="health_source">Zdroj: FIGO, 2018</string>
     <string name="report_title">Prehľad cyklu</string>
     <string name="report_action">Uložiť PDF pre lekára</string>
-    <string name="report_body">Obsahuje názov profilu, dátumy, krvácanie, bolesť a príznaky až z 12 dokončených cyklov. Poznámky, intimitu ani testy neobsahuje. Súbor nie je šifrovaný.</string>
+    <string name="report_body">Obsahuje názov profilu, dátumy, krvácanie, bolesť a príznaky až z 12 dokončených cyklov. Poznámky, vlastné príznaky, intimitu ani testy neobsahuje. Súbor nie je šifrovaný.</string>
     <string name="report_saved">PDF je uložené.</string>
     <string name="report_failed">PDF sa nepodarilo uložiť.</string>
     <string name="report_created">Vytvorené %1$s</string>

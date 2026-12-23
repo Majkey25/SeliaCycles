@@ -61,6 +61,10 @@ class CycleStoreUpdateTest {
                 db.execSQL("CREATE TABLE old_settings AS SELECT ${columns.joinToString()} FROM settings")
                 db.execSQL("DROP TABLE settings")
                 db.execSQL("ALTER TABLE old_settings RENAME TO settings")
+                val logColumns = db.rawQuery("SELECT * FROM day_logs", null).use { it.columnNames.toList() } - "tags"
+                db.execSQL("CREATE TABLE old_logs AS SELECT ${logColumns.joinToString()} FROM day_logs")
+                db.execSQL("DROP TABLE day_logs")
+                db.execSQL("ALTER TABLE old_logs RENAME TO day_logs")
                 db.version = 13
             }
             CycleStore(context, id).use {
@@ -68,6 +72,26 @@ class CycleStoreUpdateTest {
                 assertEquals(9 * 60, it.load().settings.reminderMinute)
             }
         }
+    }
+
+    @Test
+    fun `version fourteen upgrade keeps every record and accepts own symptoms`() {
+        val id = java.util.UUID.randomUUID().toString()
+        val original = CycleBackup(listOf(DayLog(today.minusDays(1), bleeding = true, flow = Flow.HEAVY, note = "Line\nbreak"),
+            DayLog(today, symptoms = setOf(Symptom.CRAMPS), contraception = ContraceptionStatus.TAKEN)), AppSettings(reminderMinute = 600))
+        CycleStore(context, id).use { it.replace(original) }
+        SQLiteDatabase.openDatabase(context.getDatabasePath(profileDatabaseName(id)).path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            val logColumns = db.rawQuery("SELECT * FROM day_logs", null).use { it.columnNames.toList() } - "tags"
+            db.execSQL("CREATE TABLE old_logs AS SELECT ${logColumns.joinToString()} FROM day_logs")
+            db.execSQL("DROP TABLE day_logs")
+            db.execSQL("ALTER TABLE old_logs RENAME TO day_logs")
+            db.version = 14
+        }
+        CycleStore(context, id).use { store ->
+            assertEquals(original, store.load())
+            store.saveLog(DayLog(today.minusDays(9), tags = setOf("Pálení očí", "Studené ruce")))
+        }
+        CycleStore(context, id).use { assertEquals(setOf("Pálení očí", "Studené ruce"), it.load().logs.first().tags) }
     }
 
     @Test

@@ -48,11 +48,17 @@ class ContraceptionReminder : BroadcastReceiver() {
                 synchronized(LocalProfiles.lock) {
                     val profiles = LocalProfiles(context).profiles()
                     val id = intent.getStringExtra(ReminderWorker.PROFILE_ID_EXTRA)
-                    if (intent.action == ACTION_REMIND && profiles.any { it.id == id }) {
+                    if (intent.action in setOf(ACTION_REMIND, ACTION_TAKEN) && profiles.any { it.id == id }) {
                         val profileId = requireNotNull(id)
                         if (context.getDatabasePath(profileDatabaseName(profileId)).exists()) {
-                            val backup = CycleStore(context, profileId).use { it.load() }
-                            deliver(context, profileId, backup, intent)
+                            val backup = CycleStore(context, profileId).use { store ->
+                                if (intent.action == ACTION_TAKEN) recordTaken(store, intent)
+                                store.load()
+                            }
+                            if (intent.action == ACTION_TAKEN) {
+                                NotificationManagerCompat.from(context).cancel(profileId, NOTIFICATION)
+                                StoreChanges.notifyChanged()
+                            } else deliver(context, profileId, backup, intent)
                             sync(context, backup, profileId)
                         }
                     } else if (intent.action in setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED,
@@ -73,6 +79,7 @@ class ContraceptionReminder : BroadcastReceiver() {
 
     companion object {
         private const val ACTION_REMIND = "com.majkeylab.seliacycles.CONTRACEPTION_REMINDER"
+        private const val ACTION_TAKEN = "com.majkeylab.seliacycles.CONTRACEPTION_TAKEN"
         private const val CHANNEL = "contraception-reminders"
         private const val NOTIFICATION = 1211
         private const val LAST_DAY = "last_day"
@@ -90,6 +97,18 @@ class ContraceptionReminder : BroadcastReceiver() {
         private fun alarmIntent(context: Context, profileId: String) = Intent(context, ContraceptionReminder::class.java)
             .setAction(ACTION_REMIND).setData("selia://contraception/$profileId".toUri())
             .putExtra(ReminderWorker.PROFILE_ID_EXTRA, profileId)
+
+        /** The button belongs to the reminded day, even when it is pressed after midnight. */
+        internal fun takenIntent(context: Context, profileId: String, day: LocalDate) = Intent(context, ContraceptionReminder::class.java)
+            .setAction(ACTION_TAKEN).setData("selia://contraception/$profileId/$day".toUri())
+            .putExtra(ReminderWorker.PROFILE_ID_EXTRA, profileId).putExtra(DAY, day.toEpochDay())
+
+        private fun recordTaken(store: CycleStore, intent: Intent) {
+            val day = intent.getLongExtra(DAY, Long.MIN_VALUE).takeIf { it <= LocalDate.now().toEpochDay() && it >= DayLog.MIN_DATE.toEpochDay() }
+                ?.let(LocalDate::ofEpochDay) ?: return
+            // An answer already given in the app stays; the notification may be older.
+            store.updateLog(day) { if (it.contraception == null) it.copy(contraception = ContraceptionStatus.TAKEN) else it }
+        }
 
         fun cancel(context: Context, profileId: String, clearHistory: Boolean = false) {
             requireValidProfileId(profileId)
@@ -165,7 +184,11 @@ class ContraceptionReminder : BroadcastReceiver() {
                 .setContentText(context.getString(R.string.contraception_reminder_body))
                 .setContentIntent(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
                 .setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_REMINDER)
-                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).build()
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .addAction(NotificationCompat.Action.Builder(0, context.getString(R.string.contraception_mark_taken),
+                    PendingIntent.getBroadcast(context, 0, takenIntent(context, profileId, today),
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAuthenticationRequired(true).build())
+                .build()
             NotificationManagerCompat.from(context).notify(profileId, NOTIFICATION, notification)
             check(preferences(context, profileId).edit().putLong(LAST_DAY, today.toEpochDay()).commit())
         }

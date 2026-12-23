@@ -22,7 +22,7 @@
     <string name="health_source">Fuente: FIGO, 2018</string>
     <string name="report_title">Informe del ciclo</string>
     <string name="report_action">Guardar un PDF para tu médico</string>
-    <string name="report_body">Contiene el nombre del perfil, fechas, sangrado, dolor y síntomas de hasta 12 ciclos completos. No incluye notas, intimidad ni tests. El archivo no está cifrado.</string>
+    <string name="report_body">Contiene el nombre del perfil, fechas, sangrado, dolor y síntomas de hasta 12 ciclos completos. No incluye notas, síntomas propios, intimidad ni tests. El archivo no está cifrado.</string>
     <string name="report_saved">PDF guardado.</string>
     <string name="report_failed">No se pudo guardar el PDF.</string>
     <string name="report_created">Creado el %1$s</string>

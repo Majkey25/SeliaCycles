@@ -27,6 +27,18 @@ class PeriodActionsTest {
             PeriodActions.start(start, emptyList()).filter(DayLog::bleeding).map(DayLog::day))
     }
 
+    @Test fun `taking an action back restores bleeding and keeps newer entries`() {
+        val today = LocalDate.of(2026, 9, 10)
+        val before = listOf(DayLog(today.minusDays(1), bleeding = true, flow = Flow.HEAVY), DayLog(today, note = "Keep"))
+        val after = PeriodActions.start(today, before, 4)
+        val changes = PeriodActions.bleedingBefore(before, after)
+        assertEquals((0L..3L).map(today::plusDays).toSet(), changes.keys)
+
+        val later = after.map { if (it.day == today) it.copy(mood = Mood.GOOD) else it }
+        assertEquals(listOf(before.first(), DayLog(today, note = "Keep", mood = Mood.GOOD)), PeriodActions.restoreBleeding(later, changes))
+        assertEquals(before, PeriodActions.restoreBleeding(PeriodActions.end(today, before, null), PeriodActions.bleedingBefore(before, PeriodActions.end(today, before, null))))
+    }
+
     @Test fun `new period preselects duration while existing days remain unchanged`() {
         assertEquals((0L..4L).map(start::plusDays).toSet(),
             PeriodActions.suggestedDays(start, emptyList(), 5, start.plusDays(10)))

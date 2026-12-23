@@ -15,7 +15,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.SentimentSatisfied
+import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -37,26 +40,45 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 
-/** The user's most frequent recent symptoms first, then the default order. */
-internal fun quickSymptoms(logs: List<DayLog>, today: LocalDate, count: Int = 4): List<Symptom> {
-    val since = today.minusDays(180)
-    val used = logs.filter { it.day in since..today }.flatMap(DayLog::symptoms).groupingBy { it }.eachCount()
-    return Symptom.entries.sortedByDescending { used[it] ?: 0 }.take(count)
+private val MENOPAUSE_SYMPTOMS = listOf(Symptom.HOT_FLASHES, Symptom.NIGHT_SWEATS, Symptom.INSOMNIA, Symptom.BRAIN_FOG)
+
+/** The user's most frequent recent symptoms first, then the ones that fit the life situation. */
+internal fun quickSymptoms(
+    logs: List<DayLog>,
+    today: LocalDate,
+    situation: LifeSituation = LifeSituation.REGULAR_CYCLES,
+    count: Int = 4,
+): List<Symptom> {
+    val used = recent(logs, today).flatMap(DayLog::symptoms).groupingBy { it }.eachCount()
+    val usual = if (situation == LifeSituation.PERIMENOPAUSE || situation == LifeSituation.MENOPAUSE) MENOPAUSE_SYMPTOMS else emptyList()
+    return (usual + Symptom.entries).distinct().sortedByDescending { used[it] ?: 0 }.take(count)
 }
 
+/** The user's own symptoms, most frequent first. */
+internal fun knownTags(logs: List<DayLog>, today: LocalDate, count: Int): List<String> =
+    recent(logs, today).flatMap(DayLog::tags).groupingBy { it }.eachCount().entries
+        .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).take(count).map { it.key }
+
+private fun recent(logs: List<DayLog>, today: LocalDate): List<DayLog> {
+    val since = today.minusDays(180)
+    return logs.filter { it.day in since..today }
+}
+
+/** One-tap entries for [day]. The rows follow the life situation and the goal chosen in Settings. */
 @Composable
-internal fun DailyCheckIn(state: AppState, onQuickLog: ((DayLog) -> DayLog) -> Unit, onMore: () -> Unit) {
-    val today = state.referenceDate
-    val saved = state.logsByDay[today]
+internal fun DailyCheckIn(state: AppState, day: LocalDate, onQuickLog: ((DayLog) -> DayLog) -> Unit, onMore: () -> Unit) {
+    val saved = state.logsByDay[day]
+    val profile = state.backup.settings.profile
     // Show the tap at once. A failed save raises a message, which drops this draft for the stored entry.
-    var log by remember(today, saved, state.message) { mutableStateOf(saved ?: DayLog(today)) }
+    var log by remember(day, saved, state.message) { mutableStateOf(saved ?: DayLog(day)) }
     fun change(edit: (DayLog) -> DayLog) {
         log = edit(log)
         onQuickLog(edit)
     }
-    val symptoms = remember(state.content, today) { quickSymptoms(state.backup.logs, today) }
+    val symptoms = remember(state.content) { quickSymptoms(state.backup.logs, state.referenceDate, profile.lifeSituation) }
+    val tags = remember(state.content) { knownTags(state.backup.logs, state.referenceDate, count = 3) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionLabel(Icons.Outlined.SentimentSatisfied, R.string.check_in_title)
+        SectionLabel(Icons.Outlined.SentimentSatisfied, if (day == state.referenceDate) R.string.check_in_title else R.string.check_in_past)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             moodLabels.forEach { choice ->
                 val selected = log.mood == choice.value
@@ -76,28 +98,34 @@ internal fun DailyCheckIn(state: AppState, onQuickLog: ((DayLog) -> DayLog) -> U
                 }
             }
         }
+        if (profile.lifeSituation == LifeSituation.HORMONAL_CONTRACEPTION || log.contraception != null) {
+            ChoiceRow(R.string.contraception_tracker, contraceptionStatusLabels, log.contraception, Icons.Outlined.Medication) { status ->
+                val value = status.takeUnless { it == log.contraception }
+                change { it.copy(contraception = value) }
+            }
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (log.bleeding) flowLabels.forEach { choice ->
-                FilterChip(
-                    selected = log.flow == choice.value,
-                    onClick = {
-                        val flow = if (log.flow == choice.value) Flow.UNKNOWN else choice.value
-                        change { if (it.bleeding) it.copy(flow = flow) else it }
-                    },
-                    label = { Text(stringResource(choice.label)) },
-                    leadingIcon = choice.icon?.let { { Icon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } },
-                )
+                QuickChip(stringResource(choice.label), choice.icon, log.flow == choice.value) { selected ->
+                    val flow = if (selected) Flow.UNKNOWN else choice.value
+                    change { if (it.bleeding) it.copy(flow = flow) else it }
+                }
             }
             symptomLabels.filter { it.value in symptoms || it.value in log.symptoms }.forEach { choice ->
-                val selected = choice.value in log.symptoms
-                FilterChip(
-                    selected = selected,
-                    onClick = {
-                        change { it.copy(symptoms = if (selected) it.symptoms - choice.value else it.symptoms + choice.value) }
-                    },
-                    label = { Text(stringResource(choice.label)) },
-                    leadingIcon = choice.icon?.let { { Icon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } },
-                )
+                QuickChip(stringResource(choice.label), choice.icon, choice.value in log.symptoms) { selected ->
+                    change { it.copy(symptoms = if (selected) it.symptoms - choice.value else it.symptoms + choice.value) }
+                }
+            }
+            (tags + log.tags).distinct().forEach { tag ->
+                QuickChip(tag, null, tag in log.tags) { selected ->
+                    change { if (selected) it.copy(tags = it.tags - tag) else if (it.tags.size < DayLog.MAX_TAGS) it.copy(tags = it.tags + tag) else it }
+                }
+            }
+        }
+        if (state.showFertility && profile.goal == TrackingGoal.TRYING_TO_CONCEIVE) {
+            ChoiceRow(R.string.ovulation_test, testResultLabels, log.ovulationTest, Icons.Outlined.WbSunny) { result ->
+                val value = result.takeUnless { it == log.ovulationTest }
+                change { it.copy(ovulationTest = value) }
             }
         }
         TextButton(onClick = onMore) {
@@ -106,4 +134,14 @@ internal fun DailyCheckIn(state: AppState, onQuickLog: ((DayLog) -> DayLog) -> U
             Text(stringResource(R.string.more_details))
         }
     }
+}
+
+@Composable
+private fun QuickChip(label: String, icon: ImageVector?, selected: Boolean, onToggle: (Boolean) -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = { onToggle(selected) },
+        label = { Text(label) },
+        leadingIcon = icon?.let { { Icon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } },
+    )
 }

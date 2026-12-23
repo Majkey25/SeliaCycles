@@ -15,7 +15,6 @@
     <string name="flow_none">Sin sangrado</string>
     <string name="flow_summary">Flujo: %1$s</string>
     <string name="mood_summary">Estado de ánimo: %1$s</string>
-    <plurals name="symptom_count"><item quantity="one">%d síntoma</item><item quantity="many">%d síntomas</item><item quantity="other">%d síntomas</item></plurals>
     <string name="next_period">Próximo periodo</string>
     <string name="predicted_today">Previsto para hoy</string>
     <plurals name="days_until_period"><item quantity="one">En %d día</item><item quantity="many">En %d días</item><item quantity="other">En %d días</item></plurals>
@@ -24,7 +23,6 @@
     <string name="no_period_data">Registra tu primer periodo para iniciar las estimaciones.</string>
     <string name="predictions_disabled">Las estimaciones están desactivadas en Ajustes.</string>
     <string name="estimate_notice">Estimación basada en tu historial. No es asesoramiento médico ni anticoncepción.</string>
-    <string name="calendar_heading">Calendario</string>
     <string name="previous_month">Mes anterior</string>
     <string name="next_month">Mes siguiente</string>
     <string name="recorded_legend">Periodo registrado</string>
@@ -35,15 +33,9 @@
     <string name="ovulation_legend_detail">Día de ovulación más probable; no es una confirmación.</string>
     <string name="calendar_note_marker">Tu registro</string>
     <string name="calendar_note_marker_detail">Un subrayado azul indica una nota, un síntoma u otro dato opcional.</string>
-    <string name="history_heading">Historial</string>
     <string name="personal_patterns_title">Patrones personales</string>
-    <string name="personal_patterns_body">Momentos repetidos de los síntomas en ciclos completados.</string>
-    <string name="personal_pattern_value">%1$s · %2$s · %3$s</string>
-    <plurals name="personal_pattern_samples"><item quantity="one">%d registro</item><item quantity="many">%d registros</item><item quantity="other">%d registros</item></plurals>
-    <plurals name="personal_pattern_cycles"><item quantity="one">%d ciclo</item><item quantity="many">%d ciclos</item><item quantity="other">%d ciclos</item></plurals>
     <string name="personal_patterns_notice">Es un patrón de tus registros, no un diagnóstico ni una predicción segura.</string>
     <string name="cycle_analysis">Análisis del ciclo</string>
-    <string name="recent_cycle_details">Detalles de los últimos ciclos</string>
     <string name="prediction_accuracy_summary">Comparación con los registros</string>
     <plurals name="average_prediction_error"><item quantity="one">Diferencia media: %d día</item><item quantity="many">Diferencia media: %d días</item><item quantity="other">Diferencia media: %d días</item></plurals>
     <string name="within_saved_window">Inicios asociados dentro del intervalo guardado: %1$d de %2$d</string>
@@ -55,23 +47,12 @@
     <string name="average_period">Periodo medio</string>
     <string name="recorded_cycles">Inicios registrados</string>
     <plurals name="days_value"><item quantity="one">%d día</item><item quantity="many">%d días</item><item quantity="other">%d días</item></plurals>
-    <string name="no_history">Aún no hay un historial completo de periodos.</string>
-    <string name="period_started">Inicio del periodo</string>
-    <string name="upcoming_entries">Registros futuros</string>
-    <string name="period_recorded">Periodo registrado</string>
-    <string name="settings_heading">Ajustes</string>
-    <string name="settings_intro">Aquí solo aparecen las opciones esenciales. Abre una categoría cuando la necesites.</string>
     <string name="settings_back">Ajustes</string>
     <string name="settings_cycle">Ciclo y perfil</string>
-    <string name="settings_cycle_summary">Estimaciones, duración del ciclo, objetivo, datos corporales y mediciones</string>
     <string name="settings_appearance">Aspecto e idioma</string>
-    <string name="settings_appearance_summary">Vistas previas, paletas de colores e idioma</string>
-    <string name="settings_reminders_summary">Recordatorio privado opcional del periodo</string>
     <string name="settings_data">Datos y transferencia</string>
-    <string name="settings_data_summary">Datos locales privados y transferencia entre dispositivos</string>
     <string name="device_transfer">Transferencia entre dispositivos</string>
     <string name="device_transfer_body">Selia Cycles no tiene cuenta ni nube propia. Android puede transferir directamente la base de datos privada y los ajustes al configurar un dispositivo nuevo.</string>
-    <string name="settings_privacy_summary">Privacidad, información de salud y límites médicos</string>
     <string name="daily_measurements">Mediciones diarias</string>
     <string name="daily_measurements_body">El peso, la temperatura basal, el sueño y la intimidad son opcionales en Más detalles.</string>
     <string name="predictions">Estimaciones del periodo</string>
@@ -106,7 +87,7 @@
     <string name="privacy_policy">Política de privacidad</string>
     <string name="support_app">Apoya esta aplicación → Buy Me a Coffee</string>
     <string name="support_notice">Gracias por apoyar esta aplicación. Se abrirá Buy Me a Coffee.</string>
-    <string name="privacy_body">Los datos del ciclo permanecen en el almacenamiento privado de la aplicación. Selia Cycles no tiene cuenta, publicidad, analítica, nube propia ni permiso de red. Si activas la sincronización, solo se copian etiquetas breves al calendario elegido; su proveedor controla cualquier subida a la cuenta.</string>
+    <string name="privacy_body">Los datos del ciclo permanecen en el almacenamiento privado de la aplicación. Selia Cycles no tiene cuenta, publicidad, analítica, nube propia ni permiso de red. Si activas la sincronización, solo se copian etiquetas breves al calendario elegido; su proveedor controla cualquier subida a la cuenta. La copia automática, si la activas, guarda copias cifradas solo en la carpeta que elijas.</string>
     <string name="about_cycle">Cómo funciona el ciclo menstrual</string>
     <string name="cycle_info_body">El ciclo comienza el primer día de sangrado y termina el día anterior al siguiente periodo. Las hormonas preparan el útero para el embarazo. Si no hay embarazo, el revestimiento uterino se desprende como sangrado menstrual. Los ciclos adultos suelen variar; 24–38 días es un intervalo clínico frecuente y el sangrado suele durar unos 2–7 días. El momento de la ovulación varía, por lo que las estimaciones del calendario no confirman la ovulación y no deben usarse como anticoncepción. Consulta a un profesional sanitario ante sangrado muy abundante, dolor intenso, sangrado entre periodos o un cambio marcado de tu patrón habitual.</string>
     <string name="medical_sources">Fuentes médicas</string>
@@ -188,7 +169,6 @@
     <string name="calendar_event_fertile">Selia · Ventana fértil estimada</string>
     <string name="calendar_event_ovulation">Selia · Ovulación estimada</string>
     <string name="settings_calendar">Sincronización del calendario</string>
-    <string name="settings_calendar_summary">Google Calendar, Outlook, fertilidad y vista opcional para la pareja</string>
     <string name="calendar_sync">Añadir a otro calendario</string>
     <string name="calendar_sync_enabled">Sincronización del calendario</string>
     <string name="calendar_sync_body">Elige un calendario existente con permiso de escritura en este dispositivo. Selia solo reemplaza los eventos que creó.</string>
@@ -272,7 +252,6 @@
     <string name="self_care_safety">Muévete solo dentro de un rango cómodo. Detente si aumenta el dolor, te mareas o te encuentras mal.</string>
     <string name="date_with_relative">%1$s · %2$s</string>
     <string name="estimated_ovulation">Ovulación estimada: %1$s</string>
-    <string name="fertile_window_value">Ventana fértil estimada: %1$s – %2$s</string>
     <string name="spotting_summary">Manchado registrado</string>
     <string name="fertility_estimate_notice">Las estimaciones del calendario no confirman la ovulación y no deben usarse como anticoncepción.</string>
     <string name="phase_ovulation">Fase de ovulación (estimada)</string>
@@ -293,8 +272,8 @@
     <string name="reminder_title">Estimación del periodo</string>
     <plurals name="reminder_text"><item quantity="one">Tu próximo periodo se estima en 1 día.</item><item quantity="many">Tu próximo periodo se estima en %d días.</item><item quantity="other">Tu próximo periodo se estima en %d días.</item></plurals>
     <string name="settings_profile">Perfil</string>
-    <string name="settings_home">Pantalla de inicio</string>
-    <string name="settings_home_summary">Elige las secciones opcionales de la página Hoy</string>
+    <string name="settings_home">Pantalla Hoy</string>
+    <string name="settings_home_summary">Qué secciones opcionales aparecen</string>
     <string name="home_show_phase_guidance">Mostrar orientación de la fase</string>
     <string name="home_show_self_care">Mostrar cuidado personal</string>
     <string name="home_show_cycle_details">Mostrar detalles del ciclo</string>
@@ -323,9 +302,9 @@
     <string name="profile_notice_menopause">Tras la menopausia se pausan las futuras estimaciones de periodo, fertilidad y recordatorios.</string>
     <string name="profile_avoid_warning">Selia no es un anticonceptivo. No uses estimaciones del calendario para decidir cuándo es seguro tener relaciones sin protección.</string>
     <string name="my_calendar_import">Importar y exportar</string>
-    <string name="my_calendar_import_body">Importa una copia .pc compatible o crea un archivo .pc local. Selia solo procesa el archivo que elijas.</string>
-    <string name="my_calendar_import_action">Elegir copia .pc</string>
-    <string name="my_calendar_export_action">Exportar copia .pc</string>
+    <string name="my_calendar_import_body">Guarda el calendario abierto en un archivo o carga una copia. Lee archivos .selia y archivos .pc compatibles.</string>
+    <string name="my_calendar_import_action">Importar una copia</string>
+    <string name="my_calendar_export_action">Exportar una copia</string>
     <string name="my_calendar_export_body">El archivo .pc no está cifrado. Guárdalo de forma privada.</string>
     <string name="my_calendar_preview_title">Vista previa de la importación</string>
     <plurals name="my_calendar_preview_body"><item quantity="one">Se encontró %1$d día registrado entre %2$s y %3$s.</item><item quantity="many">Se encontraron %1$d días registrados entre %2$s y %3$s.</item><item quantity="other">Se encontraron %1$d días registrados entre %2$s y %3$s.</item></plurals>
@@ -334,19 +313,17 @@
     <string name="my_calendar_restore_settings">Restaurar también los ajustes de este archivo, incluidos el perfil, las predicciones, la apariencia y los horarios de recordatorio. Mantener el consentimiento actual para compartir con la pareja y los recordatorios.</string>
     <string name="merge_import">Importar datos</string>
     <string name="my_calendar_import_complete">Se importaron los datos.</string>
-    <string name="my_calendar_export_complete">Se exportó la copia .pc.</string>
-    <string name="my_calendar_export_failed">Error al guardar la copia. El archivo .pc puede estar incompleto. Prueba con un archivo nuevo en otra carpeta.</string>
+    <string name="my_calendar_export_complete">Copia guardada.</string>
+    <string name="my_calendar_export_failed">La copia falló y su archivo puede estar incompleto. Inténtalo de nuevo o elige otra carpeta.</string>
     <string name="my_calendar_export_too_large">Este perfil supera el límite de tamaño de las copias .pc. Conserva los datos en la aplicación.</string>
-    <string name="my_calendar_import_unsupported">Esta copia .pc no es compatible.</string>
+    <string name="my_calendar_import_unsupported">Este archivo no es una copia compatible.</string>
     <string name="my_calendar_import_empty">La copia no contiene datos de periodo ni notas con fecha.</string>
     <string name="my_calendar_import_damaged">No se pudo leer la copia.</string>
     <string name="palette_forest">Bosque</string>
     <string name="palette_sunset">Atardecer</string>
     <string name="palette_lilac">Lila</string>
     <string name="palette_custom">Personalizada</string>
-    <string name="palette_custom_hint">Editar los cuatro colores del calendario</string>
     <string name="custom_primary_color">Color de ovulación / acento</string>
-    <string name="palette_presets">Preajustes</string>
     <string name="custom_colors">Colores personalizados</string>
     <string name="exact_colors">Colores exactos</string>
     <string name="custom_secondary_color">Color del periodo</string>
@@ -354,7 +331,6 @@
     <string name="custom_entry_color">Color de la entrada personal</string>
     <string name="hex_color_hint">Introduce 6 caracteres hexadecimales.</string>
     <string name="reset_colors">Restablecer colores personalizados</string>
-    <string name="day_overview">Resumen del día</string>
     <string name="edit_period">Editar periodo</string>
     <string name="add_information">Añadir información</string>
     <string name="edit_information">Editar información</string>
@@ -366,10 +342,8 @@
     <string name="clear_period">Borrar periodo</string>
     <plurals name="period_editor_selected"><item quantity="one">%d día seleccionado</item><item quantity="many">%d días seleccionados</item><item quantity="other">%d días seleccionados</item></plurals>
     <string name="period_editor_limit">Elige hasta 14 días dentro de un mismo intervalo de 14 días.</string>
-    <string name="quick_period">Registro rápido del periodo</string>
     <string name="period_start_action">Iniciar periodo</string>
     <string name="period_end_action">Finalizar periodo</string>
-    <string name="day_status">Estado del día</string>
     <string name="prediction_accuracy">Estimación del periodo y realidad</string>
     <string name="estimate_no_reality">No se encontró un inicio registrado a un máximo de 14 días antes o después de la estimación.</string>
     <string name="estimate_exact">La estimación guardada fue exacta.</string>

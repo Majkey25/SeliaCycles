@@ -15,7 +15,6 @@
     <string name="flow_none">Bez krvácení</string>
     <string name="flow_summary">Intenzita: %1$s</string>
     <string name="mood_summary">Nálada: %1$s</string>
-    <plurals name="symptom_count"><item quantity="one">%d příznak</item><item quantity="few">%d příznaky</item><item quantity="many">%d příznaku</item><item quantity="other">%d příznaků</item></plurals>
     <string name="next_period">Další menstruace</string>
     <string name="predicted_today">Očekává se dnes</string>
     <plurals name="days_until_period"><item quantity="one">Za %d den</item><item quantity="few">Za %d dny</item><item quantity="many">Za %d dne</item><item quantity="other">Za %d dní</item></plurals>
@@ -24,7 +23,6 @@
     <string name="no_period_data">Zapiš první menstruaci a aplikace začne počítat odhady.</string>
     <string name="predictions_disabled">Odhady jsou vypnuté v Nastavení.</string>
     <string name="estimate_notice">Odhad vychází z tvé historie. Nejde o lékařskou radu ani antikoncepci.</string>
-    <string name="calendar_heading">Kalendář</string>
     <string name="previous_month">Předchozí měsíc</string>
     <string name="next_month">Další měsíc</string>
     <string name="recorded_legend">Zapsaná menstruace</string>
@@ -35,15 +33,9 @@
     <string name="ovulation_legend_detail">Nejpravděpodobnější den ovulace; nejde o potvrzení.</string>
     <string name="calendar_note_marker">Vlastní záznam</string>
     <string name="calendar_note_marker_detail">Modré podtržení znamená poznámku, příznak nebo jiný volitelný údaj.</string>
-    <string name="history_heading">Historie</string>
     <string name="personal_patterns_title">Osobní vzorce</string>
-    <string name="personal_patterns_body">Opakující se načasování příznaků v dokončených cyklech.</string>
-    <string name="personal_pattern_value">%1$s · %2$s · %3$s</string>
-    <plurals name="personal_pattern_samples"><item quantity="one">%d záznam</item><item quantity="few">%d záznamy</item><item quantity="many">%d záznamu</item><item quantity="other">%d záznamů</item></plurals>
-    <plurals name="personal_pattern_cycles"><item quantity="one">%d cyklus</item><item quantity="few">%d cykly</item><item quantity="many">%d cyklu</item><item quantity="other">%d cyklů</item></plurals>
     <string name="personal_patterns_notice">Jde o vzorec v tvých záznamech, ne o diagnózu ani jistou předpověď.</string>
     <string name="cycle_analysis">Analýza cyklu</string>
-    <string name="recent_cycle_details">Podrobnosti posledních cyklů</string>
     <string name="prediction_accuracy_summary">Porovnání se záznamy</string>
     <plurals name="average_prediction_error"><item quantity="one">Průměrná odchylka: %d den</item><item quantity="few">Průměrná odchylka: %d dny</item><item quantity="many">Průměrná odchylka: %d dne</item><item quantity="other">Průměrná odchylka: %d dní</item></plurals>
     <string name="within_saved_window">Spárované začátky v uloženém rozmezí: %1$d z %2$d</string>
@@ -55,23 +47,12 @@
     <string name="average_period">Průměrná menstruace</string>
     <string name="recorded_cycles">Zapsané začátky</string>
     <plurals name="days_value"><item quantity="one">%d den</item><item quantity="few">%d dny</item><item quantity="many">%d dne</item><item quantity="other">%d dní</item></plurals>
-    <string name="no_history">Zatím není dost historie menstruace.</string>
-    <string name="period_started">Začátek menstruace</string>
-    <string name="upcoming_entries">Budoucí záznamy</string>
-    <string name="period_recorded">Zapsaná menstruace</string>
-    <string name="settings_heading">Nastavení</string>
-    <string name="settings_intro">Tady jsou jen hlavní oblasti. Podrobnosti otevři až tehdy, když je potřebuješ.</string>
     <string name="settings_back">Nastavení</string>
     <string name="settings_cycle">Cyklus a profil</string>
-    <string name="settings_cycle_summary">Odhady, délky cyklu, cíl, tělesné údaje a měření</string>
     <string name="settings_appearance">Vzhled a jazyk</string>
-    <string name="settings_appearance_summary">Náhledy motivů, barevné palety a jazyk aplikace</string>
-    <string name="settings_reminders_summary">Volitelná soukromá připomínka menstruace</string>
     <string name="settings_data">Data a přenos</string>
-    <string name="settings_data_summary">Soukromá místní data a přenos mezi zařízeními</string>
     <string name="device_transfer">Přenos mezi zařízeními</string>
     <string name="device_transfer_body">Selia Cycles nemá účet ani vlastní cloud. Android může při nastavení nového zařízení přenést soukromou databázi a nastavení přímo.</string>
-    <string name="settings_privacy_summary">Soukromí, informace o zdraví a lékařské limity</string>
     <string name="daily_measurements">Denní měření</string>
     <string name="daily_measurements_body">Hmotnost, bazální teplota, spánek a intimita jsou volitelné v části Další údaje každého denního záznamu.</string>
     <string name="predictions">Odhady menstruace</string>
@@ -106,7 +87,7 @@
     <string name="privacy_policy">Zásady ochrany soukromí</string>
     <string name="support_app">Podpořit tuto aplikaci → Buy Me a Coffee</string>
     <string name="support_notice">Děkujeme za podporu této aplikace. Otevírá se Buy Me a Coffee.</string>
-    <string name="privacy_body">Data cyklu zůstávají v soukromém úložišti aplikace. Selia Cycles nemá účet, reklamy, analytiku, vlastní cloud ani oprávnění k síti. Pokud zapneš synchronizaci kalendáře, do vybraného kalendáře se zkopírují jen krátké štítky cyklu; případné nahrání do účtu řídí jeho poskytovatel.</string>
+    <string name="privacy_body">Data cyklu zůstávají v soukromém úložišti aplikace. Selia Cycles nemá účet, reklamy, analytiku, vlastní cloud ani oprávnění k síti. Pokud zapneš synchronizaci kalendáře, do vybraného kalendáře se zkopírují jen krátké štítky cyklu; případné nahrání do účtu řídí jeho poskytovatel. Automatická záloha, pokud ji zapneš, ukládá zašifrované kopie jen do složky, kterou vybereš.</string>
     <string name="about_cycle">Jak funguje menstruační cyklus</string>
     <string name="cycle_info_body">Cyklus začíná prvním dnem krvácení a končí den před další menstruací. Hormony připravují dělohu na těhotenství. Pokud k těhotenství nedojde, děložní sliznice se odloučí jako menstruační krvácení. Délka cyklu se může měnit; u dospělých je běžné klinické rozmezí 24–38 dní a krvácení často trvá přibližně 2–7 dní. Termín ovulace se liší, proto kalendářní odhad ovulaci nepotvrzuje a nesmí sloužit jako antikoncepce. Při velmi silném krvácení, výrazné bolesti, krvácení mezi menstruacemi nebo velké změně běžného průběhu vyhledej zdravotníka.</string>
     <string name="medical_sources">Lékařské zdroje</string>
@@ -188,7 +169,6 @@
     <string name="calendar_event_fertile">Selia · Odhad plodného období</string>
     <string name="calendar_event_ovulation">Selia · Odhad ovulace</string>
     <string name="settings_calendar">Synchronizace kalendáře</string>
-    <string name="settings_calendar_summary">Google Kalendář, Outlook, plodné období a volitelný partnerský přehled</string>
     <string name="calendar_sync">Přidat do jiného kalendáře</string>
     <string name="calendar_sync_enabled">Synchronizace kalendáře</string>
     <string name="calendar_sync_body">Vyber existující zapisovatelný kalendář v zařízení. Selia nahrazuje pouze události, které sama vytvořila.</string>
@@ -272,7 +252,6 @@
     <string name="self_care_safety">Pohybuj se jen v příjemném rozsahu. Přestaň, pokud bolest zesílí, začne se ti motat hlava nebo ti nebude dobře.</string>
     <string name="date_with_relative">%1$s · %2$s</string>
     <string name="estimated_ovulation">Odhad ovulace: %1$s</string>
-    <string name="fertile_window_value">Odhad plodného období: %1$s – %2$s</string>
     <string name="spotting_summary">Zaznamenáno špinění</string>
     <string name="fertility_estimate_notice">Kalendářní odhad nepotvrzuje ovulaci a nesmí se používat jako antikoncepce.</string>
     <string name="phase_ovulation">Ovulační fáze (odhad)</string>
@@ -293,8 +272,8 @@
     <string name="reminder_title">Odhad menstruace</string>
     <plurals name="reminder_text"><item quantity="one">Další menstruace se odhaduje za 1 den.</item><item quantity="few">Další menstruace se odhaduje za %d dny.</item><item quantity="many">Další menstruace se odhaduje za %d dne.</item><item quantity="other">Další menstruace se odhaduje za %d dní.</item></plurals>
     <string name="settings_profile">Profil</string>
-    <string name="settings_home">Domovská stránka</string>
-    <string name="settings_home_summary">Vyber volitelné části zobrazené na stránce Dnes</string>
+    <string name="settings_home">Obrazovka Dnes</string>
+    <string name="settings_home_summary">Které volitelné části se zobrazí</string>
     <string name="home_show_phase_guidance">Zobrazit vysvětlení fáze</string>
     <string name="home_show_self_care">Zobrazit péči pro úlevu</string>
     <string name="home_show_cycle_details">Zobrazit podrobnosti cyklu</string>
@@ -323,9 +302,9 @@
     <string name="profile_notice_menopause">Po menopauze jsou budoucí odhady menstruace, plodnosti a připomínky pozastavené.</string>
     <string name="profile_avoid_warning">Selia není antikoncepce. Podle kalendářních odhadů neurčuj, kdy je nechráněný sex bezpečný.</string>
     <string name="my_calendar_import">Import a export</string>
-    <string name="my_calendar_import_body">Importuj kompatibilní zálohu .pc nebo vytvoř místní soubor .pc. Selia pracuje jen se souborem, který vybereš.</string>
-    <string name="my_calendar_import_action">Vybrat zálohu .pc</string>
-    <string name="my_calendar_export_action">Exportovat zálohu .pc</string>
+    <string name="my_calendar_import_body">Ulož otevřený kalendář do souboru, nebo načti zálohu. Aplikace čte soubory .selia i kompatibilní .pc.</string>
+    <string name="my_calendar_import_action">Importovat zálohu</string>
+    <string name="my_calendar_export_action">Exportovat zálohu</string>
     <string name="my_calendar_export_body">Soubor .pc není šifrovaný. Uchovávej ho v soukromí.</string>
     <string name="my_calendar_preview_title">Náhled importu</string>
     <plurals name="my_calendar_preview_body"><item quantity="one">Nalezen %1$d zapsaný den od %2$s do %3$s.</item><item quantity="few">Nalezeny %1$d zapsané dny od %2$s do %3$s.</item><item quantity="many">Nalezeno %1$d zapsaného dne od %2$s do %3$s.</item><item quantity="other">Nalezeno %1$d zapsaných dnů od %2$s do %3$s.</item></plurals>
@@ -334,19 +313,17 @@
     <string name="my_calendar_restore_settings">Také obnovit nastavení z tohoto souboru včetně profilu, předpovědí, vzhledu a časů připomínek. Zachovat stávající souhlas se sdílením s partnerem a připomínkami.</string>
     <string name="merge_import">Importovat data</string>
     <string name="my_calendar_import_complete">Data byla importována.</string>
-    <string name="my_calendar_export_complete">Záloha .pc byla exportována.</string>
-    <string name="my_calendar_export_failed">Zálohování selhalo. Soubor .pc může být neúplný. Zkuste nový soubor v jiné složce.</string>
+    <string name="my_calendar_export_complete">Záloha je uložená.</string>
+    <string name="my_calendar_export_failed">Záloha selhala a její soubor může být neúplný. Zkus to znovu, nebo vyber jinou složku.</string>
     <string name="my_calendar_export_too_large">Profil překračuje limit velikosti zálohy .pc. Ponechte data v aplikaci.</string>
-    <string name="my_calendar_import_unsupported">Toto není podporovaná záloha .pc.</string>
+    <string name="my_calendar_import_unsupported">Tento soubor není podporovaná záloha.</string>
     <string name="my_calendar_import_empty">Záloha neobsahuje žádné záznamy menstruace ani poznámky s datem.</string>
     <string name="my_calendar_import_damaged">Zálohu se nepodařilo přečíst.</string>
     <string name="palette_forest">Les</string>
     <string name="palette_sunset">Západ slunce</string>
     <string name="palette_lilac">Šeřík</string>
     <string name="palette_custom">Vlastní</string>
-    <string name="palette_custom_hint">Upravit všechny čtyři barvy kalendáře</string>
     <string name="custom_primary_color">Barva ovulace a hlavních prvků</string>
-    <string name="palette_presets">Předvolby</string>
     <string name="custom_colors">Vlastní barvy</string>
     <string name="exact_colors">Přesné barvy</string>
     <string name="custom_secondary_color">Barva menstruace</string>
@@ -354,7 +331,6 @@
     <string name="custom_entry_color">Barva vlastního záznamu</string>
     <string name="hex_color_hint">Zadej 6 hexadecimálních znaků.</string>
     <string name="reset_colors">Obnovit vlastní barvy</string>
-    <string name="day_overview">Přehled dne</string>
     <string name="edit_period">Upravit menstruaci</string>
     <string name="add_information">Přidat informace</string>
     <string name="edit_information">Upravit informace</string>
@@ -366,10 +342,8 @@
     <string name="clear_period">Vymazat menstruaci</string>
     <plurals name="period_editor_selected"><item quantity="one">Vybrán %d den</item><item quantity="few">Vybrány %d dny</item><item quantity="many">Vybráno %d dne</item><item quantity="other">Vybráno %d dní</item></plurals>
     <string name="period_editor_limit">Vyber nejvýše 14 dní v jednom čtrnáctidenním úseku.</string>
-    <string name="quick_period">Rychlý zápis menstruace</string>
     <string name="period_start_action">Začátek menstruace</string>
     <string name="period_end_action">Konec menstruace</string>
-    <string name="day_status">Stav dne</string>
     <string name="prediction_accuracy">Odhad menstruace a skutečnost</string>
     <string name="estimate_no_reality">Nebyl nalezen zapsaný začátek do 14 dní před odhadem nebo po něm.</string>
     <string name="estimate_exact">Uložený odhad byl přesný.</string>

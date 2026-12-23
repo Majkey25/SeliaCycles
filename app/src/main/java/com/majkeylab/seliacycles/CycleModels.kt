@@ -16,6 +16,16 @@ enum class Symptom {
     ACNE,
     CRAVINGS,
     BACKACHE,
+    NAUSEA,
+    DIGESTION,
+    DIZZINESS,
+    INSOMNIA,
+    IRRITABILITY,
+    ANXIETY,
+    BRAIN_FOG,
+    JOINT_PAIN,
+    HOT_FLASHES,
+    NIGHT_SWEATS,
 }
 
 enum class AppTheme { SYSTEM, LIGHT, DARK }
@@ -105,9 +115,12 @@ data class DayLog(
     val importedDetails: String = "",
     val automaticBleeding: Boolean = false,
     val contraception: ContraceptionStatus? = null,
+    /** The user's own symptoms. Private wording, so reports and the calendar mirror leave them out. */
+    val tags: Set<String> = emptySet(),
 ) {
     init {
         require(day in MIN_DATE..MAX_DATE)
+        require(tags.size <= MAX_TAGS && tags.all { it == normalizedTag(it) })
         require(note.length <= MAX_NOTE_LENGTH)
         require(importedDetails.length <= MAX_IMPORTED_DETAILS_LENGTH)
         require(weightKg == null || weightKg.isFinite() && weightKg in MIN_WEIGHT_KG..MAX_WEIGHT_KG)
@@ -124,23 +137,29 @@ data class DayLog(
         get() = !bleeding && !spotting && mood == null && symptoms.isEmpty() && note.isBlank() && weightKg == null &&
             temperatureC == null && sleepHours == null && intimacy == null && cervicalMucus == null &&
             ovulationTest == null && pregnancyTest == null && painLevel == null && energy == null && stress == null &&
-            activity == null && medication == null && contraception == null && importedDetails.isBlank()
+            activity == null && medication == null && contraception == null && importedDetails.isBlank() && tags.isEmpty()
 
     val hasCalendarMarker: Boolean
         get() = spotting || mood != null || symptoms.isNotEmpty() || note.isNotBlank() || weightKg != null ||
             temperatureC != null || sleepHours != null || intimacy != null || cervicalMucus != null ||
             ovulationTest != null || pregnancyTest != null || painLevel != null || energy != null || stress != null ||
-            activity != null || medication != null || contraception != null || importedDetails.isNotBlank()
+            activity != null || medication != null || contraception != null || importedDetails.isNotBlank() || tags.isNotEmpty()
 
     companion object {
         const val MAX_NOTE_LENGTH = 1_000
         const val MAX_IMPORTED_DETAILS_LENGTH = 2_000
+        const val MAX_TAGS = 20
+        const val MAX_TAG_LENGTH = 30
         const val MIN_WEIGHT_KG = 15.0
         const val MAX_WEIGHT_KG = 400.0
         const val MIN_TEMPERATURE_C = 30.0
         const val MAX_TEMPERATURE_C = 45.0
         val MIN_DATE: LocalDate = LocalDate.of(1900, 1, 1)
         val MAX_DATE: LocalDate = LocalDate.of(2100, 12, 31)
+
+        /** One line without repeated spaces, or null when nothing readable is left. */
+        fun normalizedTag(text: String): String? = text.trim().replace(Regex("\\s+"), " ")
+            .takeIf { it.isNotEmpty() && it.length <= MAX_TAG_LENGTH && it.none(Char::isISOControl) }
     }
 }
 
@@ -187,6 +206,7 @@ fun mergeDayLogs(current: DayLog, incoming: DayLog): DayLog {
         medication = current.medication ?: incoming.medication,
         contraception = current.contraception ?: incoming.contraception,
         importedDetails = current.importedDetails.takeIf(String::isNotBlank) ?: incoming.importedDetails,
+        tags = (current.tags + incoming.tags).take(DayLog.MAX_TAGS).toSet(),
     )
 }
 

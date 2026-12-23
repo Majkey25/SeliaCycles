@@ -27,7 +27,6 @@
     <string name="fertility_window">Szacowany okres płodny</string>
     <string name="fertility_estimated_ovulation">Szacowana owulacja</string>
     <string name="fertility_uncertainty_warning">Szacunki kalendarzowe mogą być błędne. Nie potwierdzają owulacji ani bezpiecznych dni i nie wolno ich używać jako antykoncepcji.</string>
-    <string name="profile_transfer_scope">Import i eksport dotyczą tylko aktywnego profilu.</string>
     <string name="calendar_add_period">Zapisz miesiączkę</string>
     <string name="profile_clear_data">Wyczyść ten kalendarz</string>
     <string name="profile_clear_data_body">Wszystkie wpisy zostaną trwale usunięte, a ustawienia zresetowane tylko w aktywnym kalendarzu. Pozostałe profile pozostaną bez zmian. Tej czynności nie można cofnąć.</string>

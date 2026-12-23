@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,21 +20,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.outlined.Autorenew
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.EventRepeat
 import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.Timelapse
 import androidx.compose.material.icons.outlined.WaterDrop
-import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -51,12 +46,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -67,56 +65,63 @@ import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
+/** Everything the History screen shows, computed once per loaded set of records. */
+internal class HistoryAnalysis(content: CycleContent) {
+    private val model = content.model
+    val cycles = CycleAnalysis.history(model).asReversed()
+    val starts = cycles.map(CycleHistorySample::start).asReversed()
+    val averageCycle = CycleAnalysis.recentLengths(starts).takeIf { it.isNotEmpty() }
+        ?.map(CycleLengthSample::days)?.average()?.let { kotlin.math.round(it).toInt() }
+    val averagePeriod = CycleAnalysis.averageRecordedPeriodDays(starts, model.bleedingDays, content.backup.settings.activePeriodStart,
+        content.backup.logs.filter(DayLog::automaticBleeding).mapTo(mutableSetOf(), DayLog::day))
+    /** Bars share one scale, so a longer cycle also looks longer. */
+    val longestCycle = cycles.mapNotNull(CycleHistorySample::cycleDays).filter { it in CycleAnalysis.PLAUSIBLE_CYCLE_DAYS }.maxOrNull() ?: 28
+    val accuracy = CycleAnalysis.predictionAccuracy(starts, content.forecastSnapshots)
+    val symptoms = SymptomTimeline.of(model)
+    val trends = MeasurementTrend.available(model)
+    val notes = CycleHealth.notes(model)
+}
+
 @Composable
-internal fun HistoryScreen(state: AppState, onExportReport: () -> Unit) {
+internal fun HistoryScreen(state: AppState, onOpenCycle: (LocalDate) -> Unit, onExportReport: () -> Unit) {
     val locale = currentLocale()
-    val dateFormat = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
-    val analysis = remember(state.content) { HistoryAnalysis(state.content) }
+    val analysis = state.content.history
     // The same period color as the calendar and the ring.
     val periodColor = calendarPeriodColor(LocalAppPalette.current, state.backup.settings.customPalette,
         MaterialTheme.colorScheme.background).readableOn(MaterialTheme.colorScheme.surfaceVariant)
-    val pastStarts = analysis.pastStarts
-    val futureStarts = analysis.futureStarts
-    val cycleHistory = analysis.cycleHistory
-    val predictionAccuracy = analysis.accuracy
-    val symptomPatterns = analysis.patterns
+    var showAllCycles by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        item {
-            Text(stringResource(R.string.history_heading), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-        }
-        item {
+        if (analysis.cycles.isEmpty()) {
+            item { InfoBlock(R.string.history_empty_title, R.string.history_empty_body, Icons.Outlined.Autorenew) }
+        } else item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Metric(Icons.Outlined.Autorenew, R.string.average_cycle, analysis.averageCycle?.let { pluralStringResource(R.plurals.days_value, it, it) } ?: "—", Modifier.weight(1f))
                 Metric(Icons.Outlined.WaterDrop, R.string.average_period, analysis.averagePeriod?.let { pluralStringResource(R.plurals.days_value, it, it) } ?: "—", Modifier.weight(1f))
-                Metric(Icons.Outlined.History, R.string.recorded_cycles, pastStarts.size.toString(), Modifier.weight(1f))
+                Metric(Icons.Outlined.History, R.string.recorded_cycles, analysis.cycles.size.toString(), Modifier.weight(1f))
             }
         }
         if (analysis.notes.isNotEmpty()) item { CycleHealthCard(analysis.notes) }
-        if (analysis.trends.isNotEmpty()) item { MeasurementTrends(analysis.trends, locale) }
-        predictionAccuracy?.let { summary -> item { PredictionAccuracyCard(summary) } }
-        if (symptomPatterns.isNotEmpty()) item { PersonalPatternsCard(symptomPatterns) }
-        item { CycleLengthChart(pastStarts, locale) }
-        if (state.backup.settings.canEstimateFertility && cycleHistory.isNotEmpty()) {
-            item { CycleHistoryDetails(cycleHistory, locale, periodColor) }
-        }
-        if (futureStarts.isNotEmpty()) {
-            item { SectionLabel(Icons.Outlined.EventRepeat, R.string.upcoming_entries) }
-            items(futureStarts, key = { it.toEpochDay() }) { start ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(12.dp).clip(CircleShape).background(calendarPredictedPeriodColor(periodColor)))
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text(start.format(dateFormat), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.period_recorded), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+        if (analysis.cycles.isNotEmpty()) {
+            item { CycleLengthChart(analysis.starts, locale) }
+            item(key = "cycles") { SectionLabel(Icons.Outlined.Timelapse, R.string.cycles_title) }
+            items(if (showAllCycles) analysis.cycles else analysis.cycles.take(COLLAPSED_CYCLES), key = { it.start.toEpochDay() }) { cycle ->
+                CycleRow(cycle, analysis.longestCycle, locale, periodColor) { onOpenCycle(cycle.start) }
+            }
+            if (analysis.cycles.size > COLLAPSED_CYCLES) item {
+                TextButton(onClick = { showAllCycles = !showAllCycles }) {
+                    Text(if (showAllCycles) stringResource(R.string.cycles_show_fewer)
+                        else stringResource(R.string.cycles_show_all, analysis.cycles.size))
                 }
             }
         }
-        if (pastStarts.isNotEmpty()) item {
+        analysis.symptoms?.let { item { SymptomTimelineCard(it) } }
+        if (analysis.trends.isNotEmpty()) item { MeasurementTrends(analysis.trends, locale) }
+        analysis.accuracy?.let { summary -> item { PredictionAccuracyCard(summary) } }
+        if (analysis.cycles.isNotEmpty()) item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onExportReport, modifier = Modifier.fillMaxWidth(), enabled = !state.busy) {
                     Icon(Icons.Outlined.Description, contentDescription = null)
@@ -127,45 +132,10 @@ internal fun HistoryScreen(state: AppState, onExportReport: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        item { HorizontalDivider() }
-        if (pastStarts.isEmpty()) {
-            item { Text(stringResource(R.string.no_history), color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        } else {
-            items(pastStarts.asReversed(), key = { it.toEpochDay() }) { start ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(12.dp).clip(CircleShape).background(periodColor))
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text(start.format(dateFormat), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.period_started), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-        }
     }
 }
 
-/** Everything the History screen shows, computed once per loaded set of records. */
-private class HistoryAnalysis(content: CycleContent) {
-    private val model = content.model
-    private val settings = content.backup.settings
-    val pastStarts = model.prediction.periodStarts.filter { !it.isAfter(content.referenceDate) }
-    val futureStarts = model.prediction.periodStarts.filter { it.isAfter(content.referenceDate) }
-    val averageCycle = CycleAnalysis.recentLengths(pastStarts).takeIf { it.isNotEmpty() }
-        ?.map(CycleLengthSample::days)?.average()?.let { kotlin.math.round(it).toInt() }
-    val averagePeriod = CycleAnalysis.averageRecordedPeriodDays(pastStarts, model.bleedingDays, settings.activePeriodStart,
-        content.backup.logs.filter(DayLog::automaticBleeding).mapTo(mutableSetOf(), DayLog::day))
-    val cycleHistory = CycleAnalysis.recentHistory(
-        periodStarts = pastStarts,
-        bleedingDays = content.backup.logs.filter(DayLog::confirmedBleeding).mapTo(mutableSetOf(), DayLog::day),
-        lutealPhaseDays = model.signals.lutealPhaseLength,
-        signals = model.signals,
-    )
-    val accuracy = CycleAnalysis.predictionAccuracy(pastStarts, content.forecastSnapshots)
-    val patterns = PersonalPatterns.symptomPatterns(model)
-    val trends = MeasurementTrend.available(model)
-    val notes = CycleHealth.notes(model)
-}
+private const val COLLAPSED_CYCLES = 6
 
 @Composable
 private fun CycleHealthCard(notes: List<CycleHealthNote>) {
@@ -179,57 +149,6 @@ private fun CycleHealthCard(notes: List<CycleHealthNote>) {
         Text(stringResource(R.string.health_notice), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         SourceLink(R.string.health_source, "https://obgyn.onlinelibrary.wiley.com/doi/full/10.1002/ijgo.12666")
-    }
-}
-
-@Composable
-private fun PersonalPatternsCard(patterns: List<SymptomPattern>) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionLabel(Icons.Outlined.Insights, R.string.personal_patterns_title)
-        Text(stringResource(R.string.personal_patterns_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            patterns.forEachIndexed { index, pattern ->
-                val option = symptomLabels.first { it.value == pattern.symptom }
-                if (index > 0) HorizontalDivider()
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Icon(
-                        option.icon ?: Icons.Outlined.MonitorHeart,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(stringResource(option.label), fontWeight = FontWeight.SemiBold)
-                        Text(
-                            stringResource(
-                                R.string.personal_pattern_value,
-                                stringResource(phaseHeadingLabel(pattern.phase)),
-                                pluralStringResource(
-                                    R.plurals.personal_pattern_samples,
-                                    pattern.sampleCount,
-                                    pattern.sampleCount,
-                                ),
-                                pluralStringResource(
-                                    R.plurals.personal_pattern_cycles,
-                                    pattern.cycleCount,
-                                    pattern.cycleCount,
-                                ),
-                            ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                }
-            }
-        }
-        Text(
-            stringResource(R.string.personal_patterns_notice),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-        )
     }
 }
 
@@ -283,89 +202,94 @@ private fun PredictionAccuracyCard(summary: PredictionAccuracySummary) {
 }
 
 @Composable
-private fun CycleHistoryDetails(samples: List<CycleHistorySample>, locale: Locale, periodColor: Color) {
-    if (samples.isEmpty()) return
+private fun CycleRow(cycle: CycleHistorySample, longestCycle: Int, locale: Locale, periodColor: Color, onClick: () -> Unit) {
     val dateFormat = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
+    val days = cycle.cycleDays
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(cycle.start.format(dateFormat), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+            Text(days?.let { pluralStringResource(R.plurals.days_value, it, it) } ?: stringResource(R.string.cycle_ongoing),
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (days != null && days in CycleAnalysis.PLAUSIBLE_CYCLE_DAYS) CycleBar(cycle, days, longestCycle, periodColor)
+        val details = buildList {
+            if (cycle.periodDays > 0) add(pluralStringResource(R.plurals.period_length_value, cycle.periodDays, cycle.periodDays))
+            cycle.fertility?.let { add(stringResource(R.string.estimated_ovulation, it.ovulation.format(dateFormat))) }
+        }
+        if (details.isNotEmpty()) Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        cycle.fertility?.evidence?.let { Text(stringResource(evidenceLabel(it)), style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+/** The text of the row says the same, so the bar stays silent for screen readers. */
+@Composable
+private fun CycleBar(cycle: CycleHistorySample, days: Int, longestCycle: Int, periodColor: Color) {
+    val base = MaterialTheme.colorScheme.surfaceVariant
+    val fertile = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
+    val ovulation = MaterialTheme.colorScheme.primary
+    Canvas(Modifier.fillMaxWidth(days.toFloat() / longestCycle.coerceAtLeast(days)).height(12.dp)) {
+        val radius = CornerRadius(size.height / 2)
+        fun x(day: LocalDate) = size.width * (ChronoUnit.DAYS.between(cycle.start, day).toFloat() / days).coerceIn(0f, 1f)
+        fun band(color: Color, from: Float, to: Float) = drawRoundRect(color, Offset(from, 0f), Size(to - from, size.height), radius)
+        band(base, 0f, size.width)
+        cycle.fertility?.let { band(fertile, x(it.fertileStart), x(it.fertileEnd.plusDays(1))) }
+        if (cycle.periodDays > 0) band(periodColor, 0f, x(cycle.start.plusDays(cycle.periodDays.toLong())))
+        cycle.fertility?.let { drawCircle(ovulation, size.height / 2, Offset(x(it.ovulation) + size.width / days / 2, center.y)) }
+    }
+}
+
+@Composable
+private fun SymptomTimelineCard(timeline: SymptomTimeline) {
+    val color = MaterialTheme.colorScheme.primary
+    val empty = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.10f)
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        SectionLabel(Icons.Outlined.Timelapse, R.string.recent_cycle_details)
-        samples.asReversed().forEachIndexed { index, sample ->
-            val periodText = pluralStringResource(
-                R.plurals.period_length_value,
-                sample.periodDays,
-                sample.periodDays,
-            )
-            val ovulationText = stringResource(R.string.estimated_ovulation, sample.ovulation.format(dateFormat))
-            val fertileText = stringResource(
-                R.string.fertile_window_value,
-                sample.fertileStart.format(dateFormat),
-                sample.fertileEnd.format(dateFormat),
-            )
-            val description = listOf(
-                sample.start.format(dateFormat),
-                pluralStringResource(R.plurals.days_value, sample.cycleDays, sample.cycleDays),
-                periodText,
-                ovulationText,
-                fertileText,
-            ).joinToString(", ")
-            Column(
-                Modifier.fillMaxWidth().semantics { contentDescription = description },
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(sample.start.format(dateFormat), fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        pluralStringResource(R.plurals.days_value, sample.cycleDays, sample.cycleDays),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                val baseColor = MaterialTheme.colorScheme.outlineVariant
-                val fertileColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
-                val ovulationColor = MaterialTheme.colorScheme.primary
-                Canvas(Modifier.fillMaxWidth().height(14.dp)) {
-                    val centerY = size.height / 2f
-                    val periodEnd = size.width * sample.periodDays.coerceIn(0, sample.cycleDays) / sample.cycleDays
-                    val fertileStart = size.width * ChronoUnit.DAYS.between(sample.start, sample.fertileStart)
-                        .toFloat().div(sample.cycleDays).coerceIn(0f, 1f)
-                    val fertileEnd = size.width * ChronoUnit.DAYS.between(sample.start, sample.fertileEnd.plusDays(1))
-                        .toFloat().div(sample.cycleDays).coerceIn(0f, 1f)
-                    val ovulation = size.width * ChronoUnit.DAYS.between(sample.start, sample.ovulation)
-                        .toFloat().div(sample.cycleDays).coerceIn(0f, 1f)
-                    drawLine(baseColor, Offset(0f, centerY), Offset(size.width, centerY), size.height, StrokeCap.Round)
-                    if (periodEnd > 0f) {
-                        drawLine(periodColor, Offset(0f, centerY), Offset(periodEnd, centerY), size.height, StrokeCap.Round)
-                    }
-                    drawLine(
-                        fertileColor,
-                        Offset(fertileStart, centerY),
-                        Offset(fertileEnd, centerY),
-                        size.height * 0.72f,
-                        StrokeCap.Round,
-                    )
-                    drawCircle(ovulationColor, radius = size.height / 2f, center = Offset(ovulation, centerY))
-                }
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(Icons.Outlined.WaterDrop, contentDescription = null, modifier = Modifier.size(17.dp))
-                        Text(periodText, style = MaterialTheme.typography.bodySmall)
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(Icons.Outlined.WbSunny, contentDescription = null, modifier = Modifier.size(17.dp))
-                        Text(ovulationText, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-                Text(fertileText, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                sample.evidence?.let { Text(stringResource(evidenceLabel(it)), style = MaterialTheme.typography.bodySmall) }
+        SectionLabel(Icons.Outlined.MonitorHeart, R.string.personal_patterns_title)
+        Text(pluralStringResource(R.plurals.symptom_timeline_body, timeline.cycles, timeline.cycles),
+            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        timeline.rows.forEach { row ->
+            val peak = when {
+                row.peak == null -> stringResource(R.string.symptom_no_peak)
+                row.peak.first == row.peak.last -> stringResource(R.string.symptom_peak_day, row.peak.first)
+                else -> stringResource(R.string.symptom_peak_days, row.peak.first, row.peak.last)
             }
-            if (index < samples.lastIndex) HorizontalDivider()
+            Column(Modifier.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(when (val key = row.key) {
+                        is SymptomKey.BuiltIn -> stringResource(symptomLabel(key.symptom))
+                        is SymptomKey.Own -> key.tag
+                    }, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                    Text(peak, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Canvas(Modifier.fillMaxWidth().height(16.dp)) {
+                    val cell = size.width / row.cyclesPerDay.size
+                    val gap = minOf(2.dp.toPx(), cell * 0.2f)
+                    row.cyclesPerDay.forEachIndexed { index, count ->
+                        // A single record stays visible next to a day that repeats in every cycle.
+                        val strength = if (count == 0) 0f else 0.25f + 0.75f * count / timeline.cycles
+                        drawRoundRect(if (count == 0) empty else color.copy(alpha = strength.coerceAtMost(1f)),
+                            Offset(index * cell, 0f), Size(cell - gap, size.height), CornerRadius(3.dp.toPx()))
+                    }
+                }
+            }
         }
+        Row(Modifier.fillMaxWidth().clearAndSetSemantics { }, horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf(1, timeline.length).forEach {
+                Text(stringResource(R.string.cycle_day_value, it), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Text(stringResource(R.string.personal_patterns_notice), color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall)
     }
 }
 

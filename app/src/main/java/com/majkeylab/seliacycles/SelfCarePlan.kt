@@ -43,12 +43,20 @@ internal fun selfCarePlan(
             addAll(listOf(SelfCareActivity.HEAT, SelfCareActivity.PELVIC_ROCKING, SelfCareActivity.MASSAGE))
         }
         if (Symptom.BLOATING in symptoms) addAll(listOf(SelfCareActivity.SMALL_MEAL, SelfCareActivity.WALK, SelfCareActivity.HYDRATION))
-        if (Symptom.FATIGUE in symptoms || entry?.energy == WellbeingLevel.LOW || (entry?.sleepHours ?: 8.0) < 6.0) {
+        if (Symptom.FATIGUE in symptoms || Symptom.BRAIN_FOG in symptoms || entry?.energy == WellbeingLevel.LOW || (entry?.sleepHours ?: 8.0) < 6.0) {
             addAll(listOf(SelfCareActivity.REST, SelfCareActivity.BANANA_OATS, SelfCareActivity.SLEEP_ROUTINE))
         }
-        if (entry?.mood in setOf(Mood.LOW, Mood.BAD) || entry?.stress == WellbeingLevel.HIGH) {
+        if (entry?.mood in setOf(Mood.LOW, Mood.BAD) || entry?.stress == WellbeingLevel.HIGH ||
+            Symptom.IRRITABILITY in symptoms || Symptom.ANXIETY in symptoms) {
             addAll(listOf(SelfCareActivity.BREATHING, SelfCareActivity.WALK, SelfCareActivity.MUSCLE_RELAXATION))
         }
+        if (Symptom.INSOMNIA in symptoms) addAll(listOf(SelfCareActivity.SLEEP_ROUTINE, SelfCareActivity.SCREEN_BREAK, SelfCareActivity.BREATHING))
+        if (Symptom.NAUSEA in symptoms || Symptom.DIGESTION in symptoms) addAll(listOf(SelfCareActivity.HYDRATION, SelfCareActivity.SMALL_MEAL))
+        if (Symptom.DIZZINESS in symptoms) addAll(listOf(SelfCareActivity.REST, SelfCareActivity.HYDRATION))
+        if (Symptom.HOT_FLASHES in symptoms || Symptom.NIGHT_SWEATS in symptoms) {
+            addAll(listOf(SelfCareActivity.HYDRATION, SelfCareActivity.BREATHING, SelfCareActivity.SLEEP_ROUTINE))
+        }
+        if (Symptom.JOINT_PAIN in symptoms) addAll(listOf(SelfCareActivity.MOVEMENT, SelfCareActivity.HEAT))
         if (Symptom.CRAVINGS in symptoms) addAll(listOf(SelfCareActivity.BANANA_OATS, SelfCareActivity.CALCIUM_SNACK))
         if (Symptom.TENDER_BREASTS in symptoms) add(SelfCareActivity.BREAST_COMFORT)
         if (Symptom.ACNE in symptoms) add(SelfCareActivity.SKIN_CARE)

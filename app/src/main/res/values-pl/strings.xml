@@ -15,7 +15,6 @@
     <string name="flow_none">Brak krwawienia</string>
     <string name="flow_summary">Intensywność: %1$s</string>
     <string name="mood_summary">Nastrój: %1$s</string>
-    <plurals name="symptom_count"><item quantity="one">%d objaw</item><item quantity="few">%d objawy</item><item quantity="many">%d objawów</item><item quantity="other">%d objawu</item></plurals>
     <string name="next_period">Następna miesiączka</string>
     <string name="predicted_today">Spodziewana dzisiaj</string>
     <plurals name="days_until_period"><item quantity="one">Za %d dzień</item><item quantity="few">Za %d dni</item><item quantity="many">Za %d dni</item><item quantity="other">Za %d dnia</item></plurals>
@@ -24,7 +23,6 @@
     <string name="no_period_data">Zapisz pierwszą miesiączkę, aby rozpocząć prognozy.</string>
     <string name="predictions_disabled">Prognozy są wyłączone w Ustawieniach.</string>
     <string name="estimate_notice">Oszacowanie na podstawie historii. To nie jest porada medyczna ani antykoncepcja.</string>
-    <string name="calendar_heading">Kalendarz</string>
     <string name="previous_month">Poprzedni miesiąc</string>
     <string name="next_month">Następny miesiąc</string>
     <string name="recorded_legend">Zapisana miesiączka</string>
@@ -35,15 +33,9 @@
     <string name="ovulation_legend_detail">Najbardziej prawdopodobny dzień owulacji; nie jest to potwierdzenie.</string>
     <string name="calendar_note_marker">Twój wpis</string>
     <string name="calendar_note_marker_detail">Niebieskie podkreślenie oznacza notatkę, objaw lub inną opcjonalną informację.</string>
-    <string name="history_heading">Historia</string>
     <string name="personal_patterns_title">Osobiste wzorce</string>
-    <string name="personal_patterns_body">Powtarzające się momenty występowania objawów w zakończonych cyklach.</string>
-    <string name="personal_pattern_value">%1$s · %2$s · %3$s</string>
-    <plurals name="personal_pattern_samples"><item quantity="one">%d wpis</item><item quantity="few">%d wpisy</item><item quantity="many">%d wpisów</item><item quantity="other">%d wpisu</item></plurals>
-    <plurals name="personal_pattern_cycles"><item quantity="one">%d cykl</item><item quantity="few">%d cykle</item><item quantity="many">%d cykli</item><item quantity="other">%d cyklu</item></plurals>
     <string name="personal_patterns_notice">To wzorzec w twoich zapisach, a nie diagnoza ani pewna prognoza.</string>
     <string name="cycle_analysis">Analiza cyklu</string>
-    <string name="recent_cycle_details">Szczegóły ostatnich cykli</string>
     <string name="prediction_accuracy_summary">Porównanie z zapisami</string>
     <plurals name="average_prediction_error"><item quantity="one">Średnia różnica: %d dzień</item><item quantity="few">Średnia różnica: %d dni</item><item quantity="many">Średnia różnica: %d dni</item><item quantity="other">Średnia różnica: %d dnia</item></plurals>
     <string name="within_saved_window">Dopasowane początki miesiączki w zapisanym przedziale: %1$d z %2$d</string>
@@ -55,23 +47,12 @@
     <string name="average_period">Średnia miesiączka</string>
     <string name="recorded_cycles">Zapisane początki</string>
     <plurals name="days_value"><item quantity="one">%d dzień</item><item quantity="few">%d dni</item><item quantity="many">%d dni</item><item quantity="other">%d dnia</item></plurals>
-    <string name="no_history">Brak pełnej historii miesiączek.</string>
-    <string name="period_started">Początek miesiączki</string>
-    <string name="upcoming_entries">Przyszłe wpisy</string>
-    <string name="period_recorded">Zapisana miesiączka</string>
-    <string name="settings_heading">Ustawienia</string>
-    <string name="settings_intro">Tutaj są tylko najważniejsze opcje. Otwórz kategorię, gdy jej potrzebujesz.</string>
     <string name="settings_back">Ustawienia</string>
     <string name="settings_cycle">Cykl i profil</string>
-    <string name="settings_cycle_summary">Prognozy, długości cyklu, cel, dane ciała i pomiary</string>
     <string name="settings_appearance">Wygląd i język</string>
-    <string name="settings_appearance_summary">Podgląd motywów, palety kolorów i język aplikacji</string>
-    <string name="settings_reminders_summary">Opcjonalne prywatne przypomnienie o miesiączce</string>
     <string name="settings_data">Dane i przenoszenie</string>
-    <string name="settings_data_summary">Prywatne dane lokalne i przenoszenie między urządzeniami</string>
     <string name="device_transfer">Przenoszenie między urządzeniami</string>
     <string name="device_transfer_body">Selia Cycles nie ma konta ani własnej chmury. Android może bezpośrednio przenieść prywatną bazę danych i ustawienia podczas konfiguracji nowego urządzenia.</string>
-    <string name="settings_privacy_summary">Prywatność, informacje zdrowotne i ograniczenia medyczne</string>
     <string name="daily_measurements">Codzienne pomiary</string>
     <string name="daily_measurements_body">Masa ciała, temperatura podstawowa, sen i intymność są opcjonalne w sekcji Więcej szczegółów.</string>
     <string name="predictions">Prognozy miesiączki</string>
@@ -106,7 +87,7 @@
     <string name="privacy_policy">Polityka prywatności</string>
     <string name="support_app">Wesprzyj tę aplikację → Buy Me a Coffee</string>
     <string name="support_notice">Dziękujemy za wsparcie tej aplikacji. Otwiera się Buy Me a Coffee.</string>
-    <string name="privacy_body">Dane cyklu pozostają w prywatnej pamięci aplikacji. Selia Cycles nie ma konta, reklam, analityki, własnej chmury ani uprawnienia sieciowego. Po włączeniu synchronizacji do wybranego kalendarza trafiają tylko krótkie etykiety cyklu; ewentualne przesłanie na konto kontroluje dostawca kalendarza.</string>
+    <string name="privacy_body">Dane cyklu pozostają w prywatnej pamięci aplikacji. Selia Cycles nie ma konta, reklam, analityki, własnej chmury ani uprawnienia sieciowego. Po włączeniu synchronizacji do wybranego kalendarza trafiają tylko krótkie etykiety cyklu; ewentualne przesłanie na konto kontroluje dostawca kalendarza. Automatyczna kopia, jeśli ją włączysz, zapisuje zaszyfrowane pliki tylko w wybranym folderze.</string>
     <string name="about_cycle">Jak działa cykl menstruacyjny</string>
     <string name="cycle_info_body">Cykl zaczyna się pierwszego dnia krwawienia i kończy dzień przed kolejną miesiączką. Hormony przygotowują macicę do ciąży. Jeśli nie dochodzi do ciąży, błona śluzowa macicy jest wydalana jako krwawienie miesiączkowe. Cykle dorosłych często się różnią; 24–38 dni to częsty zakres kliniczny, a krwawienie zwykle trwa około 2–7 dni. Termin owulacji jest zmienny, dlatego oszacowanie kalendarza nie potwierdza owulacji i nie może służyć jako antykoncepcja. Przy bardzo silnym krwawieniu, dużym bólu, krwawieniu między miesiączkami lub wyraźnej zmianie zwykłego przebiegu skonsultuj się z lekarzem.</string>
     <string name="medical_sources">Źródła medyczne</string>
@@ -188,7 +169,6 @@
     <string name="calendar_event_fertile">Selia · Szacowane dni płodne</string>
     <string name="calendar_event_ovulation">Selia · Szacowana owulacja</string>
     <string name="settings_calendar">Synchronizacja kalendarza</string>
-    <string name="settings_calendar_summary">Kalendarz Google, Outlook, płodność i opcjonalny widok partnera</string>
     <string name="calendar_sync">Dodaj do innego kalendarza</string>
     <string name="calendar_sync_enabled">Synchronizacja kalendarza</string>
     <string name="calendar_sync_body">Wybierz istniejący kalendarz z prawem zapisu na tym urządzeniu. Selia zastępuje tylko własne wydarzenia.</string>
@@ -272,7 +252,6 @@
     <string name="self_care_safety">Poruszaj się tylko w wygodnym zakresie. Przerwij, jeśli ból się nasila, pojawiają się zawroty głowy lub złe samopoczucie.</string>
     <string name="date_with_relative">%1$s · %2$s</string>
     <string name="estimated_ovulation">Szacowana owulacja: %1$s</string>
-    <string name="fertile_window_value">Szacowane dni płodne: %1$s – %2$s</string>
     <string name="spotting_summary">Zapisano plamienie</string>
     <string name="fertility_estimate_notice">Szacunki kalendarza nie potwierdzają owulacji i nie mogą służyć jako antykoncepcja.</string>
     <string name="phase_ovulation">Faza owulacyjna (szacowana)</string>
@@ -293,8 +272,8 @@
     <string name="reminder_title">Oszacowanie miesiączki</string>
     <plurals name="reminder_text"><item quantity="one">Następna miesiączka jest przewidywana za 1 dzień.</item><item quantity="few">Następna miesiączka jest przewidywana za %d dni.</item><item quantity="many">Następna miesiączka jest przewidywana za %d dni.</item><item quantity="other">Następna miesiączka jest przewidywana za %d dnia.</item></plurals>
     <string name="settings_profile">Profil</string>
-    <string name="settings_home">Ekran główny</string>
-    <string name="settings_home_summary">Wybierz opcjonalne sekcje na stronie Dzisiaj</string>
+    <string name="settings_home">Ekran Dzisiaj</string>
+    <string name="settings_home_summary">Które opcjonalne sekcje są widoczne</string>
     <string name="home_show_phase_guidance">Pokaż wskazówki o fazie</string>
     <string name="home_show_self_care">Pokaż chwilę dla siebie</string>
     <string name="home_show_cycle_details">Pokaż szczegóły cyklu</string>
@@ -323,9 +302,9 @@
     <string name="profile_notice_menopause">Po menopauzie przyszłe prognozy miesiączki, płodności i przypomnienia są wstrzymane.</string>
     <string name="profile_avoid_warning">Selia nie jest antykoncepcją. Nie używaj prognoz kalendarza do określania, kiedy seks bez zabezpieczenia jest bezpieczny.</string>
     <string name="my_calendar_import">Import i eksport</string>
-    <string name="my_calendar_import_body">Zaimportuj zgodną kopię .pc albo utwórz lokalny plik .pc. Selia przetwarza wyłącznie wybrany plik.</string>
-    <string name="my_calendar_import_action">Wybierz kopię .pc</string>
-    <string name="my_calendar_export_action">Eksportuj kopię .pc</string>
+    <string name="my_calendar_import_body">Zapisz otwarty kalendarz do pliku lub wczytaj kopię. Aplikacja czyta pliki .selia i zgodne pliki .pc.</string>
+    <string name="my_calendar_import_action">Importuj kopię</string>
+    <string name="my_calendar_export_action">Eksportuj kopię</string>
     <string name="my_calendar_export_body">Plik .pc nie jest szyfrowany. Przechowuj go prywatnie.</string>
     <string name="my_calendar_preview_title">Podgląd importu</string>
     <plurals name="my_calendar_preview_body"><item quantity="one">Znaleziono %1$d zapisany dzień od %2$s do %3$s.</item><item quantity="few">Znaleziono %1$d zapisane dni od %2$s do %3$s.</item><item quantity="many">Znaleziono %1$d zapisanego dnia od %2$s do %3$s.</item><item quantity="other">Znaleziono %1$d zapisanych dni od %2$s do %3$s.</item></plurals>
@@ -334,19 +313,17 @@
     <string name="my_calendar_restore_settings">Przywróć też ustawienia z tego pliku, w tym profil, prognozy, wygląd i godziny przypomnień. Zachowaj obecną zgodę na udostępnianie partnerowi i przypomnienia.</string>
     <string name="merge_import">Importuj dane</string>
     <string name="my_calendar_import_complete">Dane zostały zaimportowane.</string>
-    <string name="my_calendar_export_complete">Kopia .pc została wyeksportowana.</string>
-    <string name="my_calendar_export_failed">Nie udało się utworzyć kopii. Plik .pc może być niekompletny. Spróbuj utworzyć nowy plik w innym folderze.</string>
+    <string name="my_calendar_export_complete">Kopia zapisana.</string>
+    <string name="my_calendar_export_failed">Kopia nie powiodła się, a jej plik może być niepełny. Spróbuj ponownie lub wybierz inny folder.</string>
     <string name="my_calendar_export_too_large">Profil przekracza limit rozmiaru kopii .pc. Zachowaj dane w aplikacji.</string>
-    <string name="my_calendar_import_unsupported">To nie jest obsługiwana kopia .pc.</string>
+    <string name="my_calendar_import_unsupported">Ten plik nie jest obsługiwaną kopią.</string>
     <string name="my_calendar_import_empty">Kopia nie zawiera danych miesiączki ani notatek z datą.</string>
     <string name="my_calendar_import_damaged">Nie udało się odczytać kopii.</string>
     <string name="palette_forest">Las</string>
     <string name="palette_sunset">Zachód słońca</string>
     <string name="palette_lilac">Liliowy</string>
     <string name="palette_custom">Własna</string>
-    <string name="palette_custom_hint">Edytuj wszystkie cztery kolory kalendarza</string>
     <string name="custom_primary_color">Kolor owulacji / akcentu</string>
-    <string name="palette_presets">Ustawienia wstępne</string>
     <string name="custom_colors">Własne kolory</string>
     <string name="exact_colors">Dokładne kolory</string>
     <string name="custom_secondary_color">Kolor miesiączki</string>
@@ -354,7 +331,6 @@
     <string name="custom_entry_color">Kolor własnego wpisu</string>
     <string name="hex_color_hint">Wpisz 6 znaków szesnastkowych.</string>
     <string name="reset_colors">Resetuj własne kolory</string>
-    <string name="day_overview">Przegląd dnia</string>
     <string name="edit_period">Edytuj miesiączkę</string>
     <string name="add_information">Dodaj informacje</string>
     <string name="edit_information">Edytuj informacje</string>
@@ -366,10 +342,8 @@
     <string name="clear_period">Wyczyść miesiączkę</string>
     <plurals name="period_editor_selected"><item quantity="one">Wybrano %d dzień</item><item quantity="few">Wybrano %d dni</item><item quantity="many">Wybrano %d dni</item><item quantity="other">Wybrano %d dnia</item></plurals>
     <string name="period_editor_limit">Wybierz maksymalnie 14 dni w jednym czternastodniowym okresie.</string>
-    <string name="quick_period">Szybki wpis miesiączki</string>
     <string name="period_start_action">Początek miesiączki</string>
     <string name="period_end_action">Koniec miesiączki</string>
-    <string name="day_status">Status dnia</string>
     <string name="prediction_accuracy">Prognoza miesiączki i rzeczywistość</string>
     <string name="estimate_no_reality">Nie znaleziono zapisanego początku miesiączki w ciągu 14 dni przed prognozą ani po niej.</string>
     <string name="estimate_exact">Zapisana prognoza była dokładna.</string>

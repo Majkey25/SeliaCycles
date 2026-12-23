@@ -22,7 +22,7 @@
     <string name="health_source">Quelle: FIGO, 2018</string>
     <string name="report_title">Zyklusbericht</string>
     <string name="report_action">PDF für die Arztpraxis speichern</string>
-    <string name="report_body">Enthält Profilname, Daten, Blutung, Schmerzen und Symptome aus bis zu 12 abgeschlossenen Zyklen. Notizen, Intimität und Tests sind nicht enthalten. Die Datei ist nicht verschlüsselt.</string>
+    <string name="report_body">Enthält Profilname, Daten, Blutung, Schmerzen und Symptome aus bis zu 12 abgeschlossenen Zyklen. Notizen, eigene Symptome, Intimität und Tests sind nicht enthalten. Die Datei ist nicht verschlüsselt.</string>
     <string name="report_saved">PDF gespeichert.</string>
     <string name="report_failed">Das PDF konnte nicht gespeichert werden.</string>
     <string name="report_created">Erstellt am %1$s</string>

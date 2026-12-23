@@ -27,7 +27,6 @@
     <string name="fertility_window">Odhadované plodné období</string>
     <string name="fertility_estimated_ovulation">Odhadovaná ovulace</string>
     <string name="fertility_uncertainty_warning">Kalendářní odhady se mohou mýlit. Nepotvrzují ovulaci ani bezpečné dny a neslouží jako antikoncepce.</string>
-    <string name="profile_transfer_scope">Import a export se týkají pouze aktivního profilu.</string>
     <string name="calendar_add_period">Zapsat menstruaci</string>
     <string name="profile_clear_data">Vymazat tento kalendář</string>
     <string name="profile_clear_data_body">Trvale se smažou všechny záznamy a obnoví nastavení pouze v aktivním kalendáři. Ostatní profily zůstanou beze změny. Tuto akci nelze vrátit.</string>

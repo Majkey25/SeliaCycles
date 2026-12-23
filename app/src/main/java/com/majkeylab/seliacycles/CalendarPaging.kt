@@ -21,6 +21,20 @@ object CalendarPaging {
         return firstMonth.plusMonths(page.toLong())
     }
 
+    /** Weeks for the strip on Today, counted from the week of the first supported date. */
+    val weekCount: Int = ChronoUnit.WEEKS.between(DayLog.MIN_DATE, DayLog.MAX_DATE).toInt() + 2
+
+    fun weekPageFor(day: LocalDate, firstDayOfWeek: DayOfWeek): Int =
+        ChronoUnit.WEEKS.between(weekStart(DayLog.MIN_DATE, firstDayOfWeek), day).toInt()
+
+    fun weekDays(page: Int, firstDayOfWeek: DayOfWeek): List<LocalDate> {
+        val first = weekStart(DayLog.MIN_DATE, firstDayOfWeek).plusWeeks(page.toLong())
+        return List(7) { first.plusDays(it.toLong()) }
+    }
+
+    private fun weekStart(day: LocalDate, firstDayOfWeek: DayOfWeek): LocalDate =
+        day.minusDays((day.dayOfWeek.value - firstDayOfWeek.value + 7L) % 7)
+
     fun gridDays(month: YearMonth, firstDayOfWeek: DayOfWeek): List<LocalDate> {
         val leading = (month.atDay(1).dayOfWeek.value - firstDayOfWeek.value + 7) % 7
         val first = month.atDay(1).minusDays(leading.toLong())
@@ -65,8 +79,7 @@ internal fun calendarDayTracks(
 internal class CalendarTracks(content: CycleContent, showFertility: Boolean, showOriginalForecasts: Boolean = false) {
     private val recorded = content.model.bleedingDays
     private val recordedMonths = content.prediction.periodStarts.mapTo(mutableSetOf(), YearMonth::from)
-    private val estimates = if (showOriginalForecasts) content.periodEstimates else
-        CycleModel(content.backup, emptyMap(), content.referenceDate).calendarEstimates
+    private val estimates = if (showOriginalForecasts) content.periodEstimates else content.model.unsavedCalendarEstimates
     private val predicted = (estimates.flatMap { estimate ->
         generateSequence(estimate.start) { it.plusDays(1) }.takeWhile { it < estimate.endExclusive }.toList()
     } + content.forecastSnapshots.values.filter {

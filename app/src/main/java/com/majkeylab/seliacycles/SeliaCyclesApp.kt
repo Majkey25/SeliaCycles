@@ -3,16 +3,23 @@ package com.majkeylab.seliacycles
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -36,9 +43,13 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,9 +65,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -76,6 +90,11 @@ private enum class Screen(
 }
 
 private enum class DaySheetMode { OVERVIEW, PERIOD, DETAILS }
+
+private enum class BackupDialog { EXPORT, AUTOMATIC }
+
+/** From this width the navigation moves to the side and Today uses two columns. */
+private const val WIDE_LAYOUT_DP = 600
 
 @Composable
 fun SeliaCyclesApp(
@@ -102,12 +121,24 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
     var contraceptionPermissionPending by rememberSaveable { mutableStateOf(false) }
     var selectedDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     var daySheetMode by rememberSaveable { mutableStateOf(DaySheetMode.OVERVIEW) }
-    var periodFromCalendar by rememberSaveable { mutableStateOf(false) }
+    var returnToOverview by rememberSaveable { mutableStateOf(false) }
     var infoDialog by remember { mutableStateOf<InfoDialog?>(null) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var selfCareDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
-    var showPhaseDetails by rememberSaveable { mutableStateOf(false) }
     var calendarTargetDay by remember { mutableStateOf<LocalDate?>(null) }
+    // Null follows today, also after midnight.
+    var chosenDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
+    val shownDay = chosenDay ?: state.referenceDate
+    var phaseDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
+    var backupDialog by rememberSaveable { mutableStateOf<BackupDialog?>(null) }
+    var protectExport by rememberSaveable { mutableStateOf(false) }
+    val tracks = remember(state.content, state.showFertility) { CalendarTracks(state.content, state.showFertility) }
+    val autoBackup by viewModel.autoBackup.collectAsStateWithLifecycle()
+    val undo by viewModel.undo.collectAsStateWithLifecycle()
+    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_LAYOUT_DP
+    BackHandler(enabled = screen != Screen.TODAY || chosenDay != null) {
+        if (screen == Screen.TODAY) chosenDay = null else screen = Screen.TODAY
+    }
     val widgetDestination by viewModel.calendarDestination.collectAsStateWithLifecycle()
     LaunchedEffect(widgetDestination, state.activeProfile.id, state.loading) {
         widgetDestination?.takeIf { it.first == state.activeProfile.id && !state.loading && !state.loadFailed }?.let {
@@ -128,8 +159,12 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
     val createMyCalendar = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream"),
     ) { uri ->
-        if (uri != null) viewModel.exportMyCalendar(uri, documentProfileId)
+        if (uri != null) viewModel.exportMyCalendar(uri, documentProfileId, protectExport)
+        else viewModel.prepareExport(null)
         documentProfileId = null
+    }
+    val chooseBackupFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) viewModel.enableAutoBackup(uri) else viewModel.prepareExport(null)
     }
 
     val createReport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
@@ -156,6 +191,8 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
         else viewModel.permissionDenied()
     }
 
+    val periodSaved = stringResource(R.string.period_saved)
+    val undoLabel = stringResource(R.string.undo)
     state.visibleMessage?.let { message ->
         val text = stringResource(message)
         LaunchedEffect(message) {
@@ -164,43 +201,56 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
         }
     }
 
-    Scaffold(
-        modifier = Modifier.imePadding(),
-        topBar = {
-            Box(Modifier.fillMaxWidth().statusBarsPadding(), contentAlignment = Alignment.Center) {
-                Box(Modifier.widthIn(max = 600.dp).fillMaxWidth()) {
+    LaunchedEffect(undo) {
+        val change = undo?.takeIf { it.profileId == state.activeProfile.id } ?: return@LaunchedEffect
+        val result = snackbar.showSnackbar(periodSaved, actionLabel = undoLabel, duration = SnackbarDuration.Long)
+        if (result == SnackbarResult.ActionPerformed) viewModel.undoPeriod(change) else viewModel.consumeUndo(change)
+    }
+
+    val importBackup = {
+        documentProfileId = state.activeProfile.id
+        openMyCalendar.launch(arrayOf("application/octet-stream", "*/*"))
+    }
+    val screens = Screen.entries.filter { state.activeProfile.mode != UiMode.SIMPLE || it != Screen.HISTORY }
+    // Choosing the open tab again returns to its starting point, here today.
+    val openScreen = { item: Screen ->
+        if (screen == item && item == Screen.TODAY) chosenDay = null
+        screen = item
+    }
+    Row(Modifier.fillMaxSize()) {
+        if (wide) NavigationRail {
+            Spacer(Modifier.weight(1f))
+            screens.forEach { item ->
+                NavigationRailItem(selected = screen == item, onClick = { openScreen(item) },
+                    icon = { ScreenIcon(item, screen == item) }, label = { Text(stringResource(item.label)) })
+            }
+            Spacer(Modifier.weight(1f))
+        }
+        Scaffold(
+            modifier = Modifier.weight(1f).imePadding(),
+            topBar = {
+                Row(
+                    Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 4.dp).heightIn(min = 56.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(screen.label), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     ProfileSwitcher(state, viewModel::selectProfile,
                         onManage = { startCreatingProfile = false; showProfiles = true },
                         onCreate = { startCreatingProfile = true; showProfiles = true })
                 }
-            }
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                NavigationBar(Modifier.widthIn(max = 600.dp).fillMaxWidth()) {
-                    Screen.entries.filter { state.activeProfile.mode != UiMode.SIMPLE || it != Screen.HISTORY }.forEach { item ->
-                        NavigationBarItem(
-                            selected = screen == item,
-                            onClick = { screen = item },
-                            icon = {
-                                Icon(
-                                    if (screen == item) item.selectedIcon else item.icon,
-                                    contentDescription = stringResource(item.label),
-                                )
-                            },
-                            label = { Text(stringResource(item.label)) },
-                        )
+            },
+            snackbarHost = { SnackbarHost(snackbar) },
+            bottomBar = {
+                if (!wide) NavigationBar {
+                    screens.forEach { item ->
+                        NavigationBarItem(selected = screen == item, onClick = { openScreen(item) },
+                            icon = { ScreenIcon(item, screen == item) }, label = { Text(stringResource(item.label)) })
                     }
                 }
-            }
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            Box(
-                modifier = Modifier.fillMaxHeight().widthIn(max = 600.dp).fillMaxWidth()
-                    .align(Alignment.TopCenter),
-            ) {
+            },
+        ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
                 if (state.loadFailed) {
                     Column(Modifier.align(Alignment.Center).padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -214,34 +264,53 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                     }
                 } else if (state.loading) {
                     CircularProgressIndicator(Modifier.align(Alignment.Center))
-                } else {
-                    screenStates.SaveableStateProvider(screen.name) {
-                    when (screen) {
-                        Screen.TODAY -> TodayScreen(
-                            state,
-                            onOpenDay = {
+                } else AnimatedContent(
+                    targetState = screen,
+                    transitionSpec = { fadeIn(tween(140)) togetherWith fadeOut(tween(70)) },
+                    contentAlignment = Alignment.TopCenter,
+                    modifier = Modifier.fillMaxSize(),
+                    label = "screen",
+                ) { shown ->
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    Box(Modifier.widthIn(max = if (wide && shown == Screen.TODAY) 1000.dp else 600.dp).fillMaxSize()) {
+                    screenStates.SaveableStateProvider(shown.name) {
+                    when (shown) {
+                        Screen.TODAY -> TodayScreen(state, tracks, shownDay, wide, TodayActions(
+                            selectDay = { chosenDay = it.takeIf { day -> day != state.referenceDate } },
+                            openDay = {
                                 selectedDay = it
                                 daySheetMode = DaySheetMode.OVERVIEW
                             },
-                            onStartPeriod = { viewModel.startPeriod(LocalDate.now()) },
-                            onEndPeriod = {
-                                viewModel.endPeriod(LocalDate.now(), suggestedPeriodStart(state, LocalDate.now()))
-                            },
-                            onQuickLog = { viewModel.quickLog(state.referenceDate, it) },
-                            onEditDetails = {
-                                selectedDay = state.referenceDate
-                                daySheetMode = DaySheetMode.DETAILS
-                            },
-                            onSelfCare = { selfCareDay = state.referenceDate },
-                            onOpenCalendar = { day ->
-                                calendarTargetDay = day
+                            openCalendar = {
+                                calendarTargetDay = it
                                 screen = Screen.CALENDAR
                             },
-                            onOpenHistory = { screen = Screen.HISTORY },
-                            onOpenPhase = { showPhaseDetails = true },
-                        )
+                            editPeriod = {
+                                selectedDay = it
+                                daySheetMode = DaySheetMode.PERIOD
+                                returnToOverview = false
+                            },
+                            startPeriod = { viewModel.startPeriod(LocalDate.now()) },
+                            endPeriod = { viewModel.endPeriod(LocalDate.now(), suggestedPeriodStart(state, LocalDate.now())) },
+                            quickLog = { day, change -> viewModel.quickLog(day, change) },
+                            editDetails = {
+                                selectedDay = it
+                                daySheetMode = DaySheetMode.DETAILS
+                                returnToOverview = false
+                            },
+                            openPhase = { phaseDay = it },
+                            openSelfCare = { selfCareDay = it },
+                            openHistory = { screen = Screen.HISTORY },
+                            setUpCycle = { start, periodLength, cycleLength -> viewModel.setUpCycle(start, periodLength, cycleLength) },
+                            importBackup = importBackup,
+                            pauseForPregnancy = {
+                                val settings = state.backup.settings
+                                viewModel.saveSettings(settings.copy(profile = settings.profile.copy(lifeSituation = LifeSituation.PREGNANT)))
+                            },
+                        ))
                         Screen.CALENDAR -> CalendarScreen(
                             state = state,
+                            tracks = tracks,
                             targetDay = calendarTargetDay,
                             onTargetConsumed = { calendarTargetDay = null },
                             onEdit = {
@@ -251,10 +320,13 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                             onEditPeriod = {
                                 selectedDay = it
                                 daySheetMode = DaySheetMode.PERIOD
-                                periodFromCalendar = true
+                                returnToOverview = false
                             },
                         )
-                        Screen.HISTORY -> HistoryScreen(state, onExportReport = {
+                        Screen.HISTORY -> HistoryScreen(state, onOpenCycle = {
+                            calendarTargetDay = it
+                            screen = Screen.CALENDAR
+                        }, onExportReport = {
                             documentProfileId = state.activeProfile.id
                             createReport.launch("Selia-Cycles-${LocalDate.now()}.pdf")
                         })
@@ -283,14 +355,13 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                             },
                             onInfo = { infoDialog = it },
                             onDeleteAll = { showDeleteConfirm = true },
-                            onMyCalendarImport = {
-                                documentProfileId = state.activeProfile.id
-                                openMyCalendar.launch(arrayOf("application/octet-stream", "*/*"))
+                            onMyCalendarImport = importBackup,
+                            onMyCalendarExport = { backupDialog = BackupDialog.EXPORT },
+                            autoBackup = autoBackup,
+                            onAutoBackupChange = { enabled ->
+                                if (enabled) backupDialog = BackupDialog.AUTOMATIC else viewModel.disableAutoBackup()
                             },
-                            onMyCalendarExport = {
-                                documentProfileId = state.activeProfile.id
-                                createMyCalendar.launch("Selia-Cycles-${LocalDate.now()}.pc")
-                            },
+                            onBackUpNow = { viewModel.backUpNow() },
                             onRequestCalendarPermission = {
                                 calendarPermission.launch(CalendarMirror.REQUIRED_PERMISSIONS)
                             },
@@ -300,10 +371,12 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                         )
                     }
                     }
+                    }
+                    }
                 }
-            }
-            if (rememberLongBusy(state.busy)) {
-                LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
+                if (rememberLongBusy(state.busy)) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
+                }
             }
         }
     }
@@ -330,13 +403,14 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                 saveFailed = false
                 action()
             }
+            val closeEditor = { if (returnToOverview) daySheetMode = DaySheetMode.OVERVIEW else selectedDay = null }
             when (daySheetMode) {
                 DaySheetMode.OVERVIEW -> DayOverviewSheet(
                     day = day,
                     state = state,
                     onDismiss = { selectedDay = null },
-                    onEditPeriod = { periodFromCalendar = false; daySheetMode = DaySheetMode.PERIOD },
-                    onEditDetails = { daySheetMode = DaySheetMode.DETAILS },
+                    onEditPeriod = { returnToOverview = true; daySheetMode = DaySheetMode.PERIOD },
+                    onEditDetails = { returnToOverview = true; daySheetMode = DaySheetMode.DETAILS },
                     onStartPeriod = {
                         viewModel.startPeriod(day)
                         selectedDay = null
@@ -360,7 +434,7 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                     isBusy = isBusy,
                     saveFailed = saveFailed,
                     onRetryLoad = if (state.loadFailed) viewModel::retryLoad else null,
-                    onDismiss = { if (periodFromCalendar) selectedDay = null else daySheetMode = DaySheetMode.OVERVIEW },
+                    onDismiss = closeEditor,
                     onSave = { saveEditor { viewModel.savePeriodDays(day, it) } },
                 )
                 DaySheetMode.DETAILS -> DayLogSheet(
@@ -369,10 +443,11 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                     showFertility = state.showFertility,
                     mode = state.activeProfile.mode,
                     usesContraception = state.backup.settings.profile.lifeSituation == LifeSituation.HORMONAL_CONTRACEPTION,
+                    knownTags = remember(state.content) { knownTags(state.backup.logs, state.referenceDate, count = 8) },
                     isBusy = isBusy,
                     saveFailed = saveFailed,
                     onRetryLoad = if (state.loadFailed) viewModel::retryLoad else null,
-                    onDismiss = { daySheetMode = DaySheetMode.OVERVIEW },
+                    onDismiss = closeEditor,
                     onSave = { saveEditor { viewModel.saveLog(it) } },
                 )
             }
@@ -414,17 +489,39 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
         SelfCareSheet(insight = insight, day = day, log = state.logsByDay[day],
             history = state.backup.logs,
             situation = state.backup.settings.profile.lifeSituation,
-            onEditDay = { selectedDay = day; daySheetMode = DaySheetMode.DETAILS; selfCareDay = null },
+            onEditDay = { selectedDay = day; daySheetMode = DaySheetMode.DETAILS; returnToOverview = false; selfCareDay = null },
             onDismiss = { selfCareDay = null })
     }
-    if (showPhaseDetails) PhaseDetailsSheet(
-        insight = state.todayInsight,
-        onSelfCare = {
-            showPhaseDetails = false
-            selfCareDay = state.referenceDate
-        },
-        onDismiss = { showPhaseDetails = false },
-    )
+    phaseDay?.let { day ->
+        PhaseDetailsSheet(
+            insight = remember(state.content, day) { state.content.model.forDate(day) },
+            onSelfCare = {
+                phaseDay = null
+                selfCareDay = day
+            },
+            onDismiss = { phaseDay = null },
+        )
+    }
+    backupDialog?.let { dialog ->
+        NewBackupDialog(
+            passwordRequired = dialog == BackupDialog.AUTOMATIC,
+            onDismiss = { backupDialog = null },
+            onConfirm = { password ->
+                backupDialog = null
+                viewModel.prepareExport(password)
+                if (dialog == BackupDialog.AUTOMATIC) chooseBackupFolder.launch(null) else {
+                    protectExport = password != null
+                    documentProfileId = state.activeProfile.id
+                    createMyCalendar.launch("Selia-Cycles-${LocalDate.now()}." + if (password != null) BackupCrypto.EXTENSION else "pc")
+                }
+            },
+        )
+    }
+    state.passwordRequest?.let { request ->
+        OpenBackupDialog(request.wrong, state.busy, onDismiss = viewModel::cancelPasswordRequest) { password ->
+            viewModel.inspectMyCalendar(request.uri, request.profileId, password)
+        }
+    }
     if (showProfiles) ProfilesSheet(
         state = state,
         onDismiss = { showProfiles = false },
@@ -435,4 +532,9 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
         onDelete = { viewModel.deleteProfile(); showProfiles = false },
         startCreating = startCreatingProfile,
     )
+}
+
+@Composable
+private fun ScreenIcon(screen: Screen, selected: Boolean) {
+    Icon(if (selected) screen.selectedIcon else screen.icon, contentDescription = stringResource(screen.label))
 }

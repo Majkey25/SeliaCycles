@@ -123,10 +123,14 @@ internal fun SectionLabel(icon: ImageVector, @StringRes text: Int, tint: Color =
 }
 
 @Composable
-internal fun SheetHeader(@StringRes title: Int, onDismiss: () -> Unit, enabled: Boolean = true) {
+internal fun SheetHeader(@StringRes title: Int, onDismiss: () -> Unit, enabled: Boolean = true) =
+    SheetHeader(stringResource(title), onDismiss, enabled)
+
+@Composable
+internal fun SheetHeader(title: String, onDismiss: () -> Unit, enabled: Boolean = true) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(title),
+            title,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold,

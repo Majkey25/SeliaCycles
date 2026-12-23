@@ -27,7 +27,6 @@
     <string name="fertility_window">Geschätzter fruchtbarer Zeitraum</string>
     <string name="fertility_estimated_ovulation">Geschätzter Eisprung</string>
     <string name="fertility_uncertainty_warning">Kalenderschätzungen können falsch sein. Sie bestätigen weder einen Eisprung noch sichere Tage und dürfen nicht zur Verhütung verwendet werden.</string>
-    <string name="profile_transfer_scope">Import und Export gelten nur für das aktive Profil.</string>
     <string name="calendar_add_period">Periode eintragen</string>
     <string name="profile_clear_data">Diesen Kalender leeren</string>
     <string name="profile_clear_data_body">Alle Einträge werden dauerhaft gelöscht und die Einstellungen nur im aktiven Kalender zurückgesetzt. Andere Profile bleiben unverändert. Dies kann nicht rückgängig gemacht werden.</string>

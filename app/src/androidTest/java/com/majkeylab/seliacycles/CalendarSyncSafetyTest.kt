@@ -41,11 +41,11 @@ class CalendarSyncSafetyTest {
             provider.rows.clear()
             provider.failDelete = false
             val before = provider.inserts
-            CalendarMirror(context).snapshot(backup, emptyMap())
-            CalendarMirror(context).snapshot(backup, emptyMap())
+            CalendarMirror(context).update(backup, emptyMap())
+            CalendarMirror(context).update(backup, emptyMap())
             assertEquals("OFF must survive provider errors and new instances", before, provider.inserts)
             assertFalse(CalendarMirror(context).calendarSyncEnabled())
-            assertFalse(CalendarMirror(context).snapshot(backup, emptyMap()).calendarSyncEnabled)
+            assertFalse(CalendarMirror(context).status().calendarSyncEnabled)
             // Only an explicit reconnection may resume writing.
             CalendarMirror(context).connect(1, backup, emptyMap())
             assertTrue(provider.inserts > before)
@@ -55,7 +55,7 @@ class CalendarSyncSafetyTest {
             provider.rows.clear()
             granted = true
             val afterPermissionLoss = provider.inserts
-            CalendarMirror(context).snapshot(backup, emptyMap())
+            CalendarMirror(context).update(backup, emptyMap())
             assertEquals(afterPermissionLoss, provider.inserts)
             // Cleanup is scoped to this profile, not the whole calendar or another profile.
             CalendarMirror(context).connect(1, backup, emptyMap())
@@ -67,7 +67,7 @@ class CalendarSyncSafetyTest {
             CalendarMirror(context).disconnect()
             assertEquals(otherIds, provider.rows.keys)
             val afterCleanup = provider.inserts
-            CalendarMirror(context).snapshot(backup, emptyMap())
+            CalendarMirror(context).update(backup, emptyMap())
             assertEquals(afterCleanup, provider.inserts)
         } finally {
             directory.listFiles()?.forEach { it.delete() }

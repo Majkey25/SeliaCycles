@@ -1,0 +1,169 @@
+package com.majkeylab.seliacycles
+
+import android.net.Uri
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.waitUntilAtLeastOneExists
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+@OptIn(ExperimentalTestApi::class)
+class EverydayFlowTest {
+    @get:Rule val compose = createEmptyComposeRule()
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+    private val today = LocalDate.now()
+    private lateinit var model: MainViewModel
+
+    @Before fun resetQaOnly() {
+        check(context.packageName.endsWith(".qa")) { "Device tests must never use the personal app database" }
+        LocalProfiles(context).apply { select(LocalProfiles.DEFAULT_ID); update(LocalProfiles.DEFAULT_ID, "", UiMode.STANDARD) }
+        CycleStore(context).use { it.clearAll() }
+    }
+
+    @Test fun firstStartAsksForOneDateAndDrawsTheCycle() {
+        launch().use { activity ->
+            compose.onNodeWithText(text(R.string.setup_choose_date)).performClick()
+            // The picker opens on today, so confirming it is the shortest way through.
+            compose.onNodeWithText(text(R.string.choose_date_confirm)).performClick()
+            activity.recreate()
+            compose.onNodeWithText(text(R.string.setup_confirm)).performScrollTo().performClick()
+            compose.waitUntil(10_000) { idle() && model.state.value.prediction.periodStarts == listOf(today) }
+            val stored = CycleStore(context).use { it.load() }
+            assertEquals((0L..4L).map(today::plusDays), stored.logs.map(DayLog::day))
+            assertEquals(listOf(false) + List(4) { true }, stored.logs.map(DayLog::automaticBleeding))
+            assertEquals(today, stored.settings.activePeriodStart)
+            assertNull("The answer is a default, not a fixed length", stored.settings.cycleLengthOverride)
+            compose.waitUntil(5_000) { ring(1, 28).isDisplayed() }
+            compose.onNodeWithText(text(R.string.setup_title)).assertDoesNotExist()
+        }
+    }
+
+    @Test fun startedPeriodCanBeTakenBackWithoutLosingOtherEntries() {
+        val before = period(today.minusDays(27), 5) + DayLog(today, note = "Keep")
+        CycleStore(context).use { it.replace(CycleBackup(before)) }
+        launch().use {
+            compose.onNodeWithText(text(R.string.period_start_action)).performScrollTo().performClick()
+            compose.waitUntil(10_000) { idle() && model.state.value.backup.settings.activePeriodStart == today }
+            compose.waitUntilAtLeastOneExists(hasText(text(R.string.undo)), 5_000)
+            compose.onNodeWithText(text(R.string.undo)).performClick()
+            compose.waitUntil(10_000) { idle() && model.state.value.backup.settings.activePeriodStart == null }
+            assertEquals(before, CycleStore(context).use { it.load().logs })
+        }
+    }
+
+    @Test fun anEarlierDayIsLoggedFromTheWeekStrip() {
+        CycleStore(context).use { it.replace(CycleBackup(period(today.minusDays(12), 5))) }
+        val day = today.minusDays(1)
+        launch().use {
+            // On the first day of a week yesterday is one page back; the ring reaches it without paging.
+            if (compose.onNode(date(day)).isDisplayed()) compose.onNode(date(day)).performClick()
+            else ring(13, 28).performSemanticsAction(SemanticsActions.SetProgress) { select -> select(11f) }
+            compose.waitUntil(5_000) { ring(12, 28).isDisplayed() }
+            compose.onNodeWithText(text(R.string.check_in_past)).performScrollTo().assertIsDisplayed()
+            compose.onNode(hasText(text(R.string.mood_good)) and hasClickAction()).performScrollTo().performClick()
+            compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[day]?.mood == Mood.GOOD }
+            assertNull(CycleStore(context).use { store -> store.load().logs.firstOrNull { log -> log.day == today } })
+            compose.onNodeWithText(text(R.string.back_to_today)).performScrollTo().performClick()
+            compose.waitUntil(5_000) { ring(13, 28).isDisplayed() }
+        }
+    }
+
+    @Test fun protectedBackupOpensOnlyWithItsPassword() {
+        val original = CycleBackup(period(today.minusDays(5), 4) + DayLog(today, tags = setOf("Pálení očí"), symptoms = setOf(Symptom.NAUSEA)))
+        val file = File(context.cacheDir, "protected.selia")
+        CycleStore(context).use { it.replace(original) }
+        try {
+            launch().use { activity ->
+                activity.onActivity {
+                    model.prepareExport("long password")
+                    model.exportMyCalendar(Uri.fromFile(file), protect = true)
+                }
+                compose.waitUntil(20_000) { idle() && file.length() > 1_000 }
+                assertTrue(file.inputStream().buffered().use(BackupCrypto::isProtected))
+                CycleStore(context).use { it.clearAll() }
+                StoreChanges.notifyChanged()
+                compose.waitUntil(10_000) { idle() && model.state.value.backup.logs.isEmpty() }
+
+                activity.onActivity { model.inspectMyCalendar(Uri.fromFile(file)) }
+                compose.waitUntil(10_000) { idle() && model.state.value.passwordRequest?.wrong == false }
+                compose.onNodeWithText(text(R.string.backup_open_title)).assertIsDisplayed()
+                activity.onActivity { model.inspectMyCalendar(Uri.fromFile(file), password = "wrong password") }
+                compose.waitUntil(20_000) { idle() && model.state.value.passwordRequest?.wrong == true }
+                assertNull(model.state.value.myCalendarPreview)
+                activity.onActivity { model.inspectMyCalendar(Uri.fromFile(file), password = "long password") }
+                compose.waitUntil(20_000) { idle() && model.state.value.myCalendarPreview != null }
+                activity.onActivity { model.confirmMyCalendarImport(false) }
+                compose.waitUntil(10_000) { idle() && model.state.value.backup.logs == original.logs }
+            }
+        } finally { file.delete() }
+    }
+
+    @Test fun aLostExportPasswordNeverWritesAnOpenFile() {
+        CycleStore(context).use { it.replace(CycleBackup(period(today, 1))) }
+        val file = File(context.cacheDir, "lost-password.selia").apply { writeText("") }
+        try {
+            launch().use { activity ->
+                activity.onActivity { model.exportMyCalendar(Uri.fromFile(file), protect = true) }
+                compose.waitUntil(10_000) { model.state.value.exportMessage == R.string.my_calendar_export_failed }
+                assertEquals(0, file.length())
+            }
+        } finally { file.delete() }
+    }
+
+    @Test fun takenButtonRecordsTheRemindedDayAndRefreshesTheOpenApp() {
+        CycleStore(context).use {
+            it.replace(CycleBackup(listOf(DayLog(today, note = "Keep")),
+                AppSettings(profile = UserProfile(lifeSituation = LifeSituation.HORMONAL_CONTRACEPTION))))
+        }
+        launch().use {
+            context.sendBroadcast(ContraceptionReminder.takenIntent(context, LocalProfiles.DEFAULT_ID, today))
+            compose.waitUntil(10_000) { model.state.value.logsByDay[today]?.contraception == ContraceptionStatus.TAKEN }
+            assertEquals("Keep", CycleStore(context).use { store -> store.load().logs.single().note })
+            // A later answer given in the app wins over an old notification.
+            it.onActivity { model.quickLog(today) { log -> log.copy(contraception = ContraceptionStatus.PAUSE) } }
+            compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[today]?.contraception == ContraceptionStatus.PAUSE }
+            val changes = StoreChanges.count.value
+            context.sendBroadcast(ContraceptionReminder.takenIntent(context, LocalProfiles.DEFAULT_ID, today))
+            context.sendBroadcast(ContraceptionReminder.takenIntent(context, LocalProfiles.DEFAULT_ID, today.plusDays(1)))
+            compose.waitUntil(10_000) { StoreChanges.count.value == changes + 2 }
+            assertEquals(listOf(ContraceptionStatus.PAUSE), CycleStore(context).use { store -> store.load().logs.map(DayLog::contraception) })
+        }
+    }
+
+    private fun launch() = ActivityScenario.launch(MainActivity::class.java).also { activity ->
+        activity.onActivity { model = ViewModelProvider(it)[MainViewModel::class.java] }
+        compose.waitUntil(15_000) { idle() }
+        assertFalse(model.state.value.loadFailed)
+    }
+
+    private fun idle() = !model.state.value.loading && !model.state.value.busy
+    private fun ring(day: Int, length: Int) = compose.onNodeWithContentDescription(context.getString(R.string.cycle_ring_description, day, length))
+    private fun date(day: LocalDate) = hasContentDescription(day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
+        .withLocale(context.resources.configuration.locales[0])), substring = true)
+    private fun period(start: LocalDate, length: Int) =
+        (0L until length.toLong()).map { DayLog(start.plusDays(it), bleeding = true, flow = Flow.LIGHT) }
+    private fun text(id: Int) = context.getString(id)
+}

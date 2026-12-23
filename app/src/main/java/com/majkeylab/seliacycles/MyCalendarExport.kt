@@ -340,13 +340,14 @@ internal fun encryptedMyCalendarJson(json: String): ByteArray {
 
 object SeliaBackupCodec {
     private const val MAGIC = 0x53434C31
-    private const val VERSION = 5
+    private const val VERSION = 6
     const val MAX_BYTES = 5 * 1024 * 1024
 
     fun encode(transfer: SeliaTransfer): ByteArray {
         val bytes = PayloadBuffer()
         DataOutputStream(bytes).use { output ->
             val version = when {
+                transfer.backup.logs.any { log -> log.tags.isNotEmpty() || log.symptoms.any { it > Symptom.BACKACHE } } -> 6
                 transfer.backup.settings.let { settings ->
                     settings.reminderMinute != AppSettings().reminderMinute ||
                         settings.lutealPhaseAutomatic != automaticByDefault(settings.lutealPhaseLength)
@@ -525,6 +526,10 @@ object SeliaBackupCodec {
         writeUTF(log.importedDetails)
         if (version >= 2) writeBoolean(log.automaticBleeding)
         if (version >= 3) writeNullableEnum(log.contraception)
+        if (version >= 6) {
+            writeInt(log.tags.size)
+            log.tags.sorted().forEach(::writeUTF)
+        }
     }
 
     private fun DataInputStream.readLog(version: Int): DayLog {
@@ -558,6 +563,7 @@ object SeliaBackupCodec {
             importedDetails = readUTF(),
             automaticBleeding = version >= 2 && readBoolean(),
             contraception = if (version >= 3) readNullableEnum(ContraceptionStatus.entries.toTypedArray()) else null,
+            tags = if (version >= 6) List(readCount(DayLog.MAX_TAGS)) { readUTF() }.toSet() else emptySet(),
         )
     }
 

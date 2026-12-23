@@ -10,7 +10,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,10 +33,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Autorenew
+import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChangeCircle
@@ -49,6 +47,8 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.EventRepeat
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Healing
 import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material.icons.outlined.Height
@@ -66,7 +66,6 @@ import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.PregnantWoman
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Timelapse
 import androidx.compose.material.icons.outlined.VerifiedUser
@@ -77,6 +76,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -113,18 +113,57 @@ import java.util.Locale
 
 internal enum class InfoDialog { PRIVACY, CYCLE }
 
-private enum class SettingsPage(
-    @param:StringRes val title: Int,
-    @param:StringRes val summary: Int,
-    val icon: ImageVector,
-) {
-    CYCLE(R.string.settings_cycle, R.string.settings_cycle_summary, Icons.Outlined.Autorenew),
-    HOME(R.string.settings_home, R.string.settings_home_summary, Icons.Outlined.Home),
-    APPEARANCE(R.string.settings_appearance, R.string.settings_appearance_summary, Icons.Outlined.Palette),
-    REMINDERS(R.string.section_reminders, R.string.settings_reminders_summary, Icons.Outlined.NotificationsNone),
-    CALENDAR(R.string.settings_calendar, R.string.settings_calendar_summary, Icons.Outlined.EventRepeat),
-    DATA(R.string.settings_data, R.string.settings_data_summary, Icons.Outlined.Devices),
-    PRIVACY(R.string.section_about, R.string.settings_privacy_summary, Icons.Outlined.VerifiedUser),
+private enum class SettingsPage(@param:StringRes val title: Int, val icon: ImageVector) {
+    CYCLE(R.string.settings_cycle, Icons.Outlined.Autorenew),
+    REMINDERS(R.string.section_reminders, Icons.Outlined.NotificationsNone),
+    DATA(R.string.settings_data, Icons.Outlined.Backup),
+    PRIVACY(R.string.section_about, Icons.Outlined.VerifiedUser),
+    APPEARANCE(R.string.settings_appearance, Icons.Outlined.Palette),
+    HOME(R.string.settings_home, Icons.Outlined.Home),
+    CALENDAR(R.string.settings_calendar, Icons.Outlined.EventRepeat),
+}
+
+/** Tells the current choice, so most questions are answered without opening the page. */
+@Composable
+private fun SettingsPage.summary(state: AppState, autoBackup: AutoBackupStatus?): String {
+    val settings = state.backup.settings
+    val off = stringResource(R.string.summary_off)
+    return when (this) {
+        SettingsPage.CYCLE -> stringResource(lifeSituationLabel(settings.profile.lifeSituation)) + if (!settings.canPredictPeriods) "" else
+            " · " + stringResource(R.string.prediction_settings_lengths, state.prediction.averageCycleLength, state.prediction.averagePeriodLength)
+        SettingsPage.REMINDERS -> listOfNotNull(
+            (stringResource(R.string.period_reminder) + " " + clockTime(settings.reminderMinute)).takeIf { settings.reminderEnabled && settings.canPredictPeriods },
+            (stringResource(R.string.contraception_tracker) + " " + clockTime(settings.contraceptionReminderMinute)).takeIf {
+                settings.contraceptionReminderEnabled && settings.profile.lifeSituation == LifeSituation.HORMONAL_CONTRACEPTION
+            },
+        ).joinToString(" · ").ifEmpty { off }
+        SettingsPage.DATA -> stringResource(R.string.auto_backup) + ": " + if (autoBackup == null) off else autoBackupText(autoBackup)
+        SettingsPage.PRIVACY -> {
+            val context = LocalContext.current
+            stringResource(R.string.app_lock) + ": " + if (AppLock.isEnabled(context) && AppLock.isAvailable(context)) stringResource(R.string.summary_on) else off
+        }
+        SettingsPage.APPEARANCE -> stringResource(when (settings.theme) {
+            AppTheme.SYSTEM -> R.string.theme_system
+            AppTheme.LIGHT -> R.string.theme_light
+            AppTheme.DARK -> R.string.theme_dark
+        }) + " · " + stringResource(paletteLabel(LocalAppPalette.current))
+        SettingsPage.HOME -> stringResource(R.string.settings_home_summary)
+        SettingsPage.CALENDAR -> state.deviceCalendars.firstOrNull { state.calendarSyncEnabled && it.id == state.selectedCalendarId }
+            ?.let { stringResource(R.string.calendar_active, it.displayName) } ?: off
+    }
+}
+
+@Composable
+private fun autoBackupText(status: AutoBackupStatus): String {
+    val locale = currentLocale()
+    return when {
+        status.failed -> stringResource(R.string.auto_backup_failed)
+        status.lastSuccess == null -> stringResource(R.string.auto_backup_pending)
+        else -> remember(status.lastSuccess, locale) {
+            DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale)
+                .format(java.time.Instant.ofEpochMilli(status.lastSuccess).atZone(java.time.ZoneId.systemDefault()))
+        }
+    }
 }
 
 @Composable
@@ -137,6 +176,9 @@ internal fun SettingsScreen(
     onDeleteAll: () -> Unit,
     onMyCalendarImport: () -> Unit,
     onMyCalendarExport: () -> Unit,
+    autoBackup: AutoBackupStatus?,
+    onAutoBackupChange: (Boolean) -> Unit,
+    onBackUpNow: () -> Unit,
     onRequestCalendarPermission: () -> Unit,
     onCalendarSelect: (Long) -> Unit,
     onCalendarDisconnect: () -> Unit,
@@ -149,23 +191,21 @@ internal fun SettingsScreen(
     val scrollState = rememberSaveable(pageName, saver = ScrollState.Saver) { ScrollState(0) }
     BackHandler(enabled = page != null) { pageName = null }
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(scrollState).padding(20.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(scrollState).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (page == null) {
-            Text(stringResource(R.string.settings_heading), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.settings_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(8.dp))
             SettingsPage.entries.forEach { item ->
-                SettingsCategoryRow(item.icon, item.title, item.summary) { pageName = item.name }
+                SettingsCategoryRow(item.icon, item.title, item.summary(state, autoBackup),
+                    warning = item == SettingsPage.DATA && autoBackup?.failed == true) { pageName = item.name }
             }
         } else {
-            TextButton(onClick = { pageName = null }) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_back))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { pageName = null }, modifier = Modifier.offset(x = (-12).dp)) {
+                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.settings_back))
+                }
+                Text(stringResource(page.title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             }
-            Text(stringResource(page.title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             when (page) {
                 SettingsPage.CYCLE -> {
                     SwitchRow(R.string.predictions, settings.predictionsEnabled, Icons.Outlined.Insights) {
@@ -281,29 +321,36 @@ internal fun SettingsScreen(
                     onCleanup = onCalendarCleanup,
                 )
                 SettingsPage.DATA -> {
-                    Text(stringResource(R.string.profile_transfer_scope), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    InfoBlock(R.string.device_transfer, R.string.device_transfer_body, Icons.Outlined.Devices)
+                    SwitchRow(R.string.auto_backup, autoBackup != null, Icons.Outlined.Backup, onChange = onAutoBackupChange)
+                    Text(stringResource(R.string.auto_backup_body), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall)
+                    autoBackup?.let { status ->
+                        Text(stringResource(R.string.auto_backup_folder, status.folder))
+                        if (status.failed) Text(stringResource(R.string.auto_backup_failed_body), color = MaterialTheme.colorScheme.error)
+                        else Text(stringResource(R.string.auto_backup_last, autoBackupText(status)))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = onBackUpNow) { Text(stringResource(R.string.auto_backup_now)) }
+                            TextButton(onClick = { onAutoBackupChange(true) }) { Text(stringResource(R.string.auto_backup_change)) }
+                        }
+                    }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    InfoBlock(R.string.my_calendar_import, R.string.my_calendar_import_body, Icons.Outlined.CalendarMonth)
-                    Text(
-                        stringResource(R.string.my_calendar_export_body),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    InfoBlock(R.string.my_calendar_import, R.string.my_calendar_import_body, Icons.Outlined.ImportExport)
                     OutlinedButton(
                         onClick = onMyCalendarExport,
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !state.busy && state.backup.logs.isNotEmpty(),
                     ) {
-                        Icon(Icons.Outlined.ImportExport, contentDescription = null)
+                        Icon(Icons.Outlined.FileUpload, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.my_calendar_export_action))
                     }
                     OutlinedButton(onClick = onMyCalendarImport, modifier = Modifier.fillMaxWidth(), enabled = !state.busy) {
-                        Icon(Icons.Outlined.ImportExport, contentDescription = null)
+                        Icon(Icons.Outlined.FileDownload, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.my_calendar_import_action))
                     }
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    InfoBlock(R.string.device_transfer, R.string.device_transfer_body, Icons.Outlined.Devices)
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     OutlinedButton(onClick = onDeleteAll, modifier = Modifier.fillMaxWidth(), enabled = !state.busy) {
                         Icon(Icons.Outlined.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error)
@@ -731,10 +778,10 @@ private fun DeviceCalendarRow(
 }
 
 @Composable
-private fun SettingsCategoryRow(icon: ImageVector, @StringRes title: Int, @StringRes summary: Int, onClick: () -> Unit) {
+private fun SettingsCategoryRow(icon: ImageVector, @StringRes title: Int, summary: String, warning: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -752,9 +799,10 @@ private fun SettingsCategoryRow(icon: ImageVector, @StringRes title: Int, @Strin
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(summary), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Text(summary, color = if (warning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall)
         }
-        Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

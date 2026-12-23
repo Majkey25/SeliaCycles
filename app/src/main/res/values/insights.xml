@@ -22,7 +22,7 @@
     <string name="health_source">Source: FIGO, 2018</string>
     <string name="report_title">Cycle report</string>
     <string name="report_action">Save a PDF for your doctor</string>
-    <string name="report_body">Contains the profile name, dates, bleeding, pain and symptoms from up to 12 completed cycles. Notes, intimacy and tests are left out. The file is not encrypted.</string>
+    <string name="report_body">Contains the profile name, dates, bleeding, pain and symptoms from up to 12 completed cycles. Notes, your own symptoms, intimacy and tests are left out. The file is not encrypted.</string>
     <string name="report_saved">PDF saved.</string>
     <string name="report_failed">The PDF could not be saved.</string>
     <string name="report_created">Created %1$s</string>
