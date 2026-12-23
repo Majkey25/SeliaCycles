@@ -87,7 +87,7 @@ class GuidanceAndFertilityTest {
             compose.onNodeWithText(text(R.string.care_banana_oats_steps)).performScrollTo().assertIsDisplayed()
             capture("care-food.png")
             compose.onNodeWithText(text(R.string.care_back)).performScrollTo().performClick()
-            activity.onActivity { model.saveLog(model.state.value.logsByDay.getValue(today).copy(symptoms = setOf(Symptom.HEADACHE))) }
+            activity.onActivity { model.quickLog(today) { log -> log.copy(symptoms = setOf(Symptom.HEADACHE)) } }
             compose.waitUntil(10_000) { !model.state.value.busy && Symptom.HEADACHE in model.state.value.logsByDay.getValue(today).symptoms }
             compose.onNodeWithText(text(R.string.care_from_entries)).performScrollTo().assertIsDisplayed()
             compose.onNodeWithText(text(R.string.care_screen_break)).performScrollTo().assertIsDisplayed()
@@ -98,7 +98,7 @@ class GuidanceAndFertilityTest {
             activity.recreate()
             compose.onNodeWithText(text(R.string.self_care_pause)).performScrollTo().assertIsDisplayed()
             compose.onNodeWithText(text(R.string.self_care_stop)).performClick()
-            activity.onActivity { model.saveLog(model.state.value.logsByDay.getValue(today).copy(symptoms = emptySet())) }
+            activity.onActivity { model.quickLog(today) { log -> log.copy(symptoms = emptySet()) } }
             compose.waitUntil(10_000) { !model.state.value.busy && model.state.value.logsByDay.getValue(today).symptoms.isEmpty() }
             compose.onNodeWithText(text(R.string.care_banana_oats)).performScrollTo().assertIsDisplayed()
             compose.onAllNodesWithText(text(R.string.add_information)).onLast().performScrollTo().performClick()

@@ -48,9 +48,6 @@ class StoreScreenshotsTest {
         check(context.packageName.endsWith(".qa"))
         val locale = InstrumentationRegistry.getArguments().getString("storeLocale", "en")
         check(locale in listOf("en", "cs"))
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(locale))
-        }
         val today = LocalDate.now()
         LocalProfiles(context).apply {
             select(LocalProfiles.DEFAULT_ID)
@@ -91,7 +88,15 @@ class StoreScreenshotsTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             lateinit var viewModel: MainViewModel
             scenario.onActivity { viewModel = ViewModelProvider(it)[MainViewModel::class.java] }
+            // Since Android 13 the system applies the language, and only an existing activity can ask for it.
+            scenario.onActivity { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(locale)) }
             compose.waitUntil(15_000) { !viewModel.state.value.loading && !viewModel.state.value.busy }
+            compose.waitUntil(15_000) {
+                var language = ""
+                scenario.onActivity { language = it.resources.configuration.locales[0].language }
+                language == locale && compose.onAllNodesWithText(text(R.string.check_in_title)).fetchSemanticsNodes().isNotEmpty()
+            }
+            Thread.sleep(1_000)
             capture("01-today.png")
             navigate(R.string.nav_calendar)
             capture("02-calendar.png")

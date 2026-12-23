@@ -463,7 +463,7 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                     saveFailed = saveFailed,
                     onRetryLoad = if (state.loadFailed) viewModel::retryLoad else null,
                     onDismiss = closeEditor,
-                    onSave = { log, contraceptionChosen -> saveEditor { viewModel.saveLog(log, contraceptionChosen) } },
+                    onSave = { opened, edited -> saveEditor { viewModel.saveLog(opened, edited) } },
                 )
             }
         }

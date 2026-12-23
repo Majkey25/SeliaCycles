@@ -117,7 +117,7 @@ data class DayLog(
     val contraception: ContraceptionStatus? = null,
     /** The user's own symptoms. Private wording, so reports and the calendar mirror leave them out. */
     val tags: Set<String> = emptySet(),
-) {
+) : java.io.Serializable {
     init {
         require(day in MIN_DATE..MAX_DATE)
         require(tags.size <= MAX_TAGS && tags.all { it == normalizedTag(it) })
@@ -173,6 +173,38 @@ fun DayLog.preservePeriodFrom(existing: DayLog?, selectedFlow: Flow = existing?.
         } else {
             Flow.NONE
         },
+    )
+}
+
+/**
+ * Applies what the user changed in an editor to the stored day. [opened] is the entry the editor started from, so a value
+ * that arrived behind the open editor, from a quick entry or a notification, stays. Bleeding days have their own editor.
+ */
+fun DayLog.withEdits(opened: DayLog, edited: DayLog): DayLog {
+    fun <T> pick(field: (DayLog) -> T): T = field(if (field(edited) == field(opened)) this else edited)
+    fun <T> pickEach(field: (DayLog) -> Set<T>): Set<T> =
+        field(this) + (field(edited) - field(opened)) - (field(opened) - field(edited))
+    return copy(
+        flow = if (bleeding && edited.flow != opened.flow && edited.flow != Flow.NONE) edited.flow else flow,
+        spotting = pick(DayLog::spotting),
+        mood = pick(DayLog::mood),
+        symptoms = pickEach(DayLog::symptoms),
+        note = pick(DayLog::note),
+        weightKg = pick(DayLog::weightKg),
+        temperatureC = pick(DayLog::temperatureC),
+        sleepHours = pick(DayLog::sleepHours),
+        intimacy = pick(DayLog::intimacy),
+        cervicalMucus = pick(DayLog::cervicalMucus),
+        ovulationTest = pick(DayLog::ovulationTest),
+        pregnancyTest = pick(DayLog::pregnancyTest),
+        painLevel = pick(DayLog::painLevel),
+        energy = pick(DayLog::energy),
+        stress = pick(DayLog::stress),
+        activity = pick(DayLog::activity),
+        medication = pick(DayLog::medication),
+        importedDetails = pick(DayLog::importedDetails),
+        contraception = pick(DayLog::contraception),
+        tags = pickEach(DayLog::tags).take(DayLog.MAX_TAGS).toSet(),
     )
 }
 

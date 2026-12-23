@@ -493,13 +493,13 @@ internal fun DayLogSheet(
     saveFailed: Boolean,
     onRetryLoad: (() -> Unit)?,
     onDismiss: () -> Unit,
-    /** [contraceptionChosen] is false when the entry only repeats the stored contraception answer. */
-    onSave: (log: DayLog, contraceptionChosen: Boolean) -> Unit,
+    onSave: (opened: DayLog, edited: DayLog) -> Unit,
 ) {
     val busy = isBusy()
     val editable = !busy && onRetryLoad == null
     fun edit(change: () -> Unit) { if (!isBusy() && onRetryLoad == null) change() }
-    // Drafts belong to the day, not to the stored entry: a notification button can change that entry behind this sheet.
+    // The entry can change behind this sheet, for example from a notification. The draft keeps comparing with this start.
+    val opened by rememberSaveable(day) { mutableStateOf(initial ?: DayLog(day)) }
     var flow by rememberSaveable(day) { mutableStateOf(initial?.flow?.takeIf { initial.bleeding } ?: Flow.UNKNOWN) }
     var spotting by rememberSaveable(day) { mutableStateOf(initial?.spotting == true) }
     var mood by rememberSaveable(day) { mutableStateOf(initial?.mood) }
@@ -518,10 +518,7 @@ internal fun DayLogSheet(
     var stress by rememberSaveable(day) { mutableStateOf(initial?.stress) }
     var activity by rememberSaveable(day) { mutableStateOf(initial?.activity) }
     var medication by rememberSaveable(day) { mutableStateOf(initial?.medication) }
-    var contraceptionChoice by rememberSaveable(day) { mutableStateOf<ContraceptionStatus?>(null) }
-    var contraceptionChosen by rememberSaveable(day) { mutableStateOf(false) }
-    // Until the user answers here, the newest stored answer counts.
-    val contraception = if (contraceptionChosen) contraceptionChoice else initial?.contraception
+    var contraception by rememberSaveable(day) { mutableStateOf(initial?.contraception) }
     var tags by rememberSaveable(day) { mutableStateOf(initial?.tags.orEmpty().toList()) }
     var newTag by rememberSaveable(day) { mutableStateOf("") }
     var confirmDelete by rememberSaveable(day) { mutableStateOf(false) }
@@ -562,10 +559,10 @@ internal fun DayLogSheet(
             contraception = contraception,
             // A typed symptom counts even without tapping its Add button.
             tags = (tags + listOfNotNull(DayLog.normalizedTag(newTag))).take(DayLog.MAX_TAGS).toSet(),
-            importedDetails = initial?.importedDetails.orEmpty(),
-        ).preservePeriodFrom(initial, flow)
+            importedDetails = opened.importedDetails,
+        ).preservePeriodFrom(opened, flow)
     }
-    val saved = (initial ?: DayLog(day)).let { it.copy(note = it.note.trim()).preservePeriodFrom(initial) }
+    val saved = opened.copy(note = opened.note.trim())
     val requestDismiss: () -> Unit = {
         if (!isBusy()) {
             if (draftLog() != saved) confirmDiscard = true else onDismiss()
@@ -602,10 +599,7 @@ internal fun DayLogSheet(
                 if (usesContraception || contraception != null) {
                     ChoiceRow(R.string.contraception_tracker, contraceptionStatusLabels, contraception,
                         icon = Icons.Outlined.Medication, enabled = editable && day <= LocalDate.now()) {
-                        edit {
-                            contraceptionChoice = it.takeUnless { contraception == it }
-                            contraceptionChosen = true
-                        }
+                        edit { contraception = it.takeUnless { contraception == it } }
                     }
                 }
                 if (initial?.bleeding == true) {
@@ -766,14 +760,14 @@ internal fun DayLogSheet(
                     }
                 }
                 TextButton(onClick = requestDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) }
-                Button(onClick = { draftLog()?.let { onSave(it, contraceptionChosen) } }, enabled = canSave && editable) { Text(stringResource(R.string.save)) }
+                Button(onClick = { draftLog()?.let { onSave(opened, it) } }, enabled = canSave && editable) { Text(stringResource(R.string.save)) }
             }
         }
     }
     if (confirmDelete) DeleteInformationDialog(
         dateLabel = dateLabel,
         onCancel = { confirmDelete = false },
-        onConfirm = { confirmDelete = false; onSave(DayLog(day).preservePeriodFrom(initial), true) },
+        onConfirm = { confirmDelete = false; onSave(opened, DayLog(day).preservePeriodFrom(opened)) },
     )
     if (confirmDiscard) DiscardChangesDialog(
         onKeepEditing = { confirmDiscard = false },

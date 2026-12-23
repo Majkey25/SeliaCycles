@@ -1,6 +1,10 @@
 package com.majkeylab.seliacycles
 
+import android.content.ContentResolver
+import android.net.Uri
+import java.io.FileOutputStream
 import java.io.InputStream
+import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.security.SecureRandom
 import javax.crypto.AEADBadTagException
@@ -9,6 +13,13 @@ import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
+
+/** Plain "w" can keep the end of a longer file since Android 10, and some providers refuse "wt". */
+internal fun ContentResolver.openReplacing(uri: Uri): OutputStream =
+    runCatching { openOutputStream(uri, "wt") }.getOrNull() ?: checkNotNull(openOutputStream(uri, "w")) { "Cannot open the file" }.also {
+        // Cloud providers hand out a pipe, which has nothing to shorten.
+        runCatching { (it as? FileOutputStream)?.channel?.truncate(0) }
+    }
 
 /** The file needs a password, or the given one does not open it. */
 internal class BackupPasswordException(val wrong: Boolean) : Exception("Backup password required")

@@ -88,7 +88,7 @@ class ProfileSessionTest {
             awaitProfile(damaged.id, failed = true)
             withContext(Dispatchers.Main) {
                 viewModel.saveSettings(AppSettings())
-                viewModel.saveLog(DayLog(today, note = "Must not overwrite")).join()
+                viewModel.saveLog(DayLog(today), DayLog(today, note = "Must not overwrite")).join()
                 viewModel.clearAll().join()
                 assertTrue(viewModel.state.value.loadFailed)
                 assertEquals(R.string.operation_failed, viewModel.state.value.message)
@@ -141,17 +141,17 @@ class ProfileSessionTest {
             awaitProfile(original.id)
             withContext(Dispatchers.Main) { viewModel.selectProfile(first.id) }
             awaitProfile(first.id)
-            withContext(Dispatchers.Main) { viewModel.saveLog(DayLog(today, note = "A only")) }
+            withContext(Dispatchers.Main) { viewModel.saveLog(DayLog(today), DayLog(today, note = "A only")) }
             awaitProfile(first.id)
             withContext(Dispatchers.Main) {
                 viewModel.selectProfile(second.id)
-                viewModel.saveLog(DayLog(today, note = "Rejected during switch"))
+                viewModel.saveLog(DayLog(today), DayLog(today, note = "Rejected during switch"))
                 viewModel.selectProfile(first.id)
                 viewModel.selectProfile(second.id)
             }
             awaitProfile(second.id)
             assertEquals(emptyList<DayLog>(), viewModel.state.value.backup.logs)
-            withContext(Dispatchers.Main) { viewModel.saveLog(DayLog(today, note = "B only")) }
+            withContext(Dispatchers.Main) { viewModel.saveLog(DayLog(today), DayLog(today, note = "B only")) }
             awaitProfile(second.id)
             withContext(Dispatchers.Main) {
                 viewModel.inspectMyCalendar(Uri.fromFile(output), first.id).join()

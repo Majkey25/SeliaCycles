@@ -334,7 +334,7 @@ class CalendarWidgetTest {
                 CalendarWidget.openDay(context, id, profile.id, today).send()
                 awaitUi { !viewModel.state.value.loading && viewModel.state.value.activeProfile.id == profile.id &&
                     viewModel.calendarDestination.value == profile.id to today }
-                withContext(Dispatchers.Main) { viewModel.saveLog(DayLog(today, note = "Hidden detail")).await() }
+                withContext(Dispatchers.Main) { viewModel.saveLog(DayLog(today), DayLog(today, note = "Hidden detail")).await() }
                 awaitUi {
                     hostView.findCalendarDay(today, locale).contentDescription.contains(context.getString(R.string.recorded_values))
                 }

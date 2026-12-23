@@ -112,7 +112,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         reload()
-        viewModelScope.launch { StoreChanges.count.drop(1).collect { if (!_state.value.loadFailed) reload() } }
+        // A notification or a second window, opened from a widget, can change the same records.
+        viewModelScope.launch { StoreChanges.latest.drop(1).collect { if (it.source !== this@MainViewModel && !_state.value.loadFailed) reload() } }
         viewModelScope.launch(Dispatchers.IO) { runCatching { AutoBackup.load(application) }
             .onFailure { Log.e("SeliaCycles", "Automatic backup settings are unreadable", it) } }
         viewModelScope.launch {
@@ -216,9 +217,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (revision == storeRevision) reload(if (result.isFailure) R.string.operation_failed else null, revision)
     }
 
-    /** Without a choice in the editor the stored contraception answer stays, because a notification can add it meanwhile. */
-    fun saveLog(log: DayLog, contraceptionChosen: Boolean = true) = runStoreAction {
-        store.updateLog(log.day) { stored -> if (contraceptionChosen) log else log.copy(contraception = stored.contraception) }
+    fun saveLog(opened: DayLog, edited: DayLog) = runStoreAction {
+        store.updateLog(edited.day) { stored -> stored.withEdits(opened, edited) }
     }.also { editorSaveResult = it }
 
     /** One-tap entries. The change applies to the stored day, so quick consecutive taps add up. */
@@ -471,7 +471,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 check(session === target)
                 withContext(Dispatchers.IO) {
                     val transfer = SeliaTransfer(target.store.load(), target.store.loadForecastSnapshots())
-                    fun open() = getApplication<Application>().contentResolver.openOutputStream(uri, "w") ?: error("Cannot create backup")
+                    fun open() = getApplication<Application>().contentResolver.openReplacing(uri)
                     if (protect) {
                         val key = BackupCrypto.deriveKey(checkNotNull(exportPassword) { "The export password is gone" })
                         val archive = java.io.ByteArrayOutputStream()
@@ -496,7 +496,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         // A queued edit owns the busy flag, but its reload must keep the export result.
         _state.value = current.copy(busy = revision != storeRevision && current.busy, exportMessage = message)
-        refreshForToday()
+        if (unpublishedChange && revision == storeRevision) reload(revision = revision) else refreshForToday()
     }
 
     /** Writes the already loaded records; [localized] is used only for its resources. */
@@ -509,8 +509,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val failure = withContext(Dispatchers.IO) {
                 runCatching {
                     val report = requireNotNull(CycleReport.from(model)) { "No recorded cycles" }
-                    checkNotNull(getApplication<Application>().contentResolver.openOutputStream(uri, "w")) { "Cannot create report" }
-                        .use { CycleReportPdf(resources, profile.name).write(report, it) }
+                    getApplication<Application>().contentResolver.openReplacing(uri).use { CycleReportPdf(resources, profile.name).write(report, it) }
                 }.exceptionOrNull()
             }
             ensureActive()
@@ -526,11 +525,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         exportPassword = null
         runAutoBackup {
             AutoBackup.enable(getApplication(), folder, BackupCrypto.deriveKey(checkNotNull(password) { "The backup password is gone" }))
-            AutoBackup.run(getApplication(), force = true)
+            AutoBackup.run(getApplication(), newKey = true)
         }
     }
 
-    fun backUpNow() = viewModelScope.launch { runAutoBackup { AutoBackup.run(getApplication(), force = true) } }
+    fun backUpNow() = viewModelScope.launch { runAutoBackup { AutoBackup.run(getApplication()) } }
 
     fun disableAutoBackup() = viewModelScope.launch {
         runAutoBackup {
@@ -565,6 +564,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             else current.copy(message = null)
     }
 
+    /** A newer request took over before this change reached the screen. Requests that end without a reload must check it. */
+    private var unpublishedChange = false
+
     private fun runStoreAction(@StringRes successMessage: Int? = null, action: suspend ProfileSession.() -> Unit) = viewModelScope.async {
         if (!acceptsProfile()) return@async false
         val target = session
@@ -574,7 +576,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             check(session === target)
             withContext(Dispatchers.IO) { action(target) }
         } }.onFailure { if (it is CancellationException) throw it }
-        if (revision != storeRevision) return@async false
+        if (result.isSuccess) StoreChanges.notifyChanged(this@MainViewModel)
+        if (revision != storeRevision) {
+            unpublishedChange = true
+            return@async false
+        }
         reload(when (result.exceptionOrNull()) {
             null -> successMessage
             is CalendarCleanupException -> R.string.calendar_cleanup_pending
@@ -617,6 +623,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         if (revision != storeRevision) return@launch
+        unpublishedChange = false
         _state.value = loaded.fold(
             onSuccess = {
                 AppState(

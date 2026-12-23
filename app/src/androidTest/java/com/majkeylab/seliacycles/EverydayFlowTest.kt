@@ -109,6 +109,38 @@ class EverydayFlowTest {
         }
     }
 
+    @Test fun aQuickEntryBehindTheOpeningEditorSurvivesItsSave() {
+        CycleStore(context).use { it.replace(CycleBackup(period(today.minusDays(9), 3))) }
+        launch().use { activity ->
+            compose.onNodeWithText(text(R.string.more_details)).performScrollTo()
+            // The editor opens from the state on screen while the quick entry is still being saved.
+            activity.onActivity { model.quickLog(today) { log -> log.copy(mood = Mood.GREAT, symptoms = setOf(Symptom.CRAMPS)) } }
+            compose.onNodeWithText(text(R.string.more_details)).performClick()
+            compose.onNodeWithText(text(R.string.note)).performScrollTo().performTextInput("Added later")
+            compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[today]?.mood == Mood.GREAT }
+            compose.onNodeWithText(text(R.string.save)).performClick()
+            compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[today]?.note == "Added later" }
+            assertEquals(DayLog(today, mood = Mood.GREAT, symptoms = setOf(Symptom.CRAMPS), note = "Added later"),
+                CycleStore(context).use { store -> store.load().logs.last() })
+        }
+    }
+
+    @Test fun aProtectedExportReplacesALongerFile() {
+        CycleStore(context).use { it.replace(CycleBackup(period(today, 1))) }
+        val file = File(context.cacheDir, "longer.selia").apply { writeBytes(ByteArray(200_000) { 7 }) }
+        try {
+            launch().use { activity ->
+                activity.onActivity {
+                    model.prepareExport("long password")
+                    model.exportMyCalendar(Uri.fromFile(file), protect = true)
+                }
+                compose.waitUntil(20_000) { model.state.value.exportMessage == R.string.my_calendar_export_complete }
+                assertTrue(file.length() < 100_000)
+                BackupCrypto.decrypt(file.readBytes(), "long password")
+            }
+        } finally { file.delete() }
+    }
+
     @Test fun anEarlierDayIsLoggedFromTheWeekStrip() {
         CycleStore(context).use { it.replace(CycleBackup(period(today.minusDays(12), 5))) }
         val day = today.minusDays(1)
@@ -180,10 +212,10 @@ class EverydayFlowTest {
             // A later answer given in the app wins over an old notification.
             it.onActivity { model.quickLog(today) { log -> log.copy(contraception = ContraceptionStatus.PAUSE) } }
             compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[today]?.contraception == ContraceptionStatus.PAUSE }
-            val changes = StoreChanges.count.value
+            val changes = StoreChanges.latest.value.number
             context.sendBroadcast(ContraceptionReminder.takenIntent(context, LocalProfiles.DEFAULT_ID, today))
             context.sendBroadcast(ContraceptionReminder.takenIntent(context, LocalProfiles.DEFAULT_ID, today.plusDays(1)))
-            compose.waitUntil(10_000) { StoreChanges.count.value == changes + 2 }
+            compose.waitUntil(10_000) { StoreChanges.latest.value.number == changes + 2 }
             assertEquals(listOf(ContraceptionStatus.PAUSE), CycleStore(context).use { store -> store.load().logs.map(DayLog::contraception) })
         }
     }
