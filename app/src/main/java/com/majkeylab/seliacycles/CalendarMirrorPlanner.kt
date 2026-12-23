@@ -72,14 +72,11 @@ object CalendarMirrorPlanner {
         val recorded = periods.filter { it.last() >= firstDay && it.first() <= lastDay }.map {
             MirrorEvent(MirrorEventKind.RECORDED, it.first(), it.last().plusDays(1))
         }
-        val estimates = if (backup.settings.canPredictPeriods) {
-            CycleInsights.calendarPeriodEstimates(backup, snapshots, referenceDate)
-        } else {
-            CycleInsights.periodEstimates(backup, snapshots, referenceDate)
-        }
+        val model = CycleModel(backup, snapshots, referenceDate)
+        val estimates = (if (backup.settings.canPredictPeriods) model.calendarEstimates else model.periodEstimates)
             .filter { it.endExclusive > firstDay && it.start <= lastDay }
         val estimated = estimates.map { MirrorEvent(MirrorEventKind.ESTIMATED, it.start, it.endExclusive) }
-        val fertility = CycleInsights.fertilityEstimates(backup, snapshots, referenceDate).flatMap { value ->
+        val fertility = model.fertilityEstimates.flatMap { value ->
             listOf(
                 MirrorEvent(MirrorEventKind.FERTILE, value.fertileStart, value.fertileEnd.plusDays(1)),
                 MirrorEvent(MirrorEventKind.OVULATION, value.ovulation, value.ovulation.plusDays(1)),

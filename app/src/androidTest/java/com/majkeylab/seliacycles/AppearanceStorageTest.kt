@@ -31,7 +31,7 @@ class AppearanceStorageTest {
                 db.version = 12
             }
             CycleStore(context, id).use {
-                assertEquals(13, it.readableDatabase.version)
+                assertEquals(14, it.readableDatabase.version)
                 assertEquals(original, it.load())
             }
         } finally { context.deleteDatabase(name) }

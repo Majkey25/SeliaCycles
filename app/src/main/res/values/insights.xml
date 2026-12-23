@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cycle_ring_description">Cycle day %1$d of about %2$d</string>
+    <string name="check_in_title">How are you today?</string>
+    <string name="evidence_temperature">Ovulation placed by your temperature rise</string>
+    <string name="evidence_test">Ovulation placed by your positive test</string>
+    <string name="luteal_automatic">Learn the luteal phase from my entries</string>
+    <string name="luteal_automatic_hint">Uses temperature rises and positive ovulation tests from at least two completed cycles. Until then, the length below applies.</string>
+    <string name="trends_title">Measurements</string>
+    <string name="trend_temperature">Temperature</string>
+    <string name="trend_weight">Weight</string>
+    <string name="trend_sleep">Sleep</string>
+    <string name="trend_range">Range: %1$s to %2$s</string>
+    <string name="trend_cover_line">Dashed line: highest reading before the rise, %1$s</string>
+    <string name="trend_description">%1$s: %2$d values, lowest %3$s, highest %4$s, latest %5$s</string>
+    <string name="health_title">Worth mentioning to a doctor</string>
+    <string name="health_short_cycles">At least two recent cycles were shorter than 24 days.</string>
+    <string name="health_long_cycles">At least two recent cycles were longer than 38 days.</string>
+    <string name="health_variable_cycles">The length of your recent cycles varies by more than 9 days.</string>
+    <string name="health_long_periods">At least two recent periods lasted longer than 8 days.</string>
+    <string name="health_notice">These are general reference ranges for ages 18 to 45, not a diagnosis. A missed entry, stress, illness or medication can explain a difference.</string>
+    <string name="health_source">Source: FIGO, 2018</string>
+    <string name="report_title">Cycle report</string>
+    <string name="report_action">Save a PDF for your doctor</string>
+    <string name="report_body">Contains the profile name, dates, bleeding, pain and symptoms from up to 12 completed cycles. Notes, intimacy and tests are left out. The file is not encrypted.</string>
+    <string name="report_saved">PDF saved.</string>
+    <string name="report_failed">The PDF could not be saved.</string>
+    <string name="report_created">Created %1$s</string>
+    <string name="report_summary">Summary</string>
+    <string name="cycle_range">Cycle range</string>
+    <string name="cycle_range_value">%1$d to %2$d days</string>
+    <string name="report_cycles">Recorded cycles</string>
+    <string name="report_first_day">First day</string>
+    <string name="report_cycle_days">Cycle (days)</string>
+    <string name="report_period_days">Bleeding (days)</string>
+    <string name="report_flow">Heaviest flow</string>
+    <string name="report_pain">Worst pain</string>
+    <string name="report_gaps">Averages leave out intervals under 15 or over 90 days, which usually mean missing entries.</string>
+    <string name="report_ongoing">ongoing</string>
+    <string name="report_symptom_value">Days: %1$d · Cycles: %2$d</string>
+    <string name="report_footer">Created from the user’s own entries in Selia Cycles. It is not a medical record, measurement or diagnosis.</string>
+    <string name="app_lock">App lock</string>
+    <string name="app_lock_body">Asks for your fingerprint, face or screen lock after a minute away. It also hides the app in the list of recent apps. The lock does not encrypt your records or hide widgets.</string>
+    <string name="app_lock_unavailable">Set a screen lock on your phone first.</string>
+    <string name="app_lock_locked">Selia Cycles is locked</string>
+    <string name="app_lock_unlock">Unlock</string>
+    <plurals name="luteal_learned"><item quantity="one">Learned from %d completed cycle.</item><item quantity="other">Learned from %d completed cycles.</item></plurals>
+</resources>

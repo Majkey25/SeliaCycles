@@ -1,7 +1,6 @@
 package com.majkeylab.seliacycles
 
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 
 data class SymptomPattern(
     val symptom: Symptom,
@@ -11,15 +10,22 @@ data class SymptomPattern(
 )
 
 object PersonalPatterns {
-    fun symptomPatterns(backup: CycleBackup): List<SymptomPattern> {
-        val starts = CycleInsights.prediction(backup, LocalDate.now()).periodStarts
-        val cycles = starts.zipWithNext().takeLast(MAX_CYCLES)
+    fun symptomPatterns(backup: CycleBackup): List<SymptomPattern> = symptomPatterns(CycleModel(backup))
+
+    internal fun symptomPatterns(model: CycleModel): List<SymptomPattern> {
+        val backup = model.backup
+        val logs = backup.logs.filter { it.symptoms.isNotEmpty() }
+        val cycles = model.prediction.periodStarts.zipWithNext().takeLast(MAX_CYCLES)
         val observations = cycles.flatMap { (start, next) ->
-            backup.logs.asSequence().filter { it.day >= start && it.day < next && it.symptoms.isNotEmpty() }
+            val fertility = CycleInsights.fertilityForCycle(start, next, model.signals)
+            logs.asSequence().filter { it.day >= start && it.day < next }
                 .flatMap { log ->
                     if (!backup.settings.canEstimateFertility && !log.confirmedBleeding) return@flatMap emptySequence()
-                    val phase = phaseFor(log, start, next, backup.settings.lutealPhaseLength)
-                        ?: return@flatMap emptySequence()
+                    val phase = when {
+                        log.confirmedBleeding -> CyclePhase.MENSTRUAL
+                        fertility == null -> return@flatMap emptySequence()
+                        else -> CycleInsights.phaseAround(log.day, fertility)
+                    }
                     log.symptoms.asSequence().map { symptom -> Observation(symptom, phase, start) }
                 }.toList()
         }
@@ -34,17 +40,6 @@ object PersonalPatterns {
             SymptomPattern(symptom, strongest.key, strongest.value.size, cycleCount)
         }.sortedWith(compareByDescending<SymptomPattern> { it.sampleCount }.thenBy { it.symptom.ordinal })
             .take(MAX_PATTERNS)
-    }
-
-    private fun phaseFor(log: DayLog, cycleStart: LocalDate, nextPeriod: LocalDate, lutealPhaseDays: Int): CyclePhase? {
-        if (log.confirmedBleeding) return CyclePhase.MENSTRUAL
-        if (ChronoUnit.DAYS.between(cycleStart, nextPeriod) <= lutealPhaseDays) return null
-        val fertility = CycleInsights.fertilityForPeriod(nextPeriod, lutealPhaseDays)
-        return when {
-            log.day < fertility.fertileStart -> CyclePhase.FOLLICULAR
-            !log.day.isAfter(fertility.fertileEnd) -> CyclePhase.FERTILE
-            else -> CyclePhase.LUTEAL
-        }
     }
 
     private data class Observation(

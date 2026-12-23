@@ -25,8 +25,8 @@ android {
         applicationId = "com.majkeylab.seliacycles"
         minSdk = 29
         targetSdk = 36
-        versionCode = 40
-        versionName = "0.9.0-beta.32"
+        versionCode = 41
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "EXTERNAL_DONATIONS_ENABLED", (distributionChannel == "github").toString())
         buildConfigField("boolean", "PLAY_AGE_SIGNALS", (distributionChannel == "play").toString())
@@ -106,6 +106,10 @@ tasks.matching { it.name == "packageReleaseBundle" }.configureEach {
 
 kotlin {
     jvmToolchain(17)
+}
+
+composeCompiler {
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose-stability.conf"))
 }
 
 dependencies {

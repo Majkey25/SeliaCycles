@@ -30,35 +30,44 @@ object ForecastSnapshotPlanner {
     ): List<ForecastSnapshot> {
         if (!backup.settings.canPredictPeriods) return emptyList()
         val currentMonth = YearMonth.from(referenceDate)
-        val firstMonth = backup.logs.asSequence().filter(DayLog::bleeding).map { YearMonth.from(it.day) }.minOrNull()
-            ?: return emptyList()
+        val signalLength = observedCycleLength(backup, currentMonth.atDay(1))
+        // Only bleeding days matter here; most records of a long history are ordinary daily entries.
+        val bleeding = backup.logs.filter(DayLog::bleeding).sortedBy(DayLog::day)
+        val firstMonth = bleeding.firstOrNull()?.let { YearMonth.from(it.day) } ?: return emptyList()
         return generateSequence(firstMonth) { it.plusMonths(1) }
             .takeWhile { !it.isAfter(currentMonth) }.mapNotNull { month ->
             if (month in existing) return@mapNotNull null
-            snapshotForMonth(backup, month, currentMonth)
+            snapshotForMonth(backup.settings, bleeding, month, currentMonth, signalLength.takeIf { month == currentMonth })
         }.toList()
     }
 
+    /** Save what the app really showed at the start of the month, including a signal in the unfinished cycle. */
+    private fun observedCycleLength(backup: CycleBackup, firstDay: LocalDate): Int? {
+        val known = CycleModel(backup.copy(logs = backup.logs.filter { it.day < firstDay }), referenceDate = firstDay)
+        return known.signals.expectedLength(known.prediction.periodStarts.lastOrNull(), backup.settings)
+    }
+
     private fun snapshotForMonth(
-        backup: CycleBackup,
+        settings: AppSettings,
+        bleeding: List<DayLog>,
         month: YearMonth,
         currentMonth: YearMonth,
+        observedCycleLength: Int?,
     ): ForecastSnapshot? {
         val firstDay = month.atDay(1)
-        val earlierBleeding = backup.logs.asSequence()
-            .filter { it.bleeding && it.day.isBefore(firstDay) }
-            .map(DayLog::day)
-            .toSet()
-        if (earlierBleeding.isEmpty()) return null
+        val firstInMonth = bleeding.binarySearchBy(firstDay, selector = DayLog::day).let { if (it < 0) -it - 1 else it }
+        val earlier = bleeding.subList(0, firstInMonth)
+        if (earlier.isEmpty()) return null
         val forecast = CyclePredictor.predict(
-            bleedingDays = earlierBleeding,
-            defaultCycleLength = backup.settings.cycleLength,
-            defaultPeriodLength = backup.settings.periodLength,
+            bleedingDays = earlier.mapTo(linkedSetOf(), DayLog::day),
+            defaultCycleLength = settings.cycleLength,
+            defaultPeriodLength = settings.periodLength,
             referenceDate = firstDay,
-            cycleLengthOverride = backup.settings.cycleLengthOverride,
-            periodLengthOverride = backup.settings.periodLengthOverride,
-            activePeriodStart = backup.settings.activePeriodStart,
-            automaticBleedingDays = backup.logs.filter { it.automaticBleeding && it.day < firstDay }.mapTo(mutableSetOf(), DayLog::day),
+            cycleLengthOverride = settings.cycleLengthOverride,
+            periodLengthOverride = settings.periodLengthOverride,
+            activePeriodStart = settings.activePeriodStart,
+            automaticBleedingDays = earlier.filter(DayLog::automaticBleeding).mapTo(mutableSetOf(), DayLog::day),
+            observedCycleLength = observedCycleLength,
         ).monthlyForecasts.first { it.month == month }
         if (forecast.status != ForecastStatus.ESTIMATED) return null
         return ForecastSnapshot(
@@ -67,7 +76,8 @@ object ForecastSnapshotPlanner {
             earliestStart = requireNotNull(forecast.earliestStart),
             latestStart = requireNotNull(forecast.latestStart),
             periodLength = requireNotNull(forecast.end).toEpochDay().minus(forecast.start.toEpochDay()).toInt() + 1,
-            reconstructed = month < currentMonth || backup.logs.any { it.bleeding && YearMonth.from(it.day) == month },
+            reconstructed = month < currentMonth ||
+                bleeding.getOrNull(firstInMonth)?.let { YearMonth.from(it.day) == month } == true,
         )
     }
 

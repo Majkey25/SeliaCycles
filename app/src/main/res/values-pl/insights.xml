@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cycle_ring_description">Dzień cyklu %1$d z około %2$d</string>
+    <string name="check_in_title">Jak się dziś czujesz?</string>
+    <string name="evidence_temperature">Owulacja ustalona na podstawie wzrostu temperatury</string>
+    <string name="evidence_test">Owulacja ustalona na podstawie dodatniego testu</string>
+    <string name="luteal_automatic">Ucz się fazy lutealnej z moich wpisów</string>
+    <string name="luteal_automatic_hint">Wykorzystuje wzrosty temperatury i dodatnie testy owulacyjne z co najmniej dwóch zakończonych cykli. Do tego czasu obowiązuje długość poniżej.</string>
+    <string name="trends_title">Pomiary</string>
+    <string name="trend_temperature">Temperatura</string>
+    <string name="trend_weight">Waga</string>
+    <string name="trend_sleep">Sen</string>
+    <string name="trend_range">Zakres: od %1$s do %2$s</string>
+    <string name="trend_cover_line">Linia przerywana: najwyższy odczyt przed wzrostem, %1$s</string>
+    <string name="trend_description">%1$s: liczba odczytów %2$d, najniższy %3$s, najwyższy %4$s, ostatni %5$s</string>
+    <string name="health_title">Warto wspomnieć lekarzowi</string>
+    <string name="health_short_cycles">Co najmniej dwa z ostatnich cykli były krótsze niż 24 dni.</string>
+    <string name="health_long_cycles">Co najmniej dwa z ostatnich cykli były dłuższe niż 38 dni.</string>
+    <string name="health_variable_cycles">Długość ostatnich cykli waha się o więcej niż 9 dni.</string>
+    <string name="health_long_periods">Co najmniej dwie z ostatnich miesiączek trwały dłużej niż 8 dni.</string>
+    <string name="health_notice">To ogólne zakresy referencyjne dla wieku od 18 do 45 lat, a nie diagnoza. Różnicę może wyjaśnić brakujący wpis, stres, choroba lub leki.</string>
+    <string name="health_source">Źródło: FIGO, 2018</string>
+    <string name="report_title">Raport o cyklu</string>
+    <string name="report_action">Zapisz PDF dla lekarza</string>
+    <string name="report_body">Zawiera nazwę profilu, daty, krwawienie, ból i objawy z maksymalnie 12 zakończonych cykli. Nie zawiera notatek, intymności ani testów. Plik nie jest szyfrowany.</string>
+    <string name="report_saved">Plik PDF zapisany.</string>
+    <string name="report_failed">Nie udało się zapisać pliku PDF.</string>
+    <string name="report_created">Utworzono %1$s</string>
+    <string name="report_summary">Podsumowanie</string>
+    <string name="cycle_range">Zakres cykli</string>
+    <string name="cycle_range_value">od %1$d do %2$d dni</string>
+    <string name="report_cycles">Zapisane cykle</string>
+    <string name="report_first_day">Pierwszy dzień</string>
+    <string name="report_cycle_days">Cykl (dni)</string>
+    <string name="report_period_days">Krwawienie (dni)</string>
+    <string name="report_flow">Najsilniejsze krwawienie</string>
+    <string name="report_pain">Najsilniejszy ból</string>
+    <string name="report_gaps">Średnie nie obejmują odstępów krótszych niż 15 lub dłuższych niż 90 dni. Zwykle brakuje tam wpisów.</string>
+    <string name="report_ongoing">trwa</string>
+    <string name="report_symptom_value">Dni: %1$d · Cykle: %2$d</string>
+    <string name="report_footer">Utworzono na podstawie własnych wpisów w aplikacji Selia Cycles. To nie jest dokumentacja medyczna, pomiar ani diagnoza.</string>
+    <string name="app_lock">Blokada aplikacji</string>
+    <string name="app_lock_body">Po minucie poza aplikacją prosi o odcisk palca, twarz lub blokadę ekranu. Ukrywa też podgląd na liście ostatnich aplikacji. Blokada nie szyfruje wpisów ani nie ukrywa widżetów.</string>
+    <string name="app_lock_unavailable">Najpierw ustaw blokadę ekranu w telefonie.</string>
+    <string name="app_lock_locked">Aplikacja Selia Cycles jest zablokowana</string>
+    <string name="app_lock_unlock">Odblokuj</string>
+    <plurals name="luteal_learned"><item quantity="one">Ustalono na podstawie %d zakończonego cyklu.</item><item quantity="few">Ustalono na podstawie %d zakończonych cykli.</item><item quantity="many">Ustalono na podstawie %d zakończonych cykli.</item><item quantity="other">Ustalono na podstawie %d zakończonego cyklu.</item></plurals>
+</resources>

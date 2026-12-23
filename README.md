@@ -19,7 +19,8 @@ Selia Cycles is a private period calendar for Android. It records bleeding, spot
 - Calendar-first Material 3 UI. Period started fills the expected duration in one action; Period ended confirms the completed range and removes the remaining automatically filled days.
 - Direct period-day editing can add, remove, shorten, extend, split, or clear exact bleeding days while preserving other daily information.
 - New period entries use the configured or learned duration. Automatically filled days persist and use the period color, but remain separate from confirmed bleeding in duration learning and recorded statistics. Individual days, including automatically filled future days, remain editable.
-- Compact linked Today dashboard for the next period, fertile window, ovulation, phase guidance, History, and relief care.
+- Today shows the current cycle as a ring in the calendar's own colors, one-tap mood, flow and symptom entries, and linked dates for the next period, fertile window and ovulation.
+- Temperature rises and positive ovulation tests refine the estimates. See [How signals change an estimate](#how-signals-change-an-estimate).
 - Swipeable month calendar with connected tracks, muted adjacent-month dates, and adjacent-day navigation into the correct full month.
 - Resizable home-screen month widget with a fixed local profile, app colors, light/dark/system mode, month navigation, and tap-to-open dates. Cycle markings are opt-in during setup.
 - Calendar color key stays fully hidden below one explanation control until requested.
@@ -30,7 +31,10 @@ Selia Cycles is a private period calendar for Android. It records bleeding, spot
 - Phase guidance covers physical signs, emotions, and energy for menstrual, follicular, estimated ovulation/fertile, and luteal phases.
 - Optional details add relationships, social energy, personal patterns, food, movement, and rest without treating phase stereotypes as facts.
 - Cycle-length analysis plus recent period-duration, fertile-window, and estimated-ovulation timelines.
-- Clean line-only cycle-length graph with exact values per recorded cycle.
+- Clean line-only cycle-length graph with exact values per recorded cycle, plus temperature, weight and sleep charts.
+- A note when several recent cycles fall outside the FIGO reference ranges, with a link to the source.
+- PDF report for a doctor with cycle dates, bleeding, pain and symptom counts. It leaves out notes, intimacy and tests.
+- Optional app lock with the phone's fingerprint, face or screen lock.
 - Saved-prediction accuracy summarizes average start-date error and results inside the original range.
 - Personal symptom patterns appear only after repeated observations across completed cycles.
 - Personal estimates based on recorded intervals, with isolated outliers excluded from typical length and retained in the uncertainty range. Long cycles are never silently divided into invented cycles.
@@ -47,7 +51,7 @@ Selia Cycles is a private period calendar for Android. It records bleeding, spot
 - Combined cycle and profile settings for predictions, tracking goal, life situation, body context, and luteal phase.
 - Clear device, sun, and moon theme controls plus six palettes, a pencil-marked custom option, a color picker, and optional exact hex values.
 - Local `.pc` import and export with no upload; Selia exports preserve the complete local record for lossless re-import.
-- Optional local period reminders.
+- Optional local period reminders at a chosen time.
 - Android device-to-device transfer during new-device setup without ordinary cloud backup of reproductive data.
 - One-action deletion of all local app data.
 - Separate period and daily-information editors prevent optional tracking changes from altering menstruation dates.
@@ -55,6 +59,19 @@ Selia Cycles is a private period calendar for Android. It records bleeding, spot
 - Independent automatic/manual cycle and period lengths with a live settings preview.
 
 Existing local records remain in the SQLite database across normal app updates. Selia Cycles has no Selia cloud or partner account. A selected `.pc` backup is read and merged locally. An exported `.pc` file is created only after the user chooses a destination and is not encrypted, so it should be stored securely. If calendar mirroring is enabled, short cycle labels are copied through Android to the selected provider; notes and raw health details are never mirrored.
+
+## How signals change an estimate
+
+Without any signals, ovulation is counted back from the next period by the luteal phase length, 14 days by default.
+
+| Recorded signal | What the app does |
+| --- | --- |
+| Three temperatures above the previous six, the third at least 0.2 °C higher, and most of the next readings stay high | Places ovulation on the day before the rise |
+| A positive ovulation test, when no temperature rise is found | Places ovulation on the day after the first positive test of the last run |
+| Signals in at least two completed cycles | Uses your median luteal phase for the remaining cycles |
+| A signal in the current cycle | Moves the next period to that ovulation plus the luteal phase |
+
+[OvulationSignals.kt](app/src/main/java/com/majkeylab/seliacycles/OvulationSignals.kt) holds these rules. A fixed cycle length keeps the next period where you set it. Signals are ignored during pregnancy, menopause, perimenopause and hormonal contraception. The result is still an estimate and does not confirm ovulation.
 
 ## Home-screen widget
 

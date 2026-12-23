@@ -11,7 +11,9 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -172,12 +174,17 @@ fun SeliaCyclesTheme(
         AppTheme.DARK -> true
     }
     val density = LocalDensity.current
+    val context = LocalContext.current
+    // A new ColorScheme instance recomposes every reader, so keep one until the appearance really changes.
+    val colors = remember(context, LocalConfiguration.current, settings.paletteFor(dark), settings.customPalette, dark) {
+        appearanceColorScheme(context, settings, dark)
+    }
     CompositionLocalProvider(
         LocalDensity provides Density(density.density, density.fontScale * settings.textScalePercent / 100f),
         LocalAppPalette provides settings.paletteFor(dark),
         LocalAppDarkTheme provides dark,
     ) {
-        MaterialTheme(colorScheme = appearanceColorScheme(LocalContext.current, settings, dark), content = content)
+        MaterialTheme(colorScheme = colors, content = content)
     }
 }
 
@@ -189,17 +196,28 @@ internal fun appearanceColorScheme(context: Context, settings: AppSettings, dark
 }
 
 internal fun paletteColorScheme(palette: AppPalette, custom: CustomPalette, dark: Boolean): ColorScheme = when (palette) {
-    AppPalette.SELIA -> if (dark) seliaDarkColors else seliaLightColors
-    AppPalette.ROSE -> if (dark) roseDarkColors else roseLightColors
-    AppPalette.OCEAN -> if (dark) oceanDarkColors else oceanLightColors
-    AppPalette.MATERIAL -> derivedScheme(if (dark) oceanDarkColors else oceanLightColors, paletteRgb(palette, custom), dark)
+    AppPalette.SELIA -> (if (dark) seliaDarkColors else seliaLightColors).withPaletteContainers()
+    AppPalette.ROSE -> (if (dark) roseDarkColors else roseLightColors).withPaletteContainers()
+    AppPalette.OCEAN -> (if (dark) oceanDarkColors else oceanLightColors).withPaletteContainers()
+    AppPalette.MATERIAL -> derivedScheme((if (dark) oceanDarkColors else oceanLightColors).withPaletteContainers(), paletteRgb(palette, custom), dark)
     AppPalette.AMOLED -> derivedScheme(neutralScheme(dark, if (dark) 0x000000 else 0xFAFAFA, if (dark) 0x202020 else 0xE4E4E4), paletteRgb(palette, custom), dark)
     AppPalette.GRAPHITE -> derivedScheme(neutralScheme(dark, if (dark) 0x151619 else 0xF8F8F8, if (dark) 0x303237 else 0xE2E3E5), paletteRgb(palette, custom), dark)
     AppPalette.SAND -> derivedScheme(neutralScheme(dark, if (dark) 0x211B15 else 0xFDF7EC, if (dark) 0x40352B else 0xEFE2D0), paletteRgb(palette, custom), dark)
     AppPalette.MINT -> derivedScheme(neutralScheme(dark, if (dark) 0x111B17 else 0xF3FAF5, if (dark) 0x2B3E34 else 0xDAEADF), paletteRgb(palette, custom), dark)
-    AppPalette.CUSTOM -> customSurfaces(derivedScheme(if (dark) seliaDarkColors else seliaLightColors, paletteRgb(palette, custom), dark), custom)
-    else -> derivedScheme(if (dark) seliaDarkColors else seliaLightColors, paletteRgb(palette, custom), dark)
+    AppPalette.CUSTOM -> customSurfaces(derivedScheme((if (dark) seliaDarkColors else seliaLightColors).withPaletteContainers(), paletteRgb(palette, custom), dark), custom)
+    else -> derivedScheme((if (dark) seliaDarkColors else seliaLightColors).withPaletteContainers(), paletteRgb(palette, custom), dark)
 }
+
+/** Bars, sheets and dividers otherwise keep Material's default violet tint in every palette. */
+private fun ColorScheme.withPaletteContainers(): ColorScheme = copy(
+    onSurfaceVariant = onSurface.mix(outline, 0.35f).readableOn(surfaceVariant),
+    surfaceContainerLowest = surface,
+    surfaceContainerLow = surface.mix(surfaceVariant, 0.30f),
+    surfaceContainer = surface.mix(surfaceVariant, 0.50f),
+    surfaceContainerHigh = surface.mix(surfaceVariant, 0.75f),
+    surfaceContainerHighest = surfaceVariant,
+    outlineVariant = surfaceVariant.mix(outline, 0.35f),
+)
 
 private fun neutralScheme(dark: Boolean, background: Int, variant: Int): ColorScheme {
     val base = if (dark) darkColorScheme() else lightColorScheme()

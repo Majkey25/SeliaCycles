@@ -20,8 +20,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import java.time.Duration
 import java.time.LocalDate
+import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import java.util.concurrent.TimeUnit
 
@@ -31,6 +31,13 @@ internal fun shouldNotifyPeriod(
     periodKey: Long,
     lastNotifiedKey: Long?,
 ): Boolean = daysUntil in 0..reminderDays && periodKey != lastNotifiedKey
+
+/** The next moment the daily check should run; today when the chosen time is still ahead. */
+internal fun nextReminderCheck(minute: Int, now: ZonedDateTime): ZonedDateTime {
+    require(minute in 0 until 24 * 60)
+    fun on(day: LocalDate) = day.atTime(minute / 60, minute % 60).atZone(now.zone)
+    return on(now.toLocalDate()).takeIf { it.isAfter(now) } ?: on(now.toLocalDate().plusDays(1))
+}
 
 internal fun reminderWorkName(profileId: String): String {
     requireValidProfileId(profileId)
@@ -71,6 +78,8 @@ class ReminderWorker(context: Context, parameters: WorkerParameters) : Coroutine
             store.load() to store.loadForecastSnapshots().associateBy(ForecastSnapshot::month)
         }
         if (!backup.settings.reminderEnabled || !backup.settings.canPredictPeriods) return@synchronized Result.success()
+        // Place tomorrow's run explicitly; a plain 24-hour period drifts with Doze, travel and clock changes.
+        schedule(applicationContext, backup.settings.reminderMinute, profileId)
 
         val next = CycleInsights.forDate(backup, snapshots).nextPeriodStart ?: return@synchronized Result.success()
         val daysUntil = ChronoUnit.DAYS.between(LocalDate.now(), next).toInt()
@@ -121,8 +130,10 @@ class ReminderWorker(context: Context, parameters: WorkerParameters) : Coroutine
         private const val CHANNEL_ID = "period-reminders"
         private const val NOTIFICATION_ID = 1_210
         private const val LAST_NOTIFIED_PERIOD = "last-notified-period"
+        private val scheduledMinutes = mutableMapOf<String, Int>()
 
-        fun cancel(context: Context, profileId: String = LocalProfiles.DEFAULT_ID) {
+        fun cancel(context: Context, profileId: String = LocalProfiles.DEFAULT_ID): Unit = synchronized(LocalProfiles.lock) {
+            scheduledMinutes.remove(profileId)
             WorkManager.getInstance(context).cancelUniqueWork(reminderWorkName(profileId))
             context.getSharedPreferences(reminderStateName(profileId), Context.MODE_PRIVATE).edit {
                 remove(LAST_NOTIFIED_PERIOD)
@@ -131,19 +142,32 @@ class ReminderWorker(context: Context, parameters: WorkerParameters) : Coroutine
         }
 
         fun sync(context: Context, settings: AppSettings, profileId: String = LocalProfiles.DEFAULT_ID): Unit = synchronized(LocalProfiles.lock) {
-            val workName = reminderWorkName(profileId)
-            val workManager = WorkManager.getInstance(context)
             if (LocalProfiles(context).profiles().none { it.id == profileId } ||
                 !context.getDatabasePath(profileDatabaseName(profileId)).exists() ||
                 !settings.reminderEnabled || !settings.canPredictPeriods) {
                 cancel(context, profileId)
                 return@synchronized
             }
+            // Opening the app must not push a delayed check to the next day. The tag lives with the scheduled work,
+            // so a restored phone, where Android copies settings but not work, schedules again.
+            val minute = settings.reminderMinute
+            if (scheduledMinutes[profileId] == minute) return@synchronized
+            val alreadyScheduled = WorkManager.getInstance(context).getWorkInfosForUniqueWork(reminderWorkName(profileId))
+                .get(10, TimeUnit.SECONDS).any { !it.state.isFinished && minuteTag(minute) in it.tags }
+            if (alreadyScheduled) scheduledMinutes[profileId] = minute else schedule(context, minute, profileId)
+        }
+
+        private fun minuteTag(minute: Int) = "minute-$minute"
+
+        private fun schedule(context: Context, minute: Int, profileId: String) {
             val request = PeriodicWorkRequestBuilder<ReminderWorker>(24, TimeUnit.HOURS)
                 .setInputData(workDataOf(PROFILE_ID_EXTRA to profileId))
-                .setInitialDelay(Duration.ofHours(1))
+                .addTag(minuteTag(minute))
+                .setNextScheduleTimeOverride(nextReminderCheck(minute, ZonedDateTime.now()).toInstant().toEpochMilli())
                 .build()
-            workManager.enqueueUniquePeriodicWork(workName, ExistingPeriodicWorkPolicy.UPDATE, request)
+            WorkManager.getInstance(context)
+                .enqueueUniquePeriodicWork(reminderWorkName(profileId), ExistingPeriodicWorkPolicy.UPDATE, request)
+            scheduledMinutes[profileId] = minute
         }
     }
 }

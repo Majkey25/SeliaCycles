@@ -13,17 +13,40 @@ object DailyFertility {
         prediction: CyclePrediction,
         estimates: List<PeriodEstimate>,
         referenceDate: LocalDate,
-    ): DailyFertilityLevel {
-        if (date !in DayLog.MIN_DATE..DayLog.MAX_DATE || referenceDate !in DayLog.MIN_DATE..DayLog.MAX_DATE ||
-            !CycleInsights.canEstimateFertility(backup, prediction) ||
-            CycleInsights.hasElapsedCycle(backup, prediction, date, referenceDate)
-        ) return DailyFertilityLevel.UNAVAILABLE
+    ): DailyFertilityLevel = forDates(listOf(date), backup, prediction, estimates, referenceDate).getValue(date)
 
+    /** Shares one set of fertility windows between all [dates], such as the visible month grid. */
+    fun forDates(
+        dates: List<LocalDate>,
+        backup: CycleBackup,
+        prediction: CyclePrediction,
+        estimates: List<PeriodEstimate>,
+        referenceDate: LocalDate,
+    ): Map<LocalDate, DailyFertilityLevel> {
+        val signals = CycleSignals.of(backup, prediction.periodStarts)
+        if (referenceDate !in DayLog.MIN_DATE..DayLog.MAX_DATE ||
+            !CycleInsights.canEstimateFertility(backup, prediction, signals)
+        ) return dates.associateWith { DailyFertilityLevel.UNAVAILABLE }
         val validEstimates = estimates.filter { isValid(it, prediction) }
         val estimatesByStart = validEstimates.associateBy(PeriodEstimate::start)
+        val fertility = CycleInsights.fertilityEstimates(backup, prediction, validEstimates, signals)
         val recorded = prediction.periodStarts.toSet()
+        return dates.associateWith { date ->
+            if (date !in DayLog.MIN_DATE..DayLog.MAX_DATE ||
+                CycleInsights.hasElapsedCycle(backup, prediction, date, referenceDate)) DailyFertilityLevel.UNAVAILABLE
+            else levelFor(date, fertility, estimatesByStart, recorded, prediction)
+        }
+    }
+
+    private fun levelFor(
+        date: LocalDate,
+        fertility: List<FertilityEstimate>,
+        estimatesByStart: Map<LocalDate, PeriodEstimate>,
+        recorded: Set<LocalDate>,
+        prediction: CyclePrediction,
+    ): DailyFertilityLevel {
         val day = date.toEpochDay()
-        return CycleInsights.fertilityEstimates(backup, prediction, validEstimates).map { central ->
+        return fertility.map { central ->
             val estimate = estimatesByStart[central.periodStart].takeUnless { central.periodStart in recorded }
             val start = central.periodStart.toEpochDay()
             val earliest = estimate?.earliestStart?.toEpochDay() ?: start
@@ -49,10 +72,8 @@ object DailyFertility {
         prediction: CyclePrediction,
         estimates: List<PeriodEstimate>,
         referenceDate: LocalDate,
-    ): Map<LocalDate, DailyFertilityLevel> = (1..month.lengthOfMonth()).associate { day ->
-        val date = month.atDay(day)
-        date to forDate(date, backup, prediction, estimates, referenceDate)
-    }
+    ): Map<LocalDate, DailyFertilityLevel> =
+        forDates((1..month.lengthOfMonth()).map(month::atDay), backup, prediction, estimates, referenceDate)
 
     private fun isValid(estimate: PeriodEstimate, prediction: CyclePrediction): Boolean {
         val earliest = estimate.earliestStart ?: estimate.start

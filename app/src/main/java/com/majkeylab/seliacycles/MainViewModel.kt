@@ -1,6 +1,7 @@
 package com.majkeylab.seliacycles
 
 import android.app.Application
+import android.content.Context
 import android.net.Uri
 import android.util.Log
 import androidx.annotation.StringRes
@@ -25,17 +26,16 @@ data class CycleContent(
     val forecastSnapshots: Map<java.time.YearMonth, ForecastSnapshot> = emptyMap(),
     val referenceDate: java.time.LocalDate = java.time.LocalDate.now(),
 ) {
-    val logsByDay: Map<java.time.LocalDate, DayLog> = backup.logs.associateBy(DayLog::day)
+    internal val model = CycleModel(backup, forecastSnapshots, referenceDate)
 
-    val prediction: CyclePrediction = CycleInsights.prediction(backup, referenceDate)
+    val logsByDay: Map<java.time.LocalDate, DayLog> get() = model.logsByDay
 
-    val periodEstimates: List<PeriodEstimate> = CycleInsights.calendarPeriodEstimates(
-        backup,
-        forecastSnapshots,
-        referenceDate,
-    )
+    val prediction: CyclePrediction get() = model.prediction
 
-    val todayInsight: DailyCycleInsight = CycleInsights.forDate(backup, forecastSnapshots, referenceDate)
+    // Computed with the content, so the first frame after loading never waits for it.
+    val periodEstimates: List<PeriodEstimate> = model.calendarEstimates
+
+    val todayInsight: DailyCycleInsight = model.forDate(referenceDate)
 }
 
 data class AppState(
@@ -93,7 +93,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             runCatching { storeMutex.withLock {
                 withContext(Dispatchers.IO) {
-                    localProfiles.profiles().forEach { profile ->
+                    // The first load schedules the open profile itself.
+                    localProfiles.profiles().filter { it.id != session.profile.id }.forEach { profile ->
                         CycleStore(application, profile.id).use {
                             val backup = it.load()
                             ReminderWorker.sync(application, backup.settings, profile.id)
@@ -193,6 +194,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun saveLog(log: DayLog) = runStoreAction {
         store.saveLog(log)
     }.also { editorSaveResult = it }
+
+    /** One-tap entries. The change applies to the stored day, so quick consecutive taps add up. */
+    fun quickLog(day: java.time.LocalDate, change: (DayLog) -> DayLog) = runStoreAction { store.updateLog(day, change) }
 
     fun startPeriod(day: java.time.LocalDate) = runStoreAction {
         val backup = store.load()
@@ -397,6 +401,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         refreshForToday()
     }
 
+    /** Writes the already loaded records; [localized] is used only for its resources. */
+    fun exportReport(uri: Uri, localized: Context, expectedProfileId: String? = _state.value.activeProfile.id) {
+        if (!acceptsProfile(expectedProfileId)) return
+        val profile = session.profile
+        val model = _state.value.content.model
+        val resources = localized.createConfigurationContext(localized.resources.configuration)
+        viewModelScope.launch {
+            val failure = withContext(Dispatchers.IO) {
+                runCatching {
+                    val report = requireNotNull(CycleReport.from(model)) { "No recorded cycles" }
+                    checkNotNull(getApplication<Application>().contentResolver.openOutputStream(uri, "w")) { "Cannot create report" }
+                        .use { CycleReportPdf(resources, profile.name).write(report, it) }
+                }.exceptionOrNull()
+            }
+            ensureActive()
+            if (failure != null) Log.e("SeliaCycles", "Report export failed (${failure.javaClass.simpleName})")
+            if (_state.value.activeProfile.id != profile.id) return@launch
+            _state.value = _state.value.copy(exportMessage = if (failure == null) R.string.report_saved else R.string.report_failed)
+        }
+    }
+
     fun cancelMyCalendarImport() {
         _state.value = _state.value.copy(myCalendarPreview = null)
     }
@@ -437,8 +462,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if (revision != storeRevision) return@launch
                 val target = session
                 withContext(Dispatchers.IO) {
-                    val backup = target.store.load().also { ReminderWorker.sync(getApplication(), it.settings, target.profile.id) }
-                    ContraceptionReminder.sync(getApplication(), backup, target.profile.id)
+                    val backup = target.store.load()
                     val existingSnapshots = target.store.loadForecastSnapshots()
                     val missingSnapshots = ForecastSnapshotPlanner.missingSnapshots(
                         backup = backup,
@@ -492,12 +516,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 )
             },
         )
-        // Widget updates reread committed local data and never trigger calendar synchronization.
-        withContext(Dispatchers.IO) {
-            runCatching { CalendarWidget.refresh(getApplication()) }
-                .onFailure { Log.e("SeliaWidget", "Could not refresh home-screen widgets", it) }
+        // System services can be slow. A saved editor closes with the visible update and does not wait for them.
+        val profileId = session.profile.id
+        viewModelScope.launch {
+            loaded.getOrNull()?.let { syncReminders(it.content.backup, profileId, revision) }
+            // Widget updates reread committed local data and never trigger calendar synchronization.
+            withContext(Dispatchers.IO) {
+                runCatching { CalendarWidget.refresh(getApplication()) }
+                    .onFailure { Log.e("SeliaWidget", "Could not refresh home-screen widgets", it) }
+            }
         }
         if (loaded.isSuccess) refreshForToday()
+    }
+
+    private suspend fun syncReminders(backup: CycleBackup, profileId: String, revision: Long) {
+        runCatching {
+            storeMutex.withLock {
+                // A newer change brings its own schedule; an older one must not replace it.
+                if (revision == storeRevision) withContext(Dispatchers.IO) {
+                    ReminderWorker.sync(getApplication(), backup.settings, profileId)
+                    ContraceptionReminder.sync(getApplication(), backup, profileId)
+                }
+            }
+        }.onFailure {
+            if (it is CancellationException) throw it
+            Log.e("SeliaCycles", "Reminder scheduling failed", it)
+            _state.value = _state.value.copy(message = R.string.operation_failed)
+        }
     }
 
     private fun acceptsProfile(expectedProfileId: String? = _state.value.activeProfile.id): Boolean {

@@ -85,7 +85,9 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
                 text_scale INTEGER NOT NULL DEFAULT 100 CHECK (text_scale BETWEEN 85 AND 140),
                 custom_background INTEGER,
                 custom_surface INTEGER,
-                custom_text INTEGER
+                custom_text INTEGER,
+                reminder_minute INTEGER NOT NULL DEFAULT 540 CHECK (reminder_minute BETWEEN 0 AND 1439),
+                luteal_automatic INTEGER NOT NULL DEFAULT 1 CHECK (luteal_automatic IN (0, 1))
             )
             """.trimIndent(),
         )
@@ -94,6 +96,11 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
     }
 
     override fun onUpgrade(database: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // Later steps read whole rows, so the newest columns must exist before any of them runs.
+        if (oldVersion < 14) {
+            database.execSQL("ALTER TABLE settings ADD COLUMN reminder_minute INTEGER NOT NULL DEFAULT 540 CHECK (reminder_minute BETWEEN 0 AND 1439)")
+            database.execSQL("ALTER TABLE settings ADD COLUMN luteal_automatic INTEGER NOT NULL DEFAULT 1 CHECK (luteal_automatic IN (0, 1))")
+        }
         if (oldVersion < 13) {
             database.execSQL("ALTER TABLE settings ADD COLUMN dark_palette TEXT")
             database.execSQL("ALTER TABLE settings ADD COLUMN text_scale INTEGER NOT NULL DEFAULT 100 CHECK (text_scale BETWEEN 85 AND 140)")
@@ -180,13 +187,23 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
                 }
             }
         }
+        // A luteal phase that someone already changed stays a manual choice.
+        if (oldVersion < 14) database.execSQL("UPDATE settings SET luteal_automatic = (luteal_phase = 14)")
     }
 
     fun load(): CycleBackup = readableDatabase.runInTransaction {
         CycleBackup(logs = readLogs(this), settings = readSettings(this))
     }
 
-    fun saveLog(log: DayLog) = writableDatabase.runInTransaction {
+    fun saveLog(log: DayLog) = writableDatabase.runInTransaction { writeLog(log) }
+
+    /** Changes one day against its stored state, so quick consecutive edits cannot overwrite each other. */
+    fun updateLog(day: LocalDate, change: (DayLog) -> DayLog) = writableDatabase.runInTransaction {
+        val current = readLogs(this, "day = ?", arrayOf(day.toEpochDay().toString())).singleOrNull() ?: DayLog(day)
+        writeLog(change(current).also { require(it.day == day) })
+    }
+
+    private fun SQLiteDatabase.writeLog(log: DayLog) {
         val normalized = PeriodActions.removeFutureBleeding(listOf(log), LocalDate.now()).singleOrNull()
         if (normalized == null || normalized.isEmpty) {
             delete("day_logs", "day = ?", arrayOf(log.day.toEpochDay().toString()))
@@ -299,8 +316,14 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
     private fun SQLiteDatabase.replaceDayLogs(logs: List<DayLog>, today: LocalDate = LocalDate.now()) {
         val normalized = PeriodActions.removeFutureBleeding(logs, today).sortedBy(DayLog::day)
         require(normalized.size <= CycleBackup.MAX_LOGS)
-        delete("day_logs", null, null)
-        normalized.forEach { insertOrThrow("day_logs", null, logValues(it)) }
+        // Most edits touch a few days, so write only the rows that differ.
+        val remaining = readLogs(this).associateByTo(mutableMapOf(), DayLog::day)
+        normalized.forEach { log ->
+            if (remaining.remove(log.day) != log) {
+                check(insertWithOnConflict("day_logs", null, logValues(log), SQLiteDatabase.CONFLICT_REPLACE) != -1L)
+            }
+        }
+        remaining.keys.forEach { delete("day_logs", "day = ?", arrayOf(it.toEpochDay().toString())) }
     }
 
     private fun AppSettings.normalized(today: LocalDate = LocalDate.now()): AppSettings = copy(
@@ -308,11 +331,15 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
         activePeriodStart = activePeriodStart?.takeUnless { it.isAfter(today) },
     )
 
-    private fun readLogs(database: SQLiteDatabase): List<DayLog> = database.query(
+    private fun readLogs(
+        database: SQLiteDatabase,
+        selection: String? = null,
+        arguments: Array<String>? = null,
+    ): List<DayLog> = database.query(
         "day_logs",
         LOG_COLUMNS,
-        null,
-        null,
+        selection,
+        arguments,
         null,
         null,
         "day ASC",
@@ -359,6 +386,8 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
             contraceptionReminderMinute = cursor.getInt(27),
             darkPalette = cursor.getString(28)?.let(AppPalette::valueOf),
             textScalePercent = cursor.getInt(29),
+            reminderMinute = cursor.getInt(33),
+            lutealPhaseAutomatic = cursor.getInt(34) == 1,
         )
     }
 
@@ -456,6 +485,8 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
         put("custom_background", settings.customPalette.backgroundRgb)
         put("custom_surface", settings.customPalette.surfaceRgb)
         put("custom_text", settings.customPalette.textRgb)
+        put("reminder_minute", settings.reminderMinute)
+        put("luteal_automatic", settings.lutealPhaseAutomatic)
     }
 
     private fun forecastValues(snapshot: ForecastSnapshot): ContentValues = ContentValues().apply {
@@ -499,7 +530,7 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
     }
 
     companion object {
-        private const val DATABASE_VERSION = 13
+        private const val DATABASE_VERSION = 14
         private val LOG_COLUMNS = arrayOf(
             "day",
             "bleeding",
@@ -558,6 +589,8 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
             "custom_background",
             "custom_surface",
             "custom_text",
+            "reminder_minute",
+            "luteal_automatic",
         )
         private val FORECAST_COLUMNS = arrayOf(
             "month",

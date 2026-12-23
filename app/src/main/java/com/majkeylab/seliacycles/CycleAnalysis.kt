@@ -15,6 +15,7 @@ data class CycleHistorySample(
     val ovulation: LocalDate,
     val fertileStart: LocalDate,
     val fertileEnd: LocalDate,
+    val evidence: OvulationEvidence? = null,
 )
 
 data class PredictionAccuracySummary(
@@ -24,6 +25,8 @@ data class PredictionAccuracySummary(
 )
 
 object CycleAnalysis {
+    internal val PLAUSIBLE_CYCLE_DAYS = 15..90
+
     fun averageRecordedPeriodDays(
         periodStarts: List<LocalDate>,
         bleedingDays: Set<LocalDate>,
@@ -42,19 +45,19 @@ object CycleAnalysis {
 
     fun recentLengths(periodStarts: List<LocalDate>): List<CycleLengthSample> = periodStarts
         .zipWithNext { start, next -> CycleLengthSample(start, ChronoUnit.DAYS.between(start, next).toInt()) }
-        .filter { it.days in 15..90 }
+        .filter { it.days in PLAUSIBLE_CYCLE_DAYS }
         .takeLast(6)
 
-    fun recentHistory(
+    internal fun recentHistory(
         periodStarts: List<LocalDate>,
         bleedingDays: Set<LocalDate>,
         lutealPhaseDays: Int,
-    ): List<CycleHistorySample> = periodStarts.zipWithNext().filter { (start, next) ->
+        signals: CycleSignals = CycleSignals(lutealPhaseDays),
+    ): List<CycleHistorySample> = periodStarts.zipWithNext().mapNotNull { (start, next) ->
+        if (ChronoUnit.DAYS.between(start, next).toInt() !in PLAUSIBLE_CYCLE_DAYS) null
+        else CycleInsights.fertilityForCycle(start, next, signals)?.let { Triple(start, next, it) }
+    }.takeLast(6).map { (start, next, fertility) ->
         val cycleDays = ChronoUnit.DAYS.between(start, next).toInt()
-        cycleDays in 15..90 && cycleDays > lutealPhaseDays
-    }.takeLast(6).map { (start, next) ->
-        val cycleDays = ChronoUnit.DAYS.between(start, next).toInt()
-        val fertility = CycleInsights.fertilityForPeriod(next, lutealPhaseDays)
         CycleHistorySample(
             start = start,
             cycleDays = cycleDays,
@@ -63,6 +66,7 @@ object CycleAnalysis {
             ovulation = fertility.ovulation,
             fertileStart = fertility.fertileStart,
             fertileEnd = fertility.fertileEnd,
+            evidence = fertility.evidence,
         )
     }
 
