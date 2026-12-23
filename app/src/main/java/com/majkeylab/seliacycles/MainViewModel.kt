@@ -110,6 +110,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var editorSaveResult: Deferred<Boolean>? = null
         private set
 
+    /** A newer request took over before this change reached the screen. Requests that end without a reload must check it. */
+    private var unpublishedChange = false
+
+    /** The password never leaves memory, so a restarted app asks again instead of writing an unprotected file. */
+    private var exportPassword: String? = null
+
+    /** Outlives this view model, so closing the app or switching the profile right after a change does not drop the last copy. */
+    private val calendarScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val latestCalendarContent = mutableMapOf<String, CycleContent>()
+
+    // Keep this below every property: a fast load can finish inside this block.
     init {
         reload()
         // A notification or a second window, opened from a widget, can change the same records.
@@ -456,9 +467,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** The password never leaves memory, so a restarted app asks again instead of writing an unprotected file. */
-    private var exportPassword: String? = null
-
     fun prepareExport(password: String?) { exportPassword = password }
 
     fun exportMyCalendar(uri: Uri, expectedProfileId: String? = _state.value.activeProfile.id, protect: Boolean = false) = viewModelScope.launch {
@@ -564,9 +572,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             else current.copy(message = null)
     }
 
-    /** A newer request took over before this change reached the screen. Requests that end without a reload must check it. */
-    private var unpublishedChange = false
-
     private fun runStoreAction(@StringRes successMessage: Int? = null, action: suspend ProfileSession.() -> Unit) = viewModelScope.async {
         if (!acceptsProfile()) return@async false
         val target = session
@@ -668,10 +673,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         if (loaded.isSuccess) refreshForToday()
     }
-
-    /** Outlives this view model, so closing the app or switching the profile right after a change does not drop the last copy. */
-    private val calendarScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val latestCalendarContent = mutableMapOf<String, CycleContent>()
 
     private fun updateCalendar(content: CycleContent, target: ProfileSession) {
         latestCalendarContent[target.profile.id] = content
