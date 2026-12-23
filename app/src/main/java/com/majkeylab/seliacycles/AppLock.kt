@@ -57,7 +57,11 @@ internal class LockSession(private val graceMillis: Long = 60_000) {
         if (visibleActivities == 0) leftAt = now
     }
 
-    fun unlock() { unlocked = true }
+    /** Also ends the time away: the system PIN screen itself can take longer than the grace period. */
+    fun unlock() {
+        unlocked = true
+        leftAt = null
+    }
 }
 
 /** Optional screen-lock gate for the whole app. It hides the records; it does not encrypt them. */

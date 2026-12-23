@@ -145,6 +145,8 @@ class OvulationSignalsTest {
         assertEquals(ObservedOvulation(first.plusDays(17), OvulationEvidence.TEMPERATURE), OvulationDetector.find(confirmed))
         val premenstrualDrop = (8L..14L).map { day(it, 36.4) } + (15L..25L).map { day(it, 36.75) } + (26L..27L).map { day(it, 36.35) }
         assertEquals(first.plusDays(14), OvulationDetector.find(premenstrualDrop)?.day)
+        val oneLowReading = (8L..14L).map { day(it, 36.4) } + (15L..17L).map { day(it, 36.75) } + day(18, 36.35)
+        assertEquals(first.plusDays(14), OvulationDetector.find(oneLowReading)?.day)
     }
 
     @Test

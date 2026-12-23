@@ -137,6 +137,14 @@ class CycleOverviewTest {
         assertTrue(session.onStart(true, 621_001), "a longer trip away")
         assertTrue(session.onStart(true, 621_002), "still locked until the user unlocks")
         assertFalse(LockSession().onStart(enabled = false, now = 0))
+
+        val slowPin = LockSession(graceMillis = 60_000)
+        assertTrue(slowPin.onStart(true, 0))
+        slowPin.onStop(1_000) // The system PIN screen covers the app.
+        slowPin.unlock()
+        assertFalse(slowPin.onStart(true, 90_000), "a slow but successful unlock")
+        slowPin.onStop(100_000)
+        assertTrue(slowPin.onStart(true, 200_000), "the next long absence still locks")
     }
 
     private fun notes(backup: CycleBackup) =

@@ -74,7 +74,8 @@ internal object OvulationDetector {
                 ChronoUnit.DAYS.between(high.first().first, high.last().first) > MAX_HIGH_SPAN_DAYS) continue
             val coverLine = baseline.maxOf { it.second }
             val later = readings.drop(first + HIGH_READINGS).take(BASELINE_READINGS)
-            if (later.count { it.second <= coverLine } * 2 > later.size) continue
+            val low = later.count { it.second <= coverLine }
+            if (low > 1 && low * 2 > later.size) continue
             // Compare hundredths: 36.6 - 36.4 is slightly below 0.2 in binary floating point.
             if (high.all { it.second > coverLine } &&
                 Math.round((high.last().second - coverLine) * 100) >= MIN_RISE_HUNDREDTHS) {
