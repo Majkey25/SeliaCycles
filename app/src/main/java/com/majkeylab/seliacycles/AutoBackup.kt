@@ -161,7 +161,8 @@ internal object AutoBackup {
     private fun publish(state: Properties?) {
         _status.value = state?.let {
             AutoBackupStatus(
-                folder = DocumentsContract.getTreeDocumentId(it.getProperty(FOLDER).toUri()).substringAfter(':').ifBlank { "/" },
+                folder = DocumentsContract.getTreeDocumentId(it.getProperty(FOLDER).toUri()).substringAfter(':')
+                    .removePrefix("/storage/emulated/0/").ifBlank { "/" },
                 lastSuccess = it.getProperty(LAST_SUCCESS)?.toLongOrNull(),
                 failed = it.getProperty(FAILED) != null,
             )

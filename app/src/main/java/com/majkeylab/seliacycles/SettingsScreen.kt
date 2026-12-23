@@ -113,7 +113,7 @@ import java.util.Locale
 
 internal enum class InfoDialog { PRIVACY, CYCLE }
 
-private enum class SettingsPage(@param:StringRes val title: Int, val icon: ImageVector) {
+internal enum class SettingsPage(@param:StringRes val title: Int, val icon: ImageVector) {
     CYCLE(R.string.settings_cycle, Icons.Outlined.Autorenew),
     REMINDERS(R.string.section_reminders, Icons.Outlined.NotificationsNone),
     DATA(R.string.settings_data, Icons.Outlined.Backup),
@@ -169,6 +169,8 @@ private fun autoBackupText(status: AutoBackupStatus): String {
 @Composable
 internal fun SettingsScreen(
     state: AppState,
+    page: SettingsPage?,
+    onPageChange: (SettingsPage?) -> Unit,
     onSave: (AppSettings) -> Unit,
     onReminderChange: (Boolean) -> Unit,
     onContraceptionReminderChange: (Boolean) -> Unit,
@@ -186,10 +188,8 @@ internal fun SettingsScreen(
 ) {
     val settings = state.backup.settings
     val context = LocalContext.current
-    var pageName by rememberSaveable { mutableStateOf<String?>(null) }
-    val page = pageName?.let(SettingsPage::valueOf)
-    val scrollState = rememberSaveable(pageName, saver = ScrollState.Saver) { ScrollState(0) }
-    BackHandler(enabled = page != null) { pageName = null }
+    val scrollState = rememberSaveable(page, saver = ScrollState.Saver) { ScrollState(0) }
+    BackHandler(enabled = page != null) { onPageChange(null) }
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(scrollState).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -197,11 +197,11 @@ internal fun SettingsScreen(
         if (page == null) {
             SettingsPage.entries.forEach { item ->
                 SettingsCategoryRow(item.icon, item.title, item.summary(state, autoBackup),
-                    warning = item == SettingsPage.DATA && autoBackup?.failed == true) { pageName = item.name }
+                    warning = item == SettingsPage.DATA && autoBackup?.failed == true) { onPageChange(item) }
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { pageName = null }, modifier = Modifier.offset(x = (-12).dp)) {
+                IconButton(onClick = { onPageChange(null) }, modifier = Modifier.offset(x = (-12).dp)) {
                     Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.settings_back))
                 }
                 Text(stringResource(page.title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)

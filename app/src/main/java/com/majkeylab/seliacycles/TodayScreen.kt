@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Healing
 import androidx.compose.material.icons.outlined.Insights
@@ -45,8 +46,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -80,11 +81,12 @@ internal class TodayActions(
     val openHistory: () -> Unit,
     val setUpCycle: (start: LocalDate, periodLength: Int, cycleLength: Int) -> Unit,
     val importBackup: () -> Unit,
+    val openBackup: () -> Unit,
     val pauseForPregnancy: () -> Unit,
 )
 
 @Composable
-internal fun TodayScreen(state: AppState, tracks: CalendarTracks, day: LocalDate, wide: Boolean, actions: TodayActions) {
+internal fun TodayScreen(state: AppState, tracks: CalendarTracks, day: LocalDate, backupFailed: Boolean, wide: Boolean, actions: TodayActions) {
     val today = state.referenceDate
     val settings = state.backup.settings
     val locale = currentLocale()
@@ -106,6 +108,8 @@ internal fun TodayScreen(state: AppState, tracks: CalendarTracks, day: LocalDate
         "${stringResource(label)}\n${periodTimingText(days).replaceFirstChar { it.lowercase(locale) }}"
     }
     val cycle: @Composable () -> Unit = {
+        // Nobody opens Settings to look for a backup that stopped working.
+        if (backupFailed) DashboardLinkRow(Icons.Outlined.CloudOff, R.string.auto_backup, R.string.auto_backup_failed_body, actions.openBackup)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             WeekStrip(state, tracks, style, day, actions.selectDay)
             Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -114,7 +118,7 @@ internal fun TodayScreen(state: AppState, tracks: CalendarTracks, day: LocalDate
                 if (day != today) TextButton(onClick = { actions.selectDay(today) }) { Text(stringResource(R.string.back_to_today)) }
             }
         }
-        if (state.backup.logs.isEmpty() && settings.canPredictPeriods) FirstCycleSetup(state, actions.setUpCycle, actions.importBackup)
+        if (state.prediction.periodStarts.isEmpty() && settings.canPredictPeriods) FirstCycleSetup(state, actions.setUpCycle, actions.importBackup)
         else {
             if (ring != null) CycleRingView(ring, style.period, phase, if (day == today) timing else day.format(shortDateFormat),
                 onSelect = actions.selectDay) { actions.openDay(day) }

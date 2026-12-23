@@ -68,7 +68,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -130,6 +129,7 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
     var chosenDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     val shownDay = chosenDay ?: state.referenceDate
     var phaseDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
+    var settingsPage by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
     var backupDialog by rememberSaveable { mutableStateOf<BackupDialog?>(null) }
     var protectExport by rememberSaveable { mutableStateOf(false) }
     val tracks = remember(state.content, state.showFertility) { CalendarTracks(state.content, state.showFertility) }
@@ -212,9 +212,14 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
         openMyCalendar.launch(arrayOf("application/octet-stream", "*/*"))
     }
     val screens = Screen.entries.filter { state.activeProfile.mode != UiMode.SIMPLE || it != Screen.HISTORY }
-    // Choosing the open tab again returns to its starting point, here today.
+    // Choosing the open tab again returns to its starting point.
     val openScreen = { item: Screen ->
-        if (screen == item && item == Screen.TODAY) chosenDay = null
+        if (screen == item) when (item) {
+            Screen.TODAY -> chosenDay = null
+            Screen.CALENDAR -> calendarTargetDay = state.referenceDate
+            Screen.SETTINGS -> settingsPage = null
+            Screen.HISTORY -> Unit
+        }
         screen = item
     }
     Row(Modifier.fillMaxSize()) {
@@ -275,7 +280,7 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                     Box(Modifier.widthIn(max = if (wide && shown == Screen.TODAY) 1000.dp else 600.dp).fillMaxSize()) {
                     screenStates.SaveableStateProvider(shown.name) {
                     when (shown) {
-                        Screen.TODAY -> TodayScreen(state, tracks, shownDay, wide, TodayActions(
+                        Screen.TODAY -> TodayScreen(state, tracks, shownDay, autoBackup?.failed == true, wide, TodayActions(
                             selectDay = { chosenDay = it.takeIf { day -> day != state.referenceDate } },
                             openDay = {
                                 selectedDay = it
@@ -303,6 +308,10 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                             openHistory = { screen = Screen.HISTORY },
                             setUpCycle = { start, periodLength, cycleLength -> viewModel.setUpCycle(start, periodLength, cycleLength) },
                             importBackup = importBackup,
+                            openBackup = {
+                                settingsPage = SettingsPage.DATA
+                                screen = Screen.SETTINGS
+                            },
                             pauseForPregnancy = {
                                 val settings = state.backup.settings
                                 viewModel.saveSettings(settings.copy(profile = settings.profile.copy(lifeSituation = LifeSituation.PREGNANT)))
@@ -332,6 +341,8 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                         })
                         Screen.SETTINGS -> SettingsScreen(
                             state = state,
+                            page = settingsPage,
+                            onPageChange = { settingsPage = it },
                             onSave = { viewModel.saveSettings(it) },
                             onReminderChange = { enabled ->
                                 contraceptionPermissionPending = false
