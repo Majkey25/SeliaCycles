@@ -37,7 +37,7 @@ class LegacyCalendarCleanupTest {
         assertEquals(setOf(unrelated, otherCalendar, foreignApp, recurring, timed), provider.ids())
         val inserts = provider.inserts
         val restarted = CalendarMirror(context)
-        restarted.snapshot(CycleBackup(listOf(DayLog(LocalDate.now(), bleeding = true, flow = Flow.LIGHT))), emptyMap())
+        restarted.update(CycleBackup(listOf(DayLog(LocalDate.now(), bleeding = true, flow = Flow.LIGHT))), emptyMap())
         assertFalse(restarted.calendarSyncEnabled())
         assertEquals(inserts, provider.inserts)
     }
@@ -50,7 +50,7 @@ class LegacyCalendarCleanupTest {
         other.connect(1, backup, emptyMap())
         val count = provider.ids().size
         provider.db.execSQL("UPDATE events SET customAppPackage=NULL,customAppUri=NULL,description='<p>' || description || '</p>'")
-        mirror.snapshot(backup, emptyMap())
+        mirror.update(backup, emptyMap())
         assertEquals(count, provider.ids().size)
         mirror.disconnect()
         assertTrue(provider.ids().isNotEmpty())
@@ -118,7 +118,7 @@ class LegacyCalendarCleanupTest {
         val mirror = CalendarMirror(context)
         mirror.connect(1, backup, emptyMap())
         provider.db.execSQL("UPDATE events SET description='My own calendar note' WHERE customAppUri LIKE '%/recorded/%'")
-        repeat(2) { mirror.snapshot(backup, emptyMap()) }
+        repeat(2) { mirror.update(backup, emptyMap()) }
         provider.db.rawQuery("SELECT description FROM events WHERE customAppUri LIKE '%/recorded/%'", null).use {
             assertTrue(it.moveToFirst())
             assertTrue(it.getString(0).contains("My own calendar note"))
@@ -136,7 +136,7 @@ class LegacyCalendarCleanupTest {
         provider.db.execSQL("UPDATE events SET description=description || ' My own calendar note' WHERE _id=?", arrayOf(id))
         val changed = backup.copy(logs = backup.logs + DayLog(today, bleeding = true, flow = Flow.LIGHT),
             settings = backup.settings.copy(partnerViewEnabled = false))
-        mirror.snapshot(changed, emptyMap())
+        mirror.update(changed, emptyMap())
         assertEquals(setOf(id), provider.ids())
         provider.db.rawQuery("SELECT dtend,accessLevel,description FROM events WHERE _id=?", arrayOf(id.toString())).use {
             assertTrue(it.moveToFirst())
@@ -145,7 +145,7 @@ class LegacyCalendarCleanupTest {
             assertTrue(it.getString(2).contains("My own calendar note"))
         }
         assertEquals(1, provider.updates)
-        mirror.snapshot(changed, emptyMap())
+        mirror.update(changed, emptyMap())
         assertEquals(1, provider.updates)
         assertEquals(1, provider.inserts)
     }
@@ -175,7 +175,7 @@ class LegacyCalendarCleanupTest {
             }
             val restarted = CalendarMirror(context)
             assertFalse(restarted.calendarSyncEnabled())
-            restarted.snapshot(backup, emptyMap())
+            restarted.update(backup, emptyMap())
             assertEquals(setOf(id), provider.ids())
             assertEquals(1, provider.inserts)
         } }
@@ -187,7 +187,7 @@ class LegacyCalendarCleanupTest {
         mirror.connect(1, backup, emptyMap())
         val before = provider.inserts
         provider.db.execSQL("UPDATE events SET customAppPackage=NULL,description=NULL")
-        mirror.snapshot(backup, emptyMap())
+        mirror.update(backup, emptyMap())
         assertEquals(before, provider.inserts)
         mirror.disconnect()
         assertTrue(provider.ids().isEmpty())
@@ -204,7 +204,7 @@ class LegacyCalendarCleanupTest {
         assertTrue(legacy in provider.ids())
         val inserts = provider.inserts
         val restarted = CalendarMirror(context)
-        restarted.snapshot(backup, emptyMap())
+        restarted.update(backup, emptyMap())
         assertFalse(restarted.calendarSyncEnabled())
         assertEquals(inserts, provider.inserts)
         provider.failDelete = false

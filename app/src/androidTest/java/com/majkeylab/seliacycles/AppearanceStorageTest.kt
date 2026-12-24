@@ -28,10 +28,14 @@ class AppearanceStorageTest {
                     period_length_override,active_period_start,contraception_reminder,contraception_minute FROM settings""")
                 db.execSQL("DROP TABLE settings")
                 db.execSQL("ALTER TABLE old_settings RENAME TO settings")
+                val logColumns = db.rawQuery("SELECT * FROM day_logs", null).use { it.columnNames.toList() } - "tags"
+                db.execSQL("CREATE TABLE old_logs AS SELECT ${logColumns.joinToString()} FROM day_logs")
+                db.execSQL("DROP TABLE day_logs")
+                db.execSQL("ALTER TABLE old_logs RENAME TO day_logs")
                 db.version = 12
             }
             CycleStore(context, id).use {
-                assertEquals(14, it.readableDatabase.version)
+                assertEquals(15, it.readableDatabase.version)
                 assertEquals(original, it.load())
             }
         } finally { context.deleteDatabase(name) }

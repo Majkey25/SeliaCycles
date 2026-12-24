@@ -24,7 +24,9 @@ class MyCalendarExportTest {
         val versions = listOf(original,
             original.copy(backup = original.backup.copy(logs = listOf(DayLog(day, bleeding = true, flow = Flow.UNKNOWN, automaticBleeding = true)))),
             original.copy(backup = original.backup.copy(settings = AppSettings(contraceptionReminderEnabled = true))),
-            appearance)
+            appearance,
+            original.copy(backup = original.backup.copy(settings = AppSettings(reminderMinute = 5))),
+            original.copy(backup = original.backup.copy(logs = listOf(DayLog(day, symptoms = setOf(Symptom.HOT_FLASHES), tags = setOf("Vlastní", "Druhý"))))))
         versions.forEachIndexed { index, transfer ->
             val bytes = SeliaBackupCodec.encode(transfer)
             DataInputStream(ByteArrayInputStream(bytes)).use { input ->
@@ -157,6 +159,7 @@ class MyCalendarExportTest {
                     activity = ActivityLevel.MODERATE,
                     medication = MedicationStatus.TAKEN,
                     importedDetails = "source=kept",
+                    tags = setOf("Own symptom"),
                 )),
                 settings = AppSettings(
                     cycleLength = 31,

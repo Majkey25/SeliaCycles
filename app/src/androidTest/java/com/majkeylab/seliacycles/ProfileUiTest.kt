@@ -199,12 +199,9 @@ class ProfileUiTest {
             compose.onNodeWithContentDescription(text(R.string.previous_month)).performClick()
             compose.waitForIdle()
             val month = YearMonth.from(today).minusMonths(1)
-            val locale = context.resources.configuration.locales[0]
-            val monthLabel = month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
-                .replaceFirstChar { it.titlecase(locale) }
-            val page = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and
-                hasAnyDescendant(hasText(monthLabel))
             val focused = month.atDay(15)
+            val page = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and
+                hasAnyDescendant(hasContentDescription(format(focused, FormatStyle.LONG), substring = true))
             compose.onNode(hasContentDescription(format(focused, FormatStyle.LONG), substring = true) and hasAnyAncestor(page))
                 .performScrollTo().performClick()
             compose.onNodeWithText(text(R.string.close)).performClick()
@@ -249,7 +246,7 @@ class ProfileUiTest {
             awaitProfile(viewModel, LocalProfiles.DEFAULT_ID, UiMode.STANDARD)
             assertEquals(400, viewModel.state.value.prediction.periodStarts.size)
             compose.onAllNodesWithText(text(R.string.nav_history)).onLast().performClick()
-            compose.onNode(hasText(text(R.string.history_heading)) and
+            compose.onNode(hasText(text(R.string.average_cycle)) and
                 hasAnyAncestor(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex))).assertIsDisplayed()
             val list = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex))
             list.performScrollToNode(hasText(text(R.string.prediction_accuracy_summary)))
@@ -261,6 +258,9 @@ class ProfileUiTest {
             compose.onNodeWithText(text(R.string.accuracy_matching_info)).assertDoesNotExist()
             val oldest = logs.first().day
             compose.onNodeWithText(format(oldest, FormatStyle.MEDIUM)).assertDoesNotExist()
+            val showAll = context.getString(R.string.cycles_show_all, 400)
+            list.performScrollToNode(hasText(showAll))
+            compose.onNodeWithText(showAll).performClick()
             list.performScrollToKey(oldest.toEpochDay())
             compose.onNodeWithText(format(oldest, FormatStyle.MEDIUM)).assertIsDisplayed()
         }

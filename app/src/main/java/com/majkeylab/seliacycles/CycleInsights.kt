@@ -99,9 +99,14 @@ internal class CycleModel(
 
     val periodEstimates: List<PeriodEstimate> by lazy { periodEstimates(snapshots) }
 
-    val calendarEstimates: List<PeriodEstimate> by lazy {
+    val calendarEstimates: List<PeriodEstimate> by lazy { calendarEstimates(periodEstimates) }
+
+    /** The same without saved monthly forecasts, which the calendar shows only on request. */
+    val unsavedCalendarEstimates: List<PeriodEstimate> by lazy { calendarEstimates(currentEstimates) }
+
+    private fun calendarEstimates(estimates: List<PeriodEstimate>): List<PeriodEstimate> {
         val currentMonth = YearMonth.from(referenceDate)
-        val history = periodEstimates.filter { !settings.canPredictPeriods || YearMonth.from(it.start) < currentMonth }
+        val history = estimates.filter { !settings.canPredictPeriods || YearMonth.from(it.start) < currentMonth }
             // A signal in the unfinished cycle is newer than any forecast saved for its next period.
             .filterNot { movedBySignal && it.start > prediction.periodStarts.last() }
         val ongoing = settings.activePeriodStart?.takeIf { start ->
@@ -114,7 +119,7 @@ internal class CycleModel(
                 PeriodEstimate(start, end, start, start, EstimateOrigin.ONGOING)
             } else null
         }
-        (listOfNotNull(ongoing) + history + currentEstimates).distinctBy(PeriodEstimate::start)
+        return (listOfNotNull(ongoing) + history + currentEstimates).distinctBy(PeriodEstimate::start)
             .sortedBy(PeriodEstimate::start)
     }
 

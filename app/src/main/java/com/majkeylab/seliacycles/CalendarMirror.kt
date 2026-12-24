@@ -76,13 +76,16 @@ class CalendarMirror(private val context: Context, private val profileId: String
         }.toSet()
     }
 
-    fun snapshot(backup: CycleBackup, snapshots: Map<java.time.YearMonth, ForecastSnapshot>): CalendarMirrorSnapshot = synchronized(lock) {
-        val selectedId = selectedCalendarId()
-        val enabled = calendarSyncEnabled()
-        if (!hasPermissions()) return@synchronized CalendarMirrorSnapshot(false, selectedId, emptyList(), enabled)
-        val calendars = writableCalendars()
-        if (enabled && selectedId != null && calendars.any { it.id == selectedId }) replaceEvents(selectedId, backup, snapshots)
-        CalendarMirrorSnapshot(true, selectedId, calendars, enabled)
+    fun status(): CalendarMirrorSnapshot = synchronized(lock) {
+        val permitted = hasPermissions()
+        CalendarMirrorSnapshot(permitted, selectedCalendarId(), if (permitted) writableCalendars() else emptyList(), calendarSyncEnabled())
+    }
+
+    /** Writes the current labels to the connected calendar. Does nothing while synchronization is off. */
+    fun update(backup: CycleBackup, snapshots: Map<java.time.YearMonth, ForecastSnapshot>) = synchronized(lock) {
+        val selectedId = selectedCalendarId() ?: return@synchronized
+        if (!calendarSyncEnabled() || !hasPermissions() || writableCalendars().none { it.id == selectedId }) return@synchronized
+        replaceEvents(selectedId, backup, snapshots)
     }
 
     fun connect(

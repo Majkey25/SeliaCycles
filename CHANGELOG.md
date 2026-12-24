@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.1.0 - 2026-12-23
+
+### Added
+
+- The first start asks when the last period began, so the first estimate appears at once. An existing backup can be loaded from the same screen.
+- Today shows the whole week. Tap a day, or drag along the ring, to see and record any day of the cycle.
+- Starting or ending a period can be undone.
+- Automatic daily backup: encrypted copies of all calendars in a folder you choose. Manual backups can be protected with a password too.
+- Ten more symptoms, including hot flashes and night sweats, and your own symptoms.
+- History shows on which cycle days your symptoms repeat, and lists every cycle. Tap one to open it in the calendar.
+- Contraception can be recorded on Today and directly from the reminder.
+- During pregnancy Today shows the week and the estimated due date. After a positive test the app offers to pause period estimates.
+- The calendar can jump to any date and back to today.
+- Tablets, foldables and landscape phones use side navigation and two columns on Today.
+
+### Changed
+
+- The day overview starts with what you recorded and names the symptoms instead of counting them.
+- The tracking goal changes Today: trying to conceive puts the fertile window first and adds the ovulation test.
+- Settings show the current choices without opening each page.
+- The back button returns to Today before it closes the app.
+- Each calendar day is drawn as one element and the history is prepared in the background.
+
+### Fixed
+
+- Saving no longer waits for calendar synchronization.
+- The privacy policy for Google Play now describes the age check in that edition.
+
 ## 1.0.0 - 2026-12-23
 
 ### Added

@@ -33,6 +33,40 @@ class CycleOverviewTest {
     }
 
     @Test
+    fun `ring follows the selected day into past and expected cycles`() {
+        val backup = backup(30, 28)
+        val last = start.plusDays(58)
+        val content = CycleContent(backup, emptyMap(), last.plusDays(9))
+        fun ring(day: LocalDate) = assertNotNull(cycleRing(content, showFertility = true, day))
+
+        val past = ring(start.plusDays(12))
+        assertEquals(listOf(start, 30, 12, 30, null), listOf(past.start, past.days.size, past.selected, past.elapsed, past.today))
+        assertEquals(start.plusDays(29), past.dayAt(past.days.lastIndex))
+
+        val current = ring(last.plusDays(20))
+        assertEquals(listOf(last, 20, 9), listOf(current.start, current.selected, current.today))
+
+        val expected = ring(last.plusDays(content.prediction.currentCycleLength + 3L))
+        assertEquals(content.prediction.nextPeriodStart, expected.start)
+        assertEquals(listOf(3, 0, null), listOf(expected.selected, expected.elapsed, expected.today))
+        assertNull(cycleRing(content, true, start.minusDays(1)))
+
+        // An overdue period has not started, so tomorrow still belongs to the running cycle.
+        val late = CycleContent(backup, emptyMap(), last.plusDays(31))
+        assertEquals(last to 32, assertNotNull(cycleRing(late, true, last.plusDays(32))).let { it.start to it.selected })
+    }
+
+    @Test
+    fun `a touch selects a day only on the ring itself`() {
+        assertEquals(0, ringIndexAt(1f, -95f, 100f, 28))
+        assertEquals(7, ringIndexAt(95f, 1f, 100f, 28))
+        assertEquals(14, ringIndexAt(-1f, 95f, 100f, 28))
+        assertEquals(27, ringIndexAt(-1f, -95f, 100f, 28))
+        assertNull(ringIndexAt(10f, 10f, 100f, 28), "the middle opens the day")
+        assertNull(ringIndexAt(90f, 90f, 100f, 28), "outside the ring")
+    }
+
+    @Test
     fun `ring is absent without a current cycle`() {
         assertNull(cycleRing(CycleContent(CycleBackup(), emptyMap(), start), true))
         assertNull(cycleRing(CycleContent(backup(28), emptyMap(), start.plusYears(1)), true))
@@ -106,6 +140,21 @@ class CycleOverviewTest {
         val logs = listOf(3L, 5L).map { DayLog(start.plusDays(it), symptoms = setOf(Symptom.BACKACHE)) } +
             DayLog(start.plusDays(6), symptoms = setOf(Symptom.ACNE)) + DayLog(start.minusYears(2), symptoms = setOf(Symptom.CRAVINGS))
         assertEquals(listOf(Symptom.BACKACHE, Symptom.ACNE, Symptom.CRAMPS, Symptom.HEADACHE), quickSymptoms(logs, start.plusDays(10)))
+        assertEquals(listOf(Symptom.BACKACHE, Symptom.ACNE, Symptom.HOT_FLASHES, Symptom.NIGHT_SWEATS),
+            quickSymptoms(logs, start.plusDays(10), LifeSituation.PERIMENOPAUSE))
+    }
+
+    @Test
+    fun `week strip covers every supported date for both week starts`() {
+        listOf(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.SUNDAY).forEach { firstDay ->
+            listOf(DayLog.MIN_DATE, start, start.plusDays(3), DayLog.MAX_DATE).forEach { day ->
+                val page = CalendarPaging.weekPageFor(day, firstDay)
+                assertTrue(page in 0 until CalendarPaging.weekCount)
+                val week = CalendarPaging.weekDays(page, firstDay)
+                assertTrue(day in week)
+                assertEquals(firstDay, week.first().dayOfWeek)
+            }
+        }
     }
 
     @Test

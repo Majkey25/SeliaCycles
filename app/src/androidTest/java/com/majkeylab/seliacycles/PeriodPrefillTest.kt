@@ -52,7 +52,7 @@ class PeriodPrefillTest {
             compose.onNodeWithText(text(R.string.discard_changes)).performClick()
             compose.waitForIdle()
             compose.onNodeWithText(text(R.string.edit_period)).assertDoesNotExist()
-            compose.onNodeWithText(text(R.string.day_overview)).assertDoesNotExist()
+            compose.onNodeWithText(today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(context.resources.configuration.locales[0]))).assertDoesNotExist()
             val buttons = compose.onAllNodesWithText(text(R.string.calendar_add_period))
             val visible = buttons.fetchSemanticsNodes().indices.single { buttons[it].isDisplayed() }
             buttons[visible].assertIsDisplayed()
@@ -63,7 +63,7 @@ class PeriodPrefillTest {
                 viewModel.state.value.let { !it.busy && it.backup.settings.activePeriodStart == today }
             }
             compose.onNodeWithText(text(R.string.edit_period)).assertDoesNotExist()
-            compose.onNodeWithText(text(R.string.day_overview)).assertDoesNotExist()
+            compose.onNodeWithText(today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(context.resources.configuration.locales[0]))).assertDoesNotExist()
         }
     }
 

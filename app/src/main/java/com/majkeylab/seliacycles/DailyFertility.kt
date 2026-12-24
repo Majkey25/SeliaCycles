@@ -22,8 +22,21 @@ object DailyFertility {
         prediction: CyclePrediction,
         estimates: List<PeriodEstimate>,
         referenceDate: LocalDate,
+    ): Map<LocalDate, DailyFertilityLevel> =
+        forDates(dates, backup, prediction, estimates, referenceDate, CycleSignals.of(backup, prediction.periodStarts))
+
+    /** Reuses the signals that the shared model already found. */
+    internal fun forDates(dates: List<LocalDate>, model: CycleModel): Map<LocalDate, DailyFertilityLevel> =
+        forDates(dates, model.backup, model.prediction, model.calendarEstimates, model.referenceDate, model.signals)
+
+    private fun forDates(
+        dates: List<LocalDate>,
+        backup: CycleBackup,
+        prediction: CyclePrediction,
+        estimates: List<PeriodEstimate>,
+        referenceDate: LocalDate,
+        signals: CycleSignals,
     ): Map<LocalDate, DailyFertilityLevel> {
-        val signals = CycleSignals.of(backup, prediction.periodStarts)
         if (referenceDate !in DayLog.MIN_DATE..DayLog.MAX_DATE ||
             !CycleInsights.canEstimateFertility(backup, prediction, signals)
         ) return dates.associateWith { DailyFertilityLevel.UNAVAILABLE }

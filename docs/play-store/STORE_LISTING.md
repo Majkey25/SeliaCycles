@@ -12,21 +12,27 @@ Full description:
 
 Selia Cycles keeps period tracking clear and private.
 
-Record when a period starts or ends, or tap individual calendar days to correct its length. Today shows your cycle as a ring and lets you add mood and symptoms with one tap. Optional daily details include pain, energy, sleep, notes, measurements and fertility signs. They stay separate from period editing.
+START WITH ONE DATE
+Enter when your last period began and the first estimate appears. Your own entries make it more accurate.
 
-Estimates use your recorded cycle history. New records update future estimates, while saved forecasts remain available for comparison. Missed expected periods stay marked as overdue. Your recorded temperature rises and positive ovulation tests can refine the dates. Ovulation and fertile-window dates are estimates, not measurements or pregnancy probabilities.
+YOUR DAY AT A GLANCE
+Today shows your cycle as a ring and the week around it. Drag along the ring to look at any day. Record mood, flow, symptoms or contraception with one tap, for today or for a day you missed. Starting and ending a period can be undone.
 
-See temperature, weight and sleep in simple charts, and save a PDF with cycle dates, bleeding, pain and symptoms for your doctor. Notes, intimacy and tests are left out.
+ESTIMATES THAT EXPLAIN THEMSELVES
+Dates come from your recorded cycles. Temperature rises and positive ovulation tests can refine them. A late period stays marked as late. Saved forecasts remain available, so you can see how accurate they were.
 
-Turn on the app lock to ask for your fingerprint, face or screen lock.
+SEE WHAT REPEATS
+History lists every cycle and shows on which cycle days your symptoms return. Add your own symptoms next to the built-in ones. Follow temperature, weight and sleep in simple charts. Save a PDF with cycle dates, bleeding, pain and symptoms for your doctor. Notes, your own symptoms, intimacy and tests are left out.
 
-Keep separate local calendars for yourself or family members and switch between them. Simple, Standard and Detailed display modes control how much information appears without deleting hidden records. These profiles are not locked accounts: anyone who can open the app can access them.
+FITS YOUR SITUATION
+Regular cycles, trying to conceive, hormonal contraception with a daily reminder, pregnancy weeks, perimenopause and menopause. Simple, Standard and Detailed modes control how much appears.
 
-Selia Cycles has no app account, cloud service, ads, analytics or network permission. Optional .pc import and export work with the selected local profile. Exported files are not encrypted, so store and share them carefully. Android can transfer local databases during device setup.
+PRIVATE BY DESIGN
+No account, no ads, no analytics, no cloud service and no network permission. An optional app lock asks for your fingerprint, face or screen lock. Automatic backup saves encrypted copies to a folder you choose. Keep the password safe: nobody can recover it.
 
-Optional calendar mirroring copies short cycle labels to a calendar selected through Android, including Google Calendar, Outlook, Exchange or a local calendar. The calendar provider controls synchronization and sharing. Private notes and raw health details are not mirrored.
+Keep separate local calendars for yourself or family members. They are not locked accounts: anyone who can open the app can open them. Optional calendar mirroring copies short cycle labels, never notes or health details, to a calendar you select. A home-screen widget shows the month.
 
-Choose system, light or dark appearance, preset palettes or your own colors. Available in English, Czech, Slovak, German, Polish and Spanish. Requires Android 10 or newer.
+Light and dark themes, color palettes or your own colors. English, Czech, Slovak, German, Polish and Spanish. Android 10 or newer, phones and tablets.
 
 Estimates, phase information and self-care suggestions are informational. Selia Cycles is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. It cannot confirm ovulation or provide contraception. Consult a healthcare professional for medical advice, diagnosis, or treatment.
 
@@ -42,24 +48,36 @@ Full description:
 
 Selia Cycles nabízí přehledné a soukromé sledování menstruace.
 
-V jednom zařízení můžeš mít oddělené místní kalendáře pro sebe nebo členy rodiny. Jednoduchý, standardní a podrobný režim určují množství zobrazených informací bez mazání skrytých záznamů. Profily nejsou uzamčené účty. Kdo může otevřít aplikaci, může otevřít kterýkoli profil. Import a export se týkají jen vybraného profilu. Exportovaný soubor není šifrovaný, proto jej ukládej a sdílej opatrně.
+STAČÍ JEDNO DATUM
+Zadej, kdy ti začala poslední menstruace, a hned uvidíš první odhad. Zpřesní ho tvoje vlastní záznamy.
 
-Jedním klepnutím označ začátek nebo konec menstruace. Začátek zapíše jen potvrzený první den a konec doplní skutečně proběhlé období. Zapsanou menstruaci lze zkrátit, prodloužit, rozdělit nebo odstranit výběrem přesných dnů bez smazání ostatních informací. Volitelné příznaky, nálada, cervikální hlen, testy, kondice, poznámka a měření používají samostatný editor informací a nemohou změnit dny menstruace.
+CELÝ DEN NA JEDEN POHLED
+Obrazovka Dnes ukazuje cyklus jako prstenec a k němu celý týden. Tažením po prstenci si prohlédneš kterýkoli den. Náladu, intenzitu, příznaky i antikoncepci zapíšeš jedním klepnutím, dnes i zpětně. Začátek a konec menstruace jde vrátit zpět.
 
-Úvodní obrazovka ukazuje cyklus jako prstenec a náladu i příznaky zapíšeš jedním klepnutím. Teplotu, hmotnost a spánek najdeš v přehledných grafech. Pro lékaře si uložíš PDF s daty cyklů, krvácením, bolestí a příznaky, bez poznámek, intimity a testů. Volitelný zámek aplikace si vyžádá otisk, obličej nebo zámek obrazovky.
+ODHADY, KTERÉ SE UMÍ VYSVĚTLIT
+Data vycházejí z tvých zapsaných cyklů. Zpřesní je vzestup teploty a pozitivní ovulační test. Opožděná menstruace zůstane označená jako opožděná. Uložené odhady si můžeš porovnat se skutečností.
 
-Zapsaný vzestup teploty a pozitivní ovulační test zpřesní odhad ovulace i další menstruace. Osobní odhad vychází ze zapsaných intervalů a omezuje vliv jednorázových neobvyklých mezer. Dlouhé cykly zůstávají dlouhými cykly; aplikace z nich nevytváří domnělé kratší záznamy. Uložený měsíční odhad zůstává vedle reality v historii. Hodnocení přesnosti používá pouze odhady uložené předem. Nový skutečný začátek nebo změna vlastní délky upraví budoucí měsíce. Aplikace přidává odhad ovulace a plodného období, zaznamenané známky plodnosti, fázi cyklu a osobní trend nálady při dostatku vlastních dat.
+UVIDÍŠ, CO SE OPAKUJE
+Historie obsahuje všechny cykly a ukáže, ve kterých dnech cyklu se vracejí tvoje příznaky. K nabízeným příznakům si přidáš vlastní. Teplotu, hmotnost a spánek najdeš v přehledných grafech. Pro lékaře si uložíš PDF s daty cyklů, krvácením, bolestí a příznaky. Poznámky, vlastní příznaky, intimitu ani testy neobsahuje.
 
-V rozbaleném přehledu měsíce najdeš počty zapsaných dní, oddělené časové osy reality a odhadů, všechna období zasahující do měsíce a souhrny zapsané nálady, energie, bolesti a spánku. Klepnutím na datum otevřeš příslušný den. Délka cyklu i menstruace se mohou nezávisle učit z historie nebo vycházet z vlastní hodnoty. Výsledek hned uvidíš v náhledu nastavení.
+PŘIZPŮSOBÍ SE TVÉ SITUACI
+Pravidelné cykly, snaha o otěhotnění, hormonální antikoncepce s denní připomínkou, týdny těhotenství, perimenopauza i menopauza. Jednoduchý, standardní a podrobný režim určují, kolik toho uvidíš.
 
-Soukromé podrobnosti zůstávají v úložišti aplikace. Selia Cycles nemá účet, vlastní cloud, reklamy, analytiku ani oprávnění k síti. Kompatibilní zálohu `.pc` lze importovat místně a Selia umí vytvořit místní `.pc` zálohu pro přenos nebo opětovný import. Volitelně může aplikace přes Android zrcadlit krátké štítky cyklu do vybraného Google Kalendáře, Outlooku, Exchange nebo místního kalendáře; synchronizaci účtu řídí poskytovatel kalendáře.
+SOUKROMÍ JAKO ZÁKLAD
+Žádný účet, reklamy, analytika, vlastní cloud ani oprávnění k síti. Volitelný zámek aplikace si vyžádá otisk, obličej nebo zámek obrazovky. Automatická záloha ukládá zašifrované kopie do složky, kterou vybereš. Heslo si dobře ulož, nikdo ho neobnoví.
 
-Vysvětlení pojmenuje aktuální fázi a odděluje možné fyzické projevy od emocí a energie. Kalendář ukazuje tlumené dny sousedních měsíců a po jejich otevření přepne na správný celý měsíc. Barevná legenda zůstává úplně skrytá, dokud ji uživatel nerozbalí. Menstruace je výrazně červená a vlastní záznam má modrou značku; ve vlastní paletě lze obě barvy změnit.
+V jednom zařízení můžeš mít oddělené kalendáře pro sebe nebo členy rodiny. Nejsou to uzamčené účty: kdo otevře aplikaci, otevře i je. Volitelně lze krátké štítky cyklu zrcadlit do vybraného kalendáře, nikdy však poznámky nebo zdravotní podrobnosti. Měsíc ukáže i widget na ploše.
 
-Vyber si podle náhledů systémový, světlý nebo tmavý režim, šest palet nebo vlastní barvy. Aplikace je v češtině, angličtině, slovenštině, němčině, polštině a španělštině. Vyžaduje Android 10 nebo novější.
+Světlý a tmavý motiv, barevné palety nebo vlastní barvy. Čeština, angličtina, slovenština, němčina, polština a španělština. Android 10 nebo novější, telefony i tablety.
 
 Odhady, informace o fázích a návrhy péče jsou pouze informativní. Selia Cycles není zdravotnický prostředek a neslouží k diagnostice, léčbě, vyléčení ani prevenci žádného onemocnění. Nepotvrzuje ovulaci a není antikoncepcí. S otázkami ohledně zdraví, diagnózy nebo léčby se obrať na zdravotnického odborníka.
 
-## Closed test release notes
+## Release notes 1.1.0
 
-`Local calendar profiles and Simple, Standard or Detailed modes. Clearer period entry, stronger today highlight and complete chart dates. Missed periods stay overdue. Safer profile switching and recovery after failed reads. New calendar icon and refreshed screenshots.`
+English:
+
+`First start asks for one date and estimates at once. Today shows the whole week and lets you record earlier days. Undo for period start and end. Encrypted automatic backup. New and own symptoms, and a chart of the days on which they repeat. Contraception with one tap. Tablet and landscape layout.`
+
+Czech:
+
+`První spuštění se zeptá na jedno datum a hned odhaduje. Dnes ukazuje celý týden a zapíšeš i předchozí dny. Začátek a konec menstruace jde vrátit. Šifrovaná automatická záloha. Nové i vlastní příznaky a graf dnů, kdy se opakují. Antikoncepce jedním klepnutím. Rozvržení pro tablety a na šířku.`

@@ -22,7 +22,7 @@
     <string name="health_source">Źródło: FIGO, 2018</string>
     <string name="report_title">Raport o cyklu</string>
     <string name="report_action">Zapisz PDF dla lekarza</string>
-    <string name="report_body">Zawiera nazwę profilu, daty, krwawienie, ból i objawy z maksymalnie 12 zakończonych cykli. Nie zawiera notatek, intymności ani testów. Plik nie jest szyfrowany.</string>
+    <string name="report_body">Zawiera nazwę profilu, daty, krwawienie, ból i objawy z maksymalnie 12 zakończonych cykli. Nie zawiera notatek, własnych objawów, intymności ani testów. Plik nie jest szyfrowany.</string>
     <string name="report_saved">Plik PDF zapisany.</string>
     <string name="report_failed">Nie udało się zapisać pliku PDF.</string>
     <string name="report_created">Utworzono %1$s</string>

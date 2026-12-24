@@ -27,7 +27,6 @@
     <string name="fertility_window">Período fértil estimado</string>
     <string name="fertility_estimated_ovulation">Ovulación estimada</string>
     <string name="fertility_uncertainty_warning">Las estimaciones del calendario pueden ser incorrectas. No confirman la ovulación ni los días seguros y no deben usarse como anticonceptivo.</string>
-    <string name="profile_transfer_scope">La importación y exportación solo se aplican al perfil activo.</string>
     <string name="calendar_add_period">Registrar menstruación</string>
     <string name="profile_clear_data">Vaciar este calendario</string>
     <string name="profile_clear_data_body">Se eliminarán permanentemente todos los registros y se restablecerán los ajustes solo del calendario activo. Los demás perfiles no se verán afectados. Esta acción no se puede deshacer.</string>

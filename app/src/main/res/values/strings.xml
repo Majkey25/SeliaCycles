@@ -16,7 +16,6 @@
     <string name="flow_none">No bleeding</string>
     <string name="flow_summary">Flow: %1$s</string>
     <string name="mood_summary">Mood: %1$s</string>
-    <plurals name="symptom_count"><item quantity="one">%d symptom</item><item quantity="other">%d symptoms</item></plurals>
     <string name="next_period">Next period</string>
     <string name="predicted_today">Expected today</string>
     <plurals name="days_until_period"><item quantity="one">In %d day</item><item quantity="other">In %d days</item></plurals>
@@ -25,7 +24,6 @@
     <string name="no_period_data">Log your first period to start predictions.</string>
     <string name="predictions_disabled">Predictions are turned off in Settings.</string>
     <string name="estimate_notice">Estimate from your history. Not medical advice or contraception.</string>
-    <string name="calendar_heading">Calendar</string>
     <string name="previous_month">Previous month</string>
     <string name="next_month">Next month</string>
     <string name="recorded_legend">Recorded period</string>
@@ -36,15 +34,9 @@
     <string name="ovulation_legend_detail">Most likely ovulation day; this is not confirmation.</string>
     <string name="calendar_note_marker">Your entry</string>
     <string name="calendar_note_marker_detail">A blue underline means you added a note, symptom, or other optional detail.</string>
-    <string name="history_heading">History</string>
     <string name="personal_patterns_title">Personal patterns</string>
-    <string name="personal_patterns_body">Recurring symptom timing from your completed cycles.</string>
-    <string name="personal_pattern_value">%1$s · %2$s · %3$s</string>
-    <plurals name="personal_pattern_samples"><item quantity="one">%d entry</item><item quantity="other">%d entries</item></plurals>
-    <plurals name="personal_pattern_cycles"><item quantity="one">%d cycle</item><item quantity="other">%d cycles</item></plurals>
     <string name="personal_patterns_notice">This is a pattern in your records, not a diagnosis or guarantee.</string>
     <string name="cycle_analysis">Cycle analysis</string>
-    <string name="recent_cycle_details">Recent cycle details</string>
     <string name="prediction_accuracy_summary">Comparison with records</string>
     <plurals name="average_prediction_error"><item quantity="one">Average difference: %d day</item><item quantity="other">Average difference: %d days</item></plurals>
     <string name="within_saved_window">Matched starts inside the saved range: %1$d of %2$d</string>
@@ -56,18 +48,11 @@
     <string name="average_period">Average period</string>
     <string name="recorded_cycles">Recorded starts</string>
     <plurals name="days_value"><item quantity="one">%d day</item><item quantity="other">%d days</item></plurals>
-    <string name="no_history">No complete period history yet.</string>
-    <string name="period_started">Period started</string>
-    <string name="upcoming_entries">Upcoming entries</string>
-    <string name="period_recorded">Recorded period</string>
-    <string name="settings_heading">Settings</string>
-    <string name="settings_intro">Only the essentials are shown here. Open a category when you need it.</string>
     <string name="settings_back">Settings</string>
     <string name="settings_cycle">Cycle and profile</string>
-    <string name="settings_cycle_summary">Predictions, cycle lengths, goals, body context and measurements</string>
     <string name="settings_profile">Profile</string>
-    <string name="settings_home">Home screen</string>
-    <string name="settings_home_summary">Choose the optional sections shown on Today</string>
+    <string name="settings_home">Today screen</string>
+    <string name="settings_home_summary">Which optional sections appear</string>
     <string name="home_show_phase_guidance">Show phase guidance</string>
     <string name="home_show_self_care">Show self-care</string>
     <string name="home_show_cycle_details">Show cycle details</string>
@@ -96,16 +81,13 @@
     <string name="profile_notice_menopause">Future period, fertility and reminder estimates are paused after menopause.</string>
     <string name="profile_avoid_warning">Selia is not contraception. Do not use calendar estimates to decide when unprotected sex is safe.</string>
     <string name="settings_appearance">Appearance and language</string>
-    <string name="settings_appearance_summary">Theme previews, color palettes and app language</string>
-    <string name="settings_reminders_summary">Optional private period reminder</string>
     <string name="settings_data">Data and transfer</string>
-    <string name="settings_data_summary">Private local storage and device transfer</string>
     <string name="device_transfer">Device-to-device transfer</string>
     <string name="device_transfer_body">Selia Cycles has no account or app cloud. Android can copy the private database and settings directly while setting up a new device.</string>
     <string name="my_calendar_import">Import and export</string>
-    <string name="my_calendar_import_body">Import a compatible .pc backup or create a local .pc file. Selia only processes the file you choose.</string>
-    <string name="my_calendar_import_action">Choose .pc backup</string>
-    <string name="my_calendar_export_action">Export .pc backup</string>
+    <string name="my_calendar_import_body">Save the open calendar to a file or load a backup. Reads .selia files and compatible .pc files.</string>
+    <string name="my_calendar_import_action">Import a backup</string>
+    <string name="my_calendar_export_action">Export a backup</string>
     <string name="my_calendar_export_body">The .pc file is not encrypted. Keep it private.</string>
     <string name="my_calendar_preview_title">Import preview</string>
     <plurals name="my_calendar_preview_body"><item quantity="one">Found %1$d recorded day from %2$s to %3$s.</item><item quantity="other">Found %1$d recorded days from %2$s to %3$s.</item></plurals>
@@ -114,13 +96,12 @@
     <string name="my_calendar_restore_settings">Also restore settings from this file, including profile, predictions, appearance and reminder times. Keep existing partner sharing and reminder consent.</string>
     <string name="merge_import">Import data</string>
     <string name="my_calendar_import_complete">Data imported.</string>
-    <string name="my_calendar_export_complete">.pc backup exported.</string>
-    <string name="my_calendar_export_failed">Backup failed. This .pc file may be incomplete. Try a new file in another folder.</string>
+    <string name="my_calendar_export_complete">Backup saved.</string>
+    <string name="my_calendar_export_failed">The backup failed and its file may be incomplete. Try again, or choose another folder.</string>
     <string name="my_calendar_export_too_large">This profile exceeds the .pc backup size limit. Keep the data in the app.</string>
-    <string name="my_calendar_import_unsupported">This is not a supported .pc backup.</string>
+    <string name="my_calendar_import_unsupported">This file is not a supported backup.</string>
     <string name="my_calendar_import_empty">The backup contains no dated period or note data.</string>
     <string name="my_calendar_import_damaged">The backup could not be read.</string>
-    <string name="settings_privacy_summary">Privacy, health information and medical limits</string>
     <string name="daily_measurements">Daily measurements</string>
     <string name="daily_measurements_body">Weight, basal temperature, sleep and intimacy are optional under More details in each daily entry.</string>
     <string name="predictions">Period predictions</string>
@@ -142,9 +123,7 @@
     <string name="palette_sunset">Sunset</string>
     <string name="palette_lilac">Lilac</string>
     <string name="palette_custom">Custom</string>
-    <string name="palette_custom_hint">Edit all four calendar colors</string>
     <string name="custom_primary_color">Ovulation / accent color</string>
-    <string name="palette_presets">Presets</string>
     <string name="custom_colors">Custom colors</string>
     <string name="exact_colors">Exact colors</string>
     <string name="custom_secondary_color">Period color</string>
@@ -169,7 +148,7 @@
     <string name="privacy_policy">Privacy policy</string>
     <string name="support_app">Support this app → Buy Me a Coffee</string>
     <string name="support_notice">Thank you for supporting this app. This opens Buy Me a Coffee.</string>
-    <string name="privacy_body">Cycle data stays in app-private storage. Selia Cycles has no account, ads, analytics, app cloud, or network permission. If you enable calendar sync, only short cycle labels are copied to the calendar you choose; its provider controls any account upload.</string>
+    <string name="privacy_body">Cycle data stays in app-private storage. Selia Cycles has no account, ads, analytics, app cloud, or network permission. If you enable calendar sync, only short cycle labels are copied to the calendar you choose; its provider controls any account upload. Automatic backup, if you turn it on, saves encrypted copies only to the folder you choose.</string>
     <string name="about_cycle">How the menstrual cycle works</string>
     <string name="cycle_info_body">A cycle starts on the first day of bleeding and ends the day before the next period. Hormones prepare the uterus for pregnancy. If pregnancy does not occur, the uterine lining is shed as menstrual bleeding. Adult cycles often vary; 24–38 days is a common clinical range, and bleeding often lasts about 2–7 days. Ovulation timing varies, so calendar estimates cannot confirm ovulation and must not be used as contraception. Seek healthcare advice for very heavy bleeding, severe pain, bleeding between periods, or a marked change in your usual pattern.</string>
     <string name="medical_sources">Medical sources</string>
@@ -178,7 +157,6 @@
     <string name="source_nhs">NHS</string>
     <string name="source_acog">ACOG</string>
     <string name="close">Close</string>
-    <string name="day_overview">Day overview</string>
     <string name="edit_period">Edit period</string>
     <string name="add_information">Add information</string>
     <string name="edit_information">Edit information</string>
@@ -190,10 +168,8 @@
     <string name="clear_period">Clear period</string>
     <plurals name="period_editor_selected"><item quantity="one">%d day selected</item><item quantity="other">%d days selected</item></plurals>
     <string name="period_editor_limit">Choose up to 14 days within one 14-day span.</string>
-    <string name="quick_period">Quick period entry</string>
     <string name="period_start_action">Start period</string>
     <string name="period_end_action">End period</string>
-    <string name="day_status">Day status</string>
     <string name="prediction_accuracy">Period estimate versus reality</string>
     <string name="estimate_no_reality">No recorded start was matched within 14 days before or after this estimate.</string>
     <string name="estimate_exact">The saved estimate was exact.</string>
@@ -291,7 +267,6 @@
     <string name="calendar_event_fertile">Selia · Estimated fertile window</string>
     <string name="calendar_event_ovulation">Selia · Estimated ovulation</string>
     <string name="settings_calendar">Calendar sync</string>
-    <string name="settings_calendar_summary">Google Calendar, Outlook, fertility layers and optional Partner view</string>
     <string name="calendar_sync">Sync to another calendar</string>
     <string name="calendar_sync_enabled">Calendar sync</string>
     <string name="calendar_sync_body">Choose an existing writable calendar on this device. Selia replaces only events it created.</string>
@@ -375,7 +350,6 @@
     <string name="self_care_safety">Move only within a comfortable range. Stop if pain increases, you feel dizzy, or feel unwell.</string>
     <string name="date_with_relative">%1$s · %2$s</string>
     <string name="estimated_ovulation">Estimated ovulation: %1$s</string>
-    <string name="fertile_window_value">Estimated fertile window: %1$s – %2$s</string>
     <string name="spotting_summary">Spotting recorded</string>
     <string name="fertility_estimate_notice">Calendar estimates cannot confirm ovulation and must not be used as contraception.</string>
     <string name="phase_ovulation">Ovulation phase (estimate)</string>

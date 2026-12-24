@@ -5,18 +5,23 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.AccessibilityNew
 import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.AirlineSeatReclineNormal
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.Cyclone
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.FaceRetouchingNatural
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.Healing
 import androidx.compose.material.icons.outlined.Medication
+import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.PsychologyAlt
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
@@ -26,7 +31,9 @@ import androidx.compose.material.icons.outlined.SentimentNeutral
 import androidx.compose.material.icons.outlined.SentimentSatisfied
 import androidx.compose.material.icons.outlined.SentimentVeryDissatisfied
 import androidx.compose.material.icons.outlined.SentimentVerySatisfied
+import androidx.compose.material.icons.outlined.Sick
 import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material.icons.outlined.WbSunny
 
 @StringRes
 internal fun dailyFertilityLabel(level: DailyFertilityLevel): Int = when (level) {
@@ -73,6 +80,17 @@ internal fun trackerFilterLabel(filter: TrackerFilter): Int = when (filter) {
     TrackerFilter.ACNE -> R.string.symptom_acne
     TrackerFilter.CRAVINGS -> R.string.symptom_cravings
     TrackerFilter.BACKACHE -> R.string.symptom_backache
+    TrackerFilter.NAUSEA -> R.string.symptom_nausea
+    TrackerFilter.DIGESTION -> R.string.symptom_digestion
+    TrackerFilter.DIZZINESS -> R.string.symptom_dizziness
+    TrackerFilter.INSOMNIA -> R.string.symptom_insomnia
+    TrackerFilter.IRRITABILITY -> R.string.symptom_irritability
+    TrackerFilter.ANXIETY -> R.string.symptom_anxiety
+    TrackerFilter.BRAIN_FOG -> R.string.symptom_brain_fog
+    TrackerFilter.JOINT_PAIN -> R.string.symptom_joint_pain
+    TrackerFilter.HOT_FLASHES -> R.string.symptom_hot_flashes
+    TrackerFilter.NIGHT_SWEATS -> R.string.symptom_night_sweats
+    TrackerFilter.TAGS -> R.string.own_symptoms
     TrackerFilter.SPOTTING -> R.string.spotting
     TrackerFilter.MOOD -> R.string.mood
     TrackerFilter.PAIN -> R.string.pain_level
@@ -102,7 +120,20 @@ internal val symptomLabels = listOf(
     ChoiceOption(Symptom.ACNE, R.string.symptom_acne, Icons.Outlined.FaceRetouchingNatural),
     ChoiceOption(Symptom.CRAVINGS, R.string.symptom_cravings, Icons.Outlined.Restaurant),
     ChoiceOption(Symptom.BACKACHE, R.string.symptom_backache, Icons.Outlined.AirlineSeatReclineNormal),
+    ChoiceOption(Symptom.NAUSEA, R.string.symptom_nausea, Icons.Outlined.Sick),
+    ChoiceOption(Symptom.DIGESTION, R.string.symptom_digestion, Icons.Outlined.Restaurant),
+    ChoiceOption(Symptom.DIZZINESS, R.string.symptom_dizziness, Icons.Outlined.Cyclone),
+    ChoiceOption(Symptom.INSOMNIA, R.string.symptom_insomnia, Icons.Outlined.Bedtime),
+    ChoiceOption(Symptom.IRRITABILITY, R.string.symptom_irritability, Icons.Outlined.Bolt),
+    ChoiceOption(Symptom.ANXIETY, R.string.symptom_anxiety, Icons.Outlined.Psychology),
+    ChoiceOption(Symptom.BRAIN_FOG, R.string.symptom_brain_fog, Icons.Outlined.Cloud),
+    ChoiceOption(Symptom.JOINT_PAIN, R.string.symptom_joint_pain, Icons.Outlined.AccessibilityNew),
+    ChoiceOption(Symptom.HOT_FLASHES, R.string.symptom_hot_flashes, Icons.Outlined.WbSunny),
+    ChoiceOption(Symptom.NIGHT_SWEATS, R.string.symptom_night_sweats, Icons.Outlined.WaterDrop),
 )
+
+@StringRes
+internal fun symptomLabel(symptom: Symptom): Int = symptomLabels.first { it.value == symptom }.label
 
 internal val cervicalMucusLabels = listOf(
     ChoiceOption(CervicalMucus.DRY, R.string.cervical_dry, Icons.Outlined.Air),

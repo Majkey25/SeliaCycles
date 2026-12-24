@@ -8,14 +8,12 @@ import kotlin.math.roundToInt
 
 data class CycleLengthSample(val start: LocalDate, val days: Int)
 
+/** One recorded cycle. [cycleDays] is null while it runs, [fertility] when ovulation cannot be placed in it. */
 data class CycleHistorySample(
     val start: LocalDate,
-    val cycleDays: Int,
+    val cycleDays: Int?,
     val periodDays: Int,
-    val ovulation: LocalDate,
-    val fertileStart: LocalDate,
-    val fertileEnd: LocalDate,
-    val evidence: OvulationEvidence? = null,
+    val fertility: FertilityEstimate?,
 )
 
 data class PredictionAccuracySummary(
@@ -48,26 +46,24 @@ object CycleAnalysis {
         .filter { it.days in PLAUSIBLE_CYCLE_DAYS }
         .takeLast(6)
 
-    internal fun recentHistory(
-        periodStarts: List<LocalDate>,
-        bleedingDays: Set<LocalDate>,
-        lutealPhaseDays: Int,
-        signals: CycleSignals = CycleSignals(lutealPhaseDays),
-    ): List<CycleHistorySample> = periodStarts.zipWithNext().mapNotNull { (start, next) ->
-        if (ChronoUnit.DAYS.between(start, next).toInt() !in PLAUSIBLE_CYCLE_DAYS) null
-        else CycleInsights.fertilityForCycle(start, next, signals)?.let { Triple(start, next, it) }
-    }.takeLast(6).map { (start, next, fertility) ->
-        val cycleDays = ChronoUnit.DAYS.between(start, next).toInt()
-        CycleHistorySample(
-            start = start,
-            cycleDays = cycleDays,
-            periodDays = bleedingDays.asSequence().filter { it >= start && it < next }
-                .maxOfOrNull { ChronoUnit.DAYS.between(start, it).toInt() + 1 } ?: 0,
-            ovulation = fertility.ovulation,
-            fertileStart = fertility.fertileStart,
-            fertileEnd = fertility.fertileEnd,
-            evidence = fertility.evidence,
-        )
+    /** Every recorded cycle, oldest first. A distance beyond a plausible cycle keeps its length but gets no estimates. */
+    internal fun history(model: CycleModel): List<CycleHistorySample> {
+        val starts = model.prediction.periodStarts.filter { it <= model.referenceDate }
+        val periodEnds = model.periods.mapNotNull { period ->
+            val confirmed = period.filter { model.logsByDay[it]?.confirmedBleeding == true }
+            if (confirmed.isEmpty()) null else confirmed.first() to confirmed.last()
+        }.toMap()
+        return starts.mapIndexed { index, start ->
+            val next = starts.getOrNull(index + 1)
+            val days = next?.let { ChronoUnit.DAYS.between(start, it).toInt() }
+            CycleHistorySample(
+                start = start,
+                cycleDays = days,
+                periodDays = periodEnds[start]?.let { ChronoUnit.DAYS.between(start, it).toInt() + 1 } ?: 0,
+                fertility = if (days == null || days !in PLAUSIBLE_CYCLE_DAYS || !model.backup.settings.canEstimateFertility) null
+                    else CycleInsights.fertilityForCycle(start, next, model.signals),
+            )
+        }
     }
 
     fun predictionAccuracy(

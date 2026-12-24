@@ -45,7 +45,8 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
                 activity TEXT,
                 medication TEXT,
                 contraception TEXT,
-                automatic_bleeding INTEGER NOT NULL DEFAULT 0 CHECK (automatic_bleeding IN (0, 1))
+                automatic_bleeding INTEGER NOT NULL DEFAULT 0 CHECK (automatic_bleeding IN (0, 1)),
+                tags TEXT NOT NULL DEFAULT ''
             )
             """.trimIndent(),
         )
@@ -97,6 +98,7 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
 
     override fun onUpgrade(database: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         // Later steps read whole rows, so the newest columns must exist before any of them runs.
+        if (oldVersion < 15) database.execSQL("ALTER TABLE day_logs ADD COLUMN tags TEXT NOT NULL DEFAULT ''")
         if (oldVersion < 14) {
             database.execSQL("ALTER TABLE settings ADD COLUMN reminder_minute INTEGER NOT NULL DEFAULT 540 CHECK (reminder_minute BETWEEN 0 AND 1439)")
             database.execSQL("ALTER TABLE settings ADD COLUMN luteal_automatic INTEGER NOT NULL DEFAULT 1 CHECK (luteal_automatic IN (0, 1))")
@@ -417,6 +419,7 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
         medication = getString(19)?.let(MedicationStatus::valueOf),
         automaticBleeding = getInt(20) == 1,
         contraception = getString(21)?.let(ContraceptionStatus::valueOf),
+        tags = getString(22).takeIf(String::isNotEmpty)?.split('\n')?.toSet().orEmpty(),
     )
 
     private fun logValues(log: DayLog): ContentValues = ContentValues().apply {
@@ -442,6 +445,7 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
         put("medication", log.medication?.name)
         put("automatic_bleeding", log.automaticBleeding)
         put("contraception", log.contraception?.name)
+        put("tags", log.tags.sorted().joinToString("\n"))
     }
 
     private fun Cursor.getNullableDouble(index: Int): Double? = if (isNull(index)) null else getDouble(index)
@@ -530,7 +534,7 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
     }
 
     companion object {
-        private const val DATABASE_VERSION = 14
+        private const val DATABASE_VERSION = 15
         private val LOG_COLUMNS = arrayOf(
             "day",
             "bleeding",
@@ -554,6 +558,7 @@ class CycleStore(context: Context, profileId: String = LocalProfiles.DEFAULT_ID)
             "medication",
             "automatic_bleeding",
             "contraception",
+            "tags",
         )
         private val SETTINGS_COLUMNS = arrayOf(
             "cycle_length",

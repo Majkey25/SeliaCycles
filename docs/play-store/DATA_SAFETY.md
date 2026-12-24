@@ -1,6 +1,6 @@
 # Google Play declarations
 
-Current source reference: code 41, version 1.0.0. Source permissions rechecked December 23, 2026. Saved Play form checks remain dated below.
+Current source reference: code 42, version 1.1.0. Source permissions rechecked December 23, 2026. Saved Play form checks remain dated below.
 
 ## Data safety
 
@@ -13,7 +13,7 @@ Current source reference: code 41, version 1.0.0. Source permissions rechecked D
 - Network permission: **No**.
 - Android device-to-device transfer may copy private app data during new-device setup. Normal cloud backup is blocked.
 - User-selected compatible `.pc` backups are read and merged locally. They are not uploaded.
-- User-requested `.pc` exports are written only to the selected Android file-provider destination. They are not encrypted. A cloud-backed provider may upload the file under its own terms; Selia Cycles has no upload service.
+- User-requested exports are written only to the selected Android file-provider destination. A `.selia` export is encrypted with the user's password; a `.pc` export is not encrypted. A cloud-backed provider may upload the file under its own terms; Selia Cycles has no upload service.
 - Clearing app data does not delete exported files or provider-held copies. Users must delete these separately.
 - Optional Android calendar read/write permission lists writable calendars and mirrors short cycle labels to the calendar the user selects.
 - Selia Cycles does not upload calendar or cycle data to a MajkeyLab service. A selected calendar provider may synchronize the user-directed copies under its own terms.
@@ -39,6 +39,10 @@ Current source reference: code 41, version 1.0.0. Source permissions rechecked D
 - Contains ads: **No**.
 
 Recheck these answers after every dependency or feature change.
+
+## December 23 protected and automatic backups
+
+Code 42 can encrypt a backup with a password on the device. Optional automatic backup writes encrypted copies to a folder that the user picks in the Android file picker, through a folder permission that the user can revoke. It is off by default. The password is never stored or sent. Neither feature adds an Android permission, network access, service or shared data, and the answers above stay the same. A folder synchronized by another app is a user-directed transfer to that provider.
 
 ## December 23 app lock and PDF report
 

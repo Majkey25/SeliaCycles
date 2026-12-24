@@ -5,6 +5,12 @@ import java.time.temporal.ChronoUnit
 
 enum class TodayPrimaryAction { START_PERIOD, END_PERIOD, OPEN_LOG }
 
+data class BleedingState(val bleeding: Boolean, val flow: Flow, val automatic: Boolean) {
+    companion object {
+        fun of(log: DayLog?) = BleedingState(log?.bleeding == true, log?.flow ?: Flow.NONE, log?.automaticBleeding == true)
+    }
+}
+
 object PeriodActions {
     fun suggestedStart(day: LocalDate, settings: AppSettings, logs: List<DayLog>, estimates: List<PeriodEstimate>): LocalDate? {
         settings.activePeriodStart?.takeIf { ChronoUnit.DAYS.between(it, day) in 0 until MAX_PERIOD_DAYS }?.let { return it }
@@ -97,6 +103,24 @@ object PeriodActions {
                     if (updated.isEmpty) byDay.remove(date) else byDay[date] = updated
                 }
             }
+        }
+        return byDay.values.sortedBy(DayLog::day)
+    }
+
+    /** What [after] did to the bleeding of each changed day, so that one action can be taken back. */
+    fun bleedingBefore(before: List<DayLog>, after: List<DayLog>): Map<LocalDate, BleedingState> {
+        val old = before.associateBy(DayLog::day)
+        val new = after.associateBy(DayLog::day)
+        return (old.keys + new.keys).associateWith { BleedingState.of(old[it]) }.filter { (day, state) -> state != BleedingState.of(new[day]) }
+    }
+
+    /** Puts earlier bleeding back and keeps everything else recorded on those days since. */
+    fun restoreBleeding(logs: List<DayLog>, before: Map<LocalDate, BleedingState>): List<DayLog> {
+        val byDay = logs.associateByTo(mutableMapOf(), DayLog::day)
+        before.forEach { (day, state) ->
+            val restored = (byDay[day] ?: DayLog(day)).copy(
+                bleeding = state.bleeding, flow = state.flow, automaticBleeding = state.automatic)
+            if (restored.isEmpty) byDay.remove(day) else byDay[day] = restored
         }
         return byDay.values.sortedBy(DayLog::day)
     }

@@ -9,6 +9,17 @@ enum class TrackerFilter(private val symptom: Symptom? = null) {
     ACNE(Symptom.ACNE),
     CRAVINGS(Symptom.CRAVINGS),
     BACKACHE(Symptom.BACKACHE),
+    NAUSEA(Symptom.NAUSEA),
+    DIGESTION(Symptom.DIGESTION),
+    DIZZINESS(Symptom.DIZZINESS),
+    INSOMNIA(Symptom.INSOMNIA),
+    IRRITABILITY(Symptom.IRRITABILITY),
+    ANXIETY(Symptom.ANXIETY),
+    BRAIN_FOG(Symptom.BRAIN_FOG),
+    JOINT_PAIN(Symptom.JOINT_PAIN),
+    HOT_FLASHES(Symptom.HOT_FLASHES),
+    NIGHT_SWEATS(Symptom.NIGHT_SWEATS),
+    TAGS,
     SPOTTING,
     MOOD,
     PAIN,
@@ -28,6 +39,7 @@ enum class TrackerFilter(private val symptom: Symptom? = null) {
         INTIMACY -> log.intimacy != null
         TESTS -> log.ovulationTest != null || log.pregnancyTest != null
         CONTRACEPTION -> log.contraception != null
+        TAGS -> log.tags.isNotEmpty()
         NOTES -> log.note.isNotBlank() || log.importedDetails.isNotBlank()
         else -> false
     }

@@ -15,7 +15,6 @@
     <string name="flow_none">Keine Blutung</string>
     <string name="flow_summary">Stärke: %1$s</string>
     <string name="mood_summary">Stimmung: %1$s</string>
-    <plurals name="symptom_count"><item quantity="one">%d Symptom</item><item quantity="other">%d Symptome</item></plurals>
     <string name="next_period">Nächste Periode</string>
     <string name="predicted_today">Heute erwartet</string>
     <plurals name="days_until_period"><item quantity="one">In %d Tag</item><item quantity="other">In %d Tagen</item></plurals>
@@ -24,7 +23,6 @@
     <string name="no_period_data">Erfasse deine erste Periode, um Schätzungen zu starten.</string>
     <string name="predictions_disabled">Schätzungen sind in den Einstellungen deaktiviert.</string>
     <string name="estimate_notice">Schätzung aus deinem Verlauf. Keine medizinische Beratung oder Verhütung.</string>
-    <string name="calendar_heading">Kalender</string>
     <string name="previous_month">Vorheriger Monat</string>
     <string name="next_month">Nächster Monat</string>
     <string name="recorded_legend">Erfasste Periode</string>
@@ -35,15 +33,9 @@
     <string name="ovulation_legend_detail">Wahrscheinlichster Eisprungtag; dies ist keine Bestätigung.</string>
     <string name="calendar_note_marker">Dein Eintrag</string>
     <string name="calendar_note_marker_detail">Eine blaue Unterstreichung bedeutet eine Notiz, ein Symptom oder eine andere optionale Angabe.</string>
-    <string name="history_heading">Verlauf</string>
     <string name="personal_patterns_title">Persönliche Muster</string>
-    <string name="personal_patterns_body">Wiederkehrende Zeitpunkte von Beschwerden in abgeschlossenen Zyklen.</string>
-    <string name="personal_pattern_value">%1$s · %2$s · %3$s</string>
-    <plurals name="personal_pattern_samples"><item quantity="one">%d Eintrag</item><item quantity="other">%d Einträge</item></plurals>
-    <plurals name="personal_pattern_cycles"><item quantity="one">%d Zyklus</item><item quantity="other">%d Zyklen</item></plurals>
     <string name="personal_patterns_notice">Dies ist ein Muster in deinen Einträgen, keine Diagnose oder sichere Vorhersage.</string>
     <string name="cycle_analysis">Zyklusanalyse</string>
-    <string name="recent_cycle_details">Details der letzten Zyklen</string>
     <string name="prediction_accuracy_summary">Vergleich mit Einträgen</string>
     <plurals name="average_prediction_error"><item quantity="one">Durchschnittliche Abweichung: %d Tag</item><item quantity="other">Durchschnittliche Abweichung: %d Tage</item></plurals>
     <string name="within_saved_window">Zugeordnete Periodenbeginne im gespeicherten Zeitraum: %1$d von %2$d</string>
@@ -55,23 +47,12 @@
     <string name="average_period">Durchschnittliche Periode</string>
     <string name="recorded_cycles">Erfasste Starts</string>
     <plurals name="days_value"><item quantity="one">%d Tag</item><item quantity="other">%d Tage</item></plurals>
-    <string name="no_history">Noch kein vollständiger Periodenverlauf.</string>
-    <string name="period_started">Periodenbeginn</string>
-    <string name="upcoming_entries">Zukünftige Einträge</string>
-    <string name="period_recorded">Erfasste Periode</string>
-    <string name="settings_heading">Einstellungen</string>
-    <string name="settings_intro">Hier siehst du nur das Wesentliche. Öffne Details bei Bedarf.</string>
     <string name="settings_back">Einstellungen</string>
     <string name="settings_cycle">Zyklus und Profil</string>
-    <string name="settings_cycle_summary">Schätzungen, Zykluslängen, Ziel, Körperdaten und Messwerte</string>
     <string name="settings_appearance">Darstellung und Sprache</string>
-    <string name="settings_appearance_summary">Designvorschau, Farbpaletten und App-Sprache</string>
-    <string name="settings_reminders_summary">Optionale private Periodenerinnerung</string>
     <string name="settings_data">Daten und Übertragung</string>
-    <string name="settings_data_summary">Private lokale Daten und Geräteübertragung</string>
     <string name="device_transfer">Gerät-zu-Gerät-Übertragung</string>
     <string name="device_transfer_body">Selia Cycles hat kein Konto und keine eigene Cloud. Android kann die private Datenbank und Einstellungen bei der Einrichtung eines neuen Geräts direkt übertragen.</string>
-    <string name="settings_privacy_summary">Datenschutz, Gesundheitsinfos und medizinische Grenzen</string>
     <string name="daily_measurements">Tägliche Messwerte</string>
     <string name="daily_measurements_body">Gewicht, Basaltemperatur, Schlaf und Intimität sind unter Weitere Details optional.</string>
     <string name="predictions">Periodenschätzungen</string>
@@ -106,7 +87,7 @@
     <string name="privacy_policy">Datenschutzerklärung</string>
     <string name="support_app">Diese App unterstützen → Buy Me a Coffee</string>
     <string name="support_notice">Danke für deine Unterstützung dieser App. Buy Me a Coffee wird geöffnet.</string>
-    <string name="privacy_body">Zyklusdaten bleiben im privaten App-Speicher. Selia Cycles hat kein Konto, keine Werbung, keine Analyse, keine eigene Cloud und keine Netzwerkberechtigung. Bei aktivierter Kalendersynchronisierung werden nur kurze Zyklusbezeichnungen in den gewählten Kalender kopiert; dessen Anbieter steuert eine mögliche Kontoübertragung.</string>
+    <string name="privacy_body">Zyklusdaten bleiben im privaten App-Speicher. Selia Cycles hat kein Konto, keine Werbung, keine Analyse, keine eigene Cloud und keine Netzwerkberechtigung. Bei aktivierter Kalendersynchronisierung werden nur kurze Zyklusbezeichnungen in den gewählten Kalender kopiert; dessen Anbieter steuert eine mögliche Kontoübertragung. Die automatische Sicherung speichert, wenn du sie einschaltest, verschlüsselte Kopien nur im gewählten Ordner.</string>
     <string name="about_cycle">So funktioniert der Menstruationszyklus</string>
     <string name="cycle_info_body">Ein Zyklus beginnt am ersten Blutungstag und endet am Tag vor der nächsten Periode. Hormone bereiten die Gebärmutter auf eine Schwangerschaft vor. Tritt keine Schwangerschaft ein, wird die Gebärmutterschleimhaut als Menstruationsblutung abgestoßen. Zyklen Erwachsener schwanken häufig; 24–38 Tage gelten als häufiger klinischer Bereich, Blutungen dauern oft etwa 2–7 Tage. Der Zeitpunkt des Eisprungs variiert. Kalenderschätzungen bestätigen daher keinen Eisprung und dürfen nicht zur Verhütung verwendet werden. Suche bei sehr starker Blutung, starken Schmerzen, Zwischenblutungen oder deutlichen Veränderungen ärztlichen Rat.</string>
     <string name="medical_sources">Medizinische Quellen</string>
@@ -188,7 +169,6 @@
     <string name="calendar_event_fertile">Selia · Geschätztes fruchtbares Fenster</string>
     <string name="calendar_event_ovulation">Selia · Geschätzter Eisprung</string>
     <string name="settings_calendar">Kalendersynchronisierung</string>
-    <string name="settings_calendar_summary">Google Kalender, Outlook, Fruchtbarkeit und optionale Partneransicht</string>
     <string name="calendar_sync">In einen anderen Kalender spiegeln</string>
     <string name="calendar_sync_enabled">Kalendersynchronisierung</string>
     <string name="calendar_sync_body">Wähle einen vorhandenen beschreibbaren Kalender auf diesem Gerät. Selia ersetzt nur selbst erstellte Termine.</string>
@@ -272,7 +252,6 @@
     <string name="self_care_safety">Bewege dich nur im angenehmen Bereich. Höre auf, wenn Schmerzen stärker werden, dir schwindelig oder unwohl wird.</string>
     <string name="date_with_relative">%1$s · %2$s</string>
     <string name="estimated_ovulation">Geschätzter Eisprung: %1$s</string>
-    <string name="fertile_window_value">Geschätztes fruchtbares Fenster: %1$s – %2$s</string>
     <string name="spotting_summary">Schmierblutung erfasst</string>
     <string name="fertility_estimate_notice">Kalenderschätzungen bestätigen keinen Eisprung und dürfen nicht zur Verhütung verwendet werden.</string>
     <string name="phase_ovulation">Eisprungphase (geschätzt)</string>
@@ -293,8 +272,8 @@
     <string name="reminder_title">Periodenschätzung</string>
     <plurals name="reminder_text"><item quantity="one">Deine nächste Periode wird in 1 Tag erwartet.</item><item quantity="other">Deine nächste Periode wird in %d Tagen erwartet.</item></plurals>
     <string name="settings_profile">Profil</string>
-    <string name="settings_home">Startseite</string>
-    <string name="settings_home_summary">Wähle optionale Bereiche für die Seite Heute</string>
+    <string name="settings_home">Heute-Bildschirm</string>
+    <string name="settings_home_summary">Welche optionalen Bereiche erscheinen</string>
     <string name="home_show_phase_guidance">Phasenhinweise anzeigen</string>
     <string name="home_show_self_care">Wohltuende Pause anzeigen</string>
     <string name="home_show_cycle_details">Zyklusdetails anzeigen</string>
@@ -323,9 +302,9 @@
     <string name="profile_notice_menopause">Nach der Menopause sind zukünftige Perioden-, Fruchtbarkeits- und Erinnerungsschätzungen pausiert.</string>
     <string name="profile_avoid_warning">Selia ist kein Verhütungsmittel. Nutze Kalenderschätzungen nicht, um sicheren ungeschützten Sex zu bestimmen.</string>
     <string name="my_calendar_import">Import und Export</string>
-    <string name="my_calendar_import_body">Importiere eine kompatible .pc-Sicherung oder erstelle eine lokale .pc-Datei. Selia verarbeitet nur die von dir ausgewählte Datei.</string>
-    <string name="my_calendar_import_action">.pc-Sicherung auswählen</string>
-    <string name="my_calendar_export_action">.pc-Sicherung exportieren</string>
+    <string name="my_calendar_import_body">Speichere den geöffneten Kalender in einer Datei oder lade eine Sicherung. Die App liest .selia- und kompatible .pc-Dateien.</string>
+    <string name="my_calendar_import_action">Sicherung importieren</string>
+    <string name="my_calendar_export_action">Sicherung exportieren</string>
     <string name="my_calendar_export_body">Die .pc-Datei ist nicht verschlüsselt. Bewahre sie geschützt auf.</string>
     <string name="my_calendar_preview_title">Importvorschau</string>
     <plurals name="my_calendar_preview_body"><item quantity="one">%1$d erfasster Tag vom %2$s bis %3$s gefunden.</item><item quantity="other">%1$d erfasste Tage vom %2$s bis %3$s gefunden.</item></plurals>
@@ -334,19 +313,17 @@
     <string name="my_calendar_restore_settings">Auch Einstellungen aus dieser Datei wiederherstellen, einschließlich Profil, Vorhersagen, Darstellung und Erinnerungszeiten. Die bestehende Zustimmung zur Partnerfreigabe und zu Erinnerungen beibehalten.</string>
     <string name="merge_import">Daten importieren</string>
     <string name="my_calendar_import_complete">Daten wurden importiert.</string>
-    <string name="my_calendar_export_complete">.pc-Sicherung wurde exportiert.</string>
-    <string name="my_calendar_export_failed">Sicherung fehlgeschlagen. Die .pc-Datei könnte unvollständig sein. Versuche es mit einer neuen Datei in einem anderen Ordner.</string>
+    <string name="my_calendar_export_complete">Sicherung gespeichert.</string>
+    <string name="my_calendar_export_failed">Die Sicherung ist fehlgeschlagen und die Datei kann unvollständig sein. Versuche es erneut oder wähle einen anderen Ordner.</string>
     <string name="my_calendar_export_too_large">Dieses Profil ist zu groß für eine .pc-Sicherung. Behalte die Daten in der App.</string>
-    <string name="my_calendar_import_unsupported">Dies ist keine unterstützte .pc-Sicherung.</string>
+    <string name="my_calendar_import_unsupported">Diese Datei ist keine unterstützte Sicherung.</string>
     <string name="my_calendar_import_empty">Die Sicherung enthält keine datierten Perioden- oder Notizdaten.</string>
     <string name="my_calendar_import_damaged">Die Sicherung konnte nicht gelesen werden.</string>
     <string name="palette_forest">Wald</string>
     <string name="palette_sunset">Sonnenuntergang</string>
     <string name="palette_lilac">Flieder</string>
     <string name="palette_custom">Benutzerdefiniert</string>
-    <string name="palette_custom_hint">Alle vier Kalenderfarben bearbeiten</string>
     <string name="custom_primary_color">Eisprung- / Akzentfarbe</string>
-    <string name="palette_presets">Vorlagen</string>
     <string name="custom_colors">Eigene Farben</string>
     <string name="exact_colors">Exakte Farben</string>
     <string name="custom_secondary_color">Periodenfarbe</string>
@@ -354,7 +331,6 @@
     <string name="custom_entry_color">Farbe eigener Einträge</string>
     <string name="hex_color_hint">6 Hexadezimalzeichen eingeben.</string>
     <string name="reset_colors">Eigene Farben zurücksetzen</string>
-    <string name="day_overview">Tagesübersicht</string>
     <string name="edit_period">Periode bearbeiten</string>
     <string name="add_information">Informationen hinzufügen</string>
     <string name="edit_information">Informationen bearbeiten</string>
@@ -366,10 +342,8 @@
     <string name="clear_period">Periode löschen</string>
     <plurals name="period_editor_selected"><item quantity="one">%d Tag ausgewählt</item><item quantity="other">%d Tage ausgewählt</item></plurals>
     <string name="period_editor_limit">Wähle höchstens 14 Tage innerhalb eines Zeitraums von 14 Tagen.</string>
-    <string name="quick_period">Schneller Periodeneintrag</string>
     <string name="period_start_action">Periode starten</string>
     <string name="period_end_action">Periode beenden</string>
-    <string name="day_status">Tagesstatus</string>
     <string name="prediction_accuracy">Periodenschätzung und Wirklichkeit</string>
     <string name="estimate_no_reality">Innerhalb von 14 Tagen vor oder nach der Schätzung wurde kein passender erfasster Periodenbeginn gefunden.</string>
     <string name="estimate_exact">Die gespeicherte Schätzung war genau.</string>

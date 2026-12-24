@@ -16,6 +16,16 @@ enum class Symptom {
     ACNE,
     CRAVINGS,
     BACKACHE,
+    NAUSEA,
+    DIGESTION,
+    DIZZINESS,
+    INSOMNIA,
+    IRRITABILITY,
+    ANXIETY,
+    BRAIN_FOG,
+    JOINT_PAIN,
+    HOT_FLASHES,
+    NIGHT_SWEATS,
 }
 
 enum class AppTheme { SYSTEM, LIGHT, DARK }
@@ -105,9 +115,12 @@ data class DayLog(
     val importedDetails: String = "",
     val automaticBleeding: Boolean = false,
     val contraception: ContraceptionStatus? = null,
-) {
+    /** The user's own symptoms. Private wording, so reports and the calendar mirror leave them out. */
+    val tags: Set<String> = emptySet(),
+) : java.io.Serializable {
     init {
         require(day in MIN_DATE..MAX_DATE)
+        require(tags.size <= MAX_TAGS && tags.all { it == normalizedTag(it) })
         require(note.length <= MAX_NOTE_LENGTH)
         require(importedDetails.length <= MAX_IMPORTED_DETAILS_LENGTH)
         require(weightKg == null || weightKg.isFinite() && weightKg in MIN_WEIGHT_KG..MAX_WEIGHT_KG)
@@ -124,23 +137,29 @@ data class DayLog(
         get() = !bleeding && !spotting && mood == null && symptoms.isEmpty() && note.isBlank() && weightKg == null &&
             temperatureC == null && sleepHours == null && intimacy == null && cervicalMucus == null &&
             ovulationTest == null && pregnancyTest == null && painLevel == null && energy == null && stress == null &&
-            activity == null && medication == null && contraception == null && importedDetails.isBlank()
+            activity == null && medication == null && contraception == null && importedDetails.isBlank() && tags.isEmpty()
 
     val hasCalendarMarker: Boolean
         get() = spotting || mood != null || symptoms.isNotEmpty() || note.isNotBlank() || weightKg != null ||
             temperatureC != null || sleepHours != null || intimacy != null || cervicalMucus != null ||
             ovulationTest != null || pregnancyTest != null || painLevel != null || energy != null || stress != null ||
-            activity != null || medication != null || contraception != null || importedDetails.isNotBlank()
+            activity != null || medication != null || contraception != null || importedDetails.isNotBlank() || tags.isNotEmpty()
 
     companion object {
         const val MAX_NOTE_LENGTH = 1_000
         const val MAX_IMPORTED_DETAILS_LENGTH = 2_000
+        const val MAX_TAGS = 20
+        const val MAX_TAG_LENGTH = 30
         const val MIN_WEIGHT_KG = 15.0
         const val MAX_WEIGHT_KG = 400.0
         const val MIN_TEMPERATURE_C = 30.0
         const val MAX_TEMPERATURE_C = 45.0
         val MIN_DATE: LocalDate = LocalDate.of(1900, 1, 1)
         val MAX_DATE: LocalDate = LocalDate.of(2100, 12, 31)
+
+        /** One line without repeated spaces, or null when nothing readable is left. */
+        fun normalizedTag(text: String): String? = text.trim().replace(Regex("\\s+"), " ")
+            .takeIf { it.isNotEmpty() && it.length <= MAX_TAG_LENGTH && it.none(Char::isISOControl) }
     }
 }
 
@@ -154,6 +173,38 @@ fun DayLog.preservePeriodFrom(existing: DayLog?, selectedFlow: Flow = existing?.
         } else {
             Flow.NONE
         },
+    )
+}
+
+/**
+ * Applies what the user changed in an editor to the stored day. [opened] is the entry the editor started from, so a value
+ * that arrived behind the open editor, from a quick entry or a notification, stays. Bleeding days have their own editor.
+ */
+fun DayLog.withEdits(opened: DayLog, edited: DayLog): DayLog {
+    fun <T> pick(field: (DayLog) -> T): T = field(if (field(edited) == field(opened)) this else edited)
+    fun <T> pickEach(field: (DayLog) -> Set<T>): Set<T> =
+        field(this) + (field(edited) - field(opened)) - (field(opened) - field(edited))
+    return copy(
+        flow = if (bleeding && edited.flow != opened.flow && edited.flow != Flow.NONE) edited.flow else flow,
+        spotting = pick(DayLog::spotting),
+        mood = pick(DayLog::mood),
+        symptoms = pickEach(DayLog::symptoms),
+        note = pick(DayLog::note),
+        weightKg = pick(DayLog::weightKg),
+        temperatureC = pick(DayLog::temperatureC),
+        sleepHours = pick(DayLog::sleepHours),
+        intimacy = pick(DayLog::intimacy),
+        cervicalMucus = pick(DayLog::cervicalMucus),
+        ovulationTest = pick(DayLog::ovulationTest),
+        pregnancyTest = pick(DayLog::pregnancyTest),
+        painLevel = pick(DayLog::painLevel),
+        energy = pick(DayLog::energy),
+        stress = pick(DayLog::stress),
+        activity = pick(DayLog::activity),
+        medication = pick(DayLog::medication),
+        importedDetails = pick(DayLog::importedDetails),
+        contraception = pick(DayLog::contraception),
+        tags = pickEach(DayLog::tags).take(DayLog.MAX_TAGS).toSet(),
     )
 }
 
@@ -187,6 +238,7 @@ fun mergeDayLogs(current: DayLog, incoming: DayLog): DayLog {
         medication = current.medication ?: incoming.medication,
         contraception = current.contraception ?: incoming.contraception,
         importedDetails = current.importedDetails.takeIf(String::isNotBlank) ?: incoming.importedDetails,
+        tags = (current.tags + incoming.tags).take(DayLog.MAX_TAGS).toSet(),
     )
 }
 

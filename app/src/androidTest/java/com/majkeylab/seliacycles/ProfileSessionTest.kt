@@ -18,6 +18,47 @@ import org.junit.Test
 
 class ProfileSessionTest {
     @Test
+    fun aSecondWindowDoesNotKeepClearedRecordsOrADeletedProfile() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as Application
+        check(context.packageName.endsWith(".qa"))
+        val today = LocalDate.now()
+        val profiles = LocalProfiles(context)
+        val extra = profiles.create("Second window")
+        CycleStore(context, extra.id).use { it.saveLog(DayLog(today, note = "Private")) }
+        profiles.select(extra.id)
+        val stores = ViewModelStore()
+        try {
+            val (main, second) = withContext(Dispatchers.Main) {
+                List(2) { index -> MainViewModel(context).also { stores.put("window-$index", it) } }
+            }
+            suspend fun settled(model: MainViewModel, condition: (AppState) -> Boolean) =
+                withTimeout(10_000) { model.state.first { !it.busy && !it.loading && condition(it) } }
+            listOf(main, second).forEach { model -> settled(model) { it.logsByDay[today]?.note == "Private" } }
+
+            withContext(Dispatchers.Main) { second.clearAll() }
+            settled(second) { it.backup.logs.isEmpty() }
+            settled(main) { it.backup.logs.isEmpty() }
+
+            withContext(Dispatchers.Main) { second.deleteProfile() }
+            settled(second) { it.activeProfile.id == LocalProfiles.DEFAULT_ID }
+            val state = settled(main) { it.activeProfile.id == LocalProfiles.DEFAULT_ID }
+            assertFalse(state.profiles.any { it.id == extra.id })
+            assertFalse(state.loadFailed)
+            assertFalse(context.getDatabasePath(profileDatabaseName(extra.id)).exists())
+
+            withContext(Dispatchers.Main) { second.quickLog(today) { it.copy(mood = Mood.GOOD) } }
+            settled(main) { it.logsByDay[today]?.mood == Mood.GOOD }
+            Unit
+        } finally {
+            withContext(Dispatchers.Main) { stores.clear() }
+            if (profiles.profiles().any { it.id == extra.id }) {
+                context.deleteDatabase(profileDatabaseName(extra.id))
+                profiles.remove(extra.id)
+            }
+        }
+    }
+
+    @Test
     fun queuedThemeTogglesPreserveStartedPeriod() = runBlocking {
         val application = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as Application
         check(application.packageName.endsWith(".qa"))
@@ -88,7 +129,7 @@ class ProfileSessionTest {
             awaitProfile(damaged.id, failed = true)
             withContext(Dispatchers.Main) {
                 viewModel.saveSettings(AppSettings())
-                viewModel.saveLog(DayLog(today, note = "Must not overwrite")).join()
+                viewModel.saveLog(DayLog(today), DayLog(today, note = "Must not overwrite")).join()
                 viewModel.clearAll().join()
                 assertTrue(viewModel.state.value.loadFailed)
                 assertEquals(R.string.operation_failed, viewModel.state.value.message)
@@ -141,17 +182,17 @@ class ProfileSessionTest {
             awaitProfile(original.id)
             withContext(Dispatchers.Main) { viewModel.selectProfile(first.id) }
             awaitProfile(first.id)
-            withContext(Dispatchers.Main) { viewModel.saveLog(DayLog(today, note = "A only")) }
+            withContext(Dispatchers.Main) { viewModel.saveLog(DayLog(today), DayLog(today, note = "A only")) }
             awaitProfile(first.id)
             withContext(Dispatchers.Main) {
                 viewModel.selectProfile(second.id)
-                viewModel.saveLog(DayLog(today, note = "Rejected during switch"))
+                viewModel.saveLog(DayLog(today), DayLog(today, note = "Rejected during switch"))
                 viewModel.selectProfile(first.id)
                 viewModel.selectProfile(second.id)
             }
             awaitProfile(second.id)
             assertEquals(emptyList<DayLog>(), viewModel.state.value.backup.logs)
-            withContext(Dispatchers.Main) { viewModel.saveLog(DayLog(today, note = "B only")) }
+            withContext(Dispatchers.Main) { viewModel.saveLog(DayLog(today), DayLog(today, note = "B only")) }
             awaitProfile(second.id)
             withContext(Dispatchers.Main) {
                 viewModel.inspectMyCalendar(Uri.fromFile(output), first.id).join()

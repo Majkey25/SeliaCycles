@@ -19,13 +19,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -53,6 +53,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -77,6 +78,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -85,6 +87,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -134,58 +137,11 @@ internal fun DayOverviewSheet(
                     .padding(horizontal = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                SheetHeader(R.string.day_overview, onDismiss)
-                Text(day.format(dateFormat), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (log?.contraception != null || state.backup.settings.profile.lifeSituation == LifeSituation.HORMONAL_CONTRACEPTION) {
-                    SectionLabel(Icons.Outlined.Medication, R.string.contraception_tracker)
-                    log?.contraception?.let {
-                        Text(stringResource(R.string.contraception_summary, stringResource(contraceptionStatusLabels.first { choice -> choice.value == it }.label)))
-                    }
-                    if (state.backup.settings.contraceptionReminderEnabled && log?.contraception == null && day >= today &&
-                        state.backup.settings.profile.lifeSituation == LifeSituation.HORMONAL_CONTRACEPTION) {
-                        Text(stringResource(R.string.contraception_time, contraceptionTime(state.backup.settings)))
-                    }
-                }
-                if (log?.automaticBleeding == true) Text(
-                    stringResource(R.string.automatic_period_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                if (showQuickPeriodEntry) {
-                    SectionLabel(Icons.Outlined.WaterDrop, R.string.quick_period)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        if (log?.bleeding == true) {
-                            Button(onClick = onEndPeriod, modifier = Modifier.fillMaxWidth()) {
-                                Icon(Icons.Outlined.CheckCircle, contentDescription = null)
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.period_end_action))
-                            }
-                        } else {
-                            Button(onClick = onStartPeriod, modifier = Modifier.weight(1f)) {
-                                Icon(Icons.Outlined.Opacity, contentDescription = null)
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.period_start_action))
-                            }
-                        }
-                        if (log?.bleeding != true && suggestedPeriodStart(state, day) != null) {
-                            OutlinedButton(onClick = onEndPeriod, modifier = Modifier.weight(1f)) {
-                                Icon(Icons.Outlined.CheckCircle, contentDescription = null)
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.period_end_action))
-                            }
-                        }
-                    }
-                }
-                if (canChangePeriod) {
-                    OutlinedButton(
-                        onClick = onEditPeriod,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Icon(Icons.Outlined.CalendarMonth, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.edit_period))
-                    }
-                }
-                OutlinedButton(onClick = onEditDetails, modifier = Modifier.fillMaxWidth()) {
+                SheetHeader(day.format(dateFormat), onDismiss)
+                DaySummary(state, day, insight, statusLabels)
+                DayRecords(log, state)
+                care.alert?.let { SelfCareAlertText(it) }
+                Button(onClick = onEditDetails, modifier = Modifier.fillMaxWidth()) {
                     Icon(
                         if (log?.hasCalendarMarker == true) Icons.Outlined.Edit else Icons.Default.Add,
                         contentDescription = null,
@@ -197,17 +153,34 @@ internal fun DayOverviewSheet(
                         R.string.add_information
                     }))
                 }
-                if (statusLabels.isNotEmpty()) {
-                    SectionLabel(Icons.Outlined.CalendarMonth, R.string.day_status)
-                    Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        statusLabels.forEach { Text(stringResource(it), fontWeight = FontWeight.SemiBold) }
+                if (showQuickPeriodEntry || canChangePeriod) FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (showQuickPeriodEntry && log?.bleeding != true) OutlinedButton(onClick = onStartPeriod) {
+                        Icon(Icons.Outlined.Opacity, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.period_start_action))
+                    }
+                    if (showQuickPeriodEntry && (log?.bleeding == true || suggestedPeriodStart(state, day) != null)) {
+                        OutlinedButton(onClick = onEndPeriod) {
+                            Icon(Icons.Outlined.CheckCircle, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.period_end_action))
+                        }
+                    }
+                    if (canChangePeriod) OutlinedButton(onClick = onEditPeriod) {
+                        Icon(Icons.Outlined.CalendarMonth, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.edit_period))
                     }
                 }
-                care.alert?.let { SelfCareAlertText(it) }
+                if (log?.automaticBleeding == true) Text(
+                    stringResource(R.string.automatic_period_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 if (care.showPhase) PhaseGuidanceCard(insight, onSelfCare)
                 else DashboardLinkRow(
                     Icons.Outlined.Healing, R.string.self_care_title, R.string.self_care_dashboard_body, onSelfCare,
@@ -216,7 +189,7 @@ internal fun DayOverviewSheet(
                     val fertilityLevel = remember(day, state.content) {
                         if (day <= state.referenceDate && insight.fertilityStatus == FertilityStatus.UNAVAILABLE) {
                             DailyFertilityLevel.UNAVAILABLE
-                        } else DailyFertility.forDate(day, state.backup, state.prediction, state.periodEstimates, state.referenceDate)
+                        } else DailyFertility.forDates(listOf(day), state.content.model).getValue(day)
                     }
                     SectionLabel(Icons.Outlined.Spa, R.string.fertility_daily_title)
                     Text(stringResource(dailyFertilityLabel(fertilityLevel)), fontWeight = FontWeight.SemiBold)
@@ -241,33 +214,6 @@ internal fun DayOverviewSheet(
                         }
                     })
                 }
-                SectionLabel(Icons.Outlined.CheckCircle, R.string.recorded_values)
-                if (log == null) {
-                    Text(stringResource(R.string.no_recorded_values), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                } else {
-                    if (log.bleeding) Text(stringResource(R.string.flow_summary, stringResource(flowLabel(log.flow))))
-                    if (log.spotting) Text(stringResource(R.string.spotting_summary))
-                    log.mood?.let { Text(stringResource(R.string.mood_summary, stringResource(moodLabel(it)))) }
-                    if (log.symptoms.isNotEmpty()) Text(pluralStringResource(R.plurals.symptom_count, log.symptoms.size, log.symptoms.size))
-                    log.cervicalMucus?.let { Text(stringResource(R.string.cervical_summary, stringResource(cervicalMucusLabel(it)))) }
-                    log.ovulationTest?.let { Text(stringResource(R.string.ovulation_test_summary, stringResource(testResultLabel(it)))) }
-                    log.pregnancyTest?.let { Text(stringResource(R.string.pregnancy_test_summary, stringResource(testResultLabel(it)))) }
-                    log.painLevel?.let { Text(stringResource(R.string.pain_summary, it)) }
-                    log.energy?.let { Text(stringResource(R.string.energy_summary, stringResource(wellbeingLevelLabel(it)))) }
-                    log.stress?.let { Text(stringResource(R.string.stress_summary, stringResource(wellbeingLevelLabel(it)))) }
-                    log.activity?.let { Text(stringResource(R.string.activity_summary, stringResource(activityLevelLabel(it)))) }
-                    log.medication?.let { Text(stringResource(R.string.medication_summary, stringResource(medicationStatusLabel(it)))) }
-                    log.weightKg?.let { Text(stringResource(R.string.weight_summary, it)) }
-                    log.temperatureC?.let { Text(stringResource(R.string.temperature_summary, it)) }
-                    log.sleepHours?.let { Text(stringResource(R.string.sleep_summary, it)) }
-                    log.intimacy?.let {
-                        Text(stringResource(
-                            R.string.intimacy_summary,
-                            stringResource(if (it == Intimacy.SEX) R.string.intimacy_sex else R.string.intimacy_protected),
-                        ))
-                    }
-                    log.note.takeIf(String::isNotBlank)?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                }
                 Spacer(Modifier.height(8.dp))
             }
             HorizontalDivider()
@@ -277,6 +223,70 @@ internal fun DayOverviewSheet(
             ) {
                 Text(stringResource(R.string.close))
             }
+        }
+    }
+}
+
+@Composable
+private fun DaySummary(state: AppState, day: LocalDate, insight: DailyCycleInsight, statusLabels: List<Int>) {
+    val cycleDay = state.prediction.periodStarts.lastOrNull { it <= day }
+        ?.let { ChronoUnit.DAYS.between(it, day).toInt() + 1 }?.takeIf { it in CycleAnalysis.PLAUSIBLE_CYCLE_DAYS.last downTo 1 }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        cycleDay?.let {
+            val phase = insight.phase?.let { phase -> " · " + stringResource(phaseHeadingLabel(phase)) }.orEmpty()
+            Text(stringResource(R.string.day_of_cycle, it) + phase, style = MaterialTheme.typography.titleMedium)
+        }
+        statusLabels.forEach { Text(stringResource(it), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+/** What the user wrote down comes before any general text. */
+@Composable
+private fun DayRecords(log: DayLog?, state: AppState) {
+    val settings = state.backup.settings
+    val usesContraception = settings.profile.lifeSituation == LifeSituation.HORMONAL_CONTRACEPTION
+    val symptoms = log?.let { entry -> symptomLabels.filter { it.value in entry.symptoms }.map { stringResource(it.label) } + entry.tags.sorted() }.orEmpty()
+    val records = buildList {
+        if (log == null) return@buildList
+        if (log.bleeding) add(Icons.Outlined.WaterDrop to stringResource(R.string.flow_summary, stringResource(flowLabel(log.flow))))
+        if (log.spotting) add(Icons.Outlined.WaterDrop to stringResource(R.string.spotting_summary))
+        log.contraception?.let { status ->
+            add(Icons.Outlined.Medication to stringResource(R.string.contraception_summary,
+                stringResource(contraceptionStatusLabels.first { it.value == status }.label)))
+        }
+        log.mood?.let { add(Icons.Outlined.SentimentSatisfied to stringResource(R.string.mood_summary, stringResource(moodLabel(it)))) }
+        if (symptoms.isNotEmpty()) add(Icons.Outlined.MonitorHeart to stringResource(R.string.symptoms_summary, symptoms.joinToString(", ")))
+        log.painLevel?.let { add(Icons.Outlined.Healing to stringResource(R.string.pain_summary, it)) }
+        log.energy?.let { add(Icons.Outlined.Bolt to stringResource(R.string.energy_summary, stringResource(wellbeingLevelLabel(it)))) }
+        log.stress?.let { add(Icons.Outlined.Psychology to stringResource(R.string.stress_summary, stringResource(wellbeingLevelLabel(it)))) }
+        log.sleepHours?.let { add(Icons.Outlined.Bedtime to stringResource(R.string.sleep_summary, it)) }
+        log.temperatureC?.let { add(Icons.Outlined.Thermostat to stringResource(R.string.temperature_summary, it)) }
+        log.weightKg?.let { add(Icons.Outlined.MonitorWeight to stringResource(R.string.weight_summary, it)) }
+        log.activity?.let { add(Icons.AutoMirrored.Outlined.DirectionsWalk to stringResource(R.string.activity_summary, stringResource(activityLevelLabel(it)))) }
+        log.cervicalMucus?.let { add(Icons.Outlined.Spa to stringResource(R.string.cervical_summary, stringResource(cervicalMucusLabel(it)))) }
+        log.ovulationTest?.let { add(Icons.Outlined.WbSunny to stringResource(R.string.ovulation_test_summary, stringResource(testResultLabel(it)))) }
+        log.pregnancyTest?.let { add(Icons.Outlined.PregnantWoman to stringResource(R.string.pregnancy_test_summary, stringResource(testResultLabel(it)))) }
+        log.medication?.let { add(Icons.Outlined.Medication to stringResource(R.string.medication_summary, stringResource(medicationStatusLabel(it)))) }
+        log.intimacy?.let {
+            add(Icons.Outlined.Favorite to stringResource(R.string.intimacy_summary,
+                stringResource(if (it == Intimacy.SEX) R.string.intimacy_sex else R.string.intimacy_protected)))
+        }
+        log.note.takeIf(String::isNotBlank)?.let { add(Icons.AutoMirrored.Outlined.Notes to it) }
+    }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (records.isEmpty()) Text(stringResource(R.string.no_recorded_values), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        records.forEach { (icon, text) ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Text(text, Modifier.weight(1f))
+            }
+        }
+        if (usesContraception && settings.contraceptionReminderEnabled && log?.contraception == null) {
+            Text(stringResource(R.string.contraception_time, contraceptionTime(settings)), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -478,34 +488,39 @@ internal fun DayLogSheet(
     showFertility: Boolean,
     mode: UiMode,
     usesContraception: Boolean,
+    knownTags: List<String>,
     isBusy: () -> Boolean,
     saveFailed: Boolean,
     onRetryLoad: (() -> Unit)?,
     onDismiss: () -> Unit,
-    onSave: (DayLog) -> Unit,
+    onSave: (opened: DayLog, edited: DayLog) -> Unit,
 ) {
     val busy = isBusy()
     val editable = !busy && onRetryLoad == null
     fun edit(change: () -> Unit) { if (!isBusy() && onRetryLoad == null) change() }
-    var flow by rememberSaveable(day, initial) { mutableStateOf(initial?.flow?.takeIf { initial.bleeding } ?: Flow.UNKNOWN) }
-    var spotting by rememberSaveable(day, initial) { mutableStateOf(initial?.spotting == true) }
-    var mood by rememberSaveable(day, initial) { mutableStateOf(initial?.mood) }
-    var symptoms by rememberSaveable(day, initial) { mutableStateOf(initial?.symptoms.orEmpty()) }
-    var note by rememberSaveable(day, initial) { mutableStateOf(initial?.note.orEmpty()) }
+    // The entry can change behind this sheet, for example from a notification. The draft keeps comparing with this start.
+    val opened by rememberSaveable(day) { mutableStateOf(initial ?: DayLog(day)) }
+    var flow by rememberSaveable(day) { mutableStateOf(initial?.flow?.takeIf { initial.bleeding } ?: Flow.UNKNOWN) }
+    var spotting by rememberSaveable(day) { mutableStateOf(initial?.spotting == true) }
+    var mood by rememberSaveable(day) { mutableStateOf(initial?.mood) }
+    var symptoms by rememberSaveable(day) { mutableStateOf(initial?.symptoms.orEmpty()) }
+    var note by rememberSaveable(day) { mutableStateOf(initial?.note.orEmpty()) }
     var showMore by rememberSaveable(day) { mutableStateOf(mode == UiMode.DETAILED) }
-    var weight by rememberSaveable(day, initial) { mutableStateOf(initial?.weightKg?.toString().orEmpty()) }
-    var temperature by rememberSaveable(day, initial) { mutableStateOf(initial?.temperatureC?.toString().orEmpty()) }
-    var sleep by rememberSaveable(day, initial) { mutableStateOf(initial?.sleepHours?.toString().orEmpty()) }
-    var intimacy by rememberSaveable(day, initial) { mutableStateOf(initial?.intimacy) }
-    var cervicalMucus by rememberSaveable(day, initial) { mutableStateOf(initial?.cervicalMucus) }
-    var ovulationTest by rememberSaveable(day, initial) { mutableStateOf(initial?.ovulationTest) }
-    var pregnancyTest by rememberSaveable(day, initial) { mutableStateOf(initial?.pregnancyTest) }
-    var painLevel by rememberSaveable(day, initial) { mutableStateOf(initial?.painLevel) }
-    var energy by rememberSaveable(day, initial) { mutableStateOf(initial?.energy) }
-    var stress by rememberSaveable(day, initial) { mutableStateOf(initial?.stress) }
-    var activity by rememberSaveable(day, initial) { mutableStateOf(initial?.activity) }
-    var medication by rememberSaveable(day, initial) { mutableStateOf(initial?.medication) }
-    var contraception by rememberSaveable(day, initial) { mutableStateOf(initial?.contraception) }
+    var weight by rememberSaveable(day) { mutableStateOf(initial?.weightKg?.toString().orEmpty()) }
+    var temperature by rememberSaveable(day) { mutableStateOf(initial?.temperatureC?.toString().orEmpty()) }
+    var sleep by rememberSaveable(day) { mutableStateOf(initial?.sleepHours?.toString().orEmpty()) }
+    var intimacy by rememberSaveable(day) { mutableStateOf(initial?.intimacy) }
+    var cervicalMucus by rememberSaveable(day) { mutableStateOf(initial?.cervicalMucus) }
+    var ovulationTest by rememberSaveable(day) { mutableStateOf(initial?.ovulationTest) }
+    var pregnancyTest by rememberSaveable(day) { mutableStateOf(initial?.pregnancyTest) }
+    var painLevel by rememberSaveable(day) { mutableStateOf(initial?.painLevel) }
+    var energy by rememberSaveable(day) { mutableStateOf(initial?.energy) }
+    var stress by rememberSaveable(day) { mutableStateOf(initial?.stress) }
+    var activity by rememberSaveable(day) { mutableStateOf(initial?.activity) }
+    var medication by rememberSaveable(day) { mutableStateOf(initial?.medication) }
+    var contraception by rememberSaveable(day) { mutableStateOf(initial?.contraception) }
+    var tags by rememberSaveable(day) { mutableStateOf(initial?.tags.orEmpty().toList()) }
+    var newTag by rememberSaveable(day) { mutableStateOf("") }
     var confirmDelete by rememberSaveable(day) { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable(day) { mutableStateOf(false) }
     val weightValue = parseDecimal(weight)
@@ -542,10 +557,12 @@ internal fun DayLogSheet(
             activity = activity,
             medication = medication,
             contraception = contraception,
-            importedDetails = initial?.importedDetails.orEmpty(),
-        ).preservePeriodFrom(initial, flow)
+            // A typed symptom counts even without tapping its Add button.
+            tags = (tags + listOfNotNull(DayLog.normalizedTag(newTag))).take(DayLog.MAX_TAGS).toSet(),
+            importedDetails = opened.importedDetails,
+        ).preservePeriodFrom(opened, flow)
     }
-    val saved = (initial ?: DayLog(day)).let { it.copy(note = it.note.trim()).preservePeriodFrom(initial) }
+    val saved = opened.copy(note = opened.note.trim())
     val requestDismiss: () -> Unit = {
         if (!isBusy()) {
             if (draftLog() != saved) confirmDiscard = true else onDismiss()
@@ -585,7 +602,7 @@ internal fun DayLogSheet(
                         edit { contraception = it.takeUnless { contraception == it } }
                     }
                 }
-                if (initial?.bleeding == true) {
+                if (opened.bleeding && initial?.bleeding == true) {
                     ChoiceRow(
                         label = R.string.flow,
                         choices = listOf(ChoiceOption(Flow.UNKNOWN, R.string.flow_unknown, Icons.Outlined.WaterDrop)) + flowLabels,
@@ -626,6 +643,10 @@ internal fun DayLogSheet(
                         )
                     }
                 }
+                OwnSymptoms((knownTags + tags).distinct(), tags, newTag, editable,
+                    onTextChange = { edit { if (it.length <= DayLog.MAX_TAG_LENGTH) newTag = it } },
+                    onToggle = { tag -> edit { tags = if (tag in tags) tags - tag else (tags + tag).take(DayLog.MAX_TAGS) } },
+                    onAdd = { edit { DayLog.normalizedTag(newTag)?.let { tags = (tags + it).distinct().take(DayLog.MAX_TAGS) }; newTag = "" } })
                 OutlinedTextField(
                     value = note,
                     onValueChange = { edit { if (it.length <= DayLog.MAX_NOTE_LENGTH) note = it } },
@@ -739,19 +760,56 @@ internal fun DayLogSheet(
                     }
                 }
                 TextButton(onClick = requestDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) }
-                Button(onClick = { draftLog()?.let(onSave) }, enabled = canSave && editable) { Text(stringResource(R.string.save)) }
+                Button(onClick = { draftLog()?.let { onSave(opened, it) } }, enabled = canSave && editable) { Text(stringResource(R.string.save)) }
             }
         }
     }
     if (confirmDelete) DeleteInformationDialog(
         dateLabel = dateLabel,
         onCancel = { confirmDelete = false },
-        onConfirm = { confirmDelete = false; onSave(DayLog(day).preservePeriodFrom(initial)) },
+        onConfirm = { confirmDelete = false; 
+            // Delete what is stored now, including values that arrived after this sheet opened.
+            (initial ?: opened).let { onSave(it, DayLog(day).preservePeriodFrom(it)) }
+        },
     )
     if (confirmDiscard) DiscardChangesDialog(
         onKeepEditing = { confirmDiscard = false },
         onDiscard = { confirmDiscard = false; onDismiss() },
     )
+}
+
+@Composable
+private fun OwnSymptoms(
+    offered: List<String>,
+    selected: List<String>,
+    text: String,
+    enabled: Boolean,
+    onTextChange: (String) -> Unit,
+    onToggle: (String) -> Unit,
+    onAdd: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (offered.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            offered.forEach { tag ->
+                FilterChip(selected = tag in selected, enabled = enabled, onClick = { onToggle(tag) }, label = { Text(tag) })
+            }
+        }
+        OutlinedTextField(
+            value = text,
+            onValueChange = onTextChange,
+            enabled = enabled && selected.size < DayLog.MAX_TAGS,
+            label = { Text(stringResource(R.string.own_symptom_add)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onAdd() }),
+            trailingIcon = {
+                IconButton(onClick = onAdd, enabled = enabled && DayLog.normalizedTag(text) != null) {
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.own_symptom_confirm))
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 @Composable

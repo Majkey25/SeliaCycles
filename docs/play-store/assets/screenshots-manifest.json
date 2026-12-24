@@ -1,74 +1,146 @@
 [
   {
     "locale": "en-US",
-    "file": "docs/play-store/assets/en-US/phone/01-home.png",
+    "file": "docs/play-store/assets/en-US/phone/01-today.png",
     "width": 1080,
     "height": 1920,
-    "bytes": 176219,
-    "sha256": "006E4D4ACFDD788FD3E32B8C1D40B7323724D45800AE0091C50FA4A57DF7BFD2",
-    "altText": "Selia Cycles Today overview with cycle day, next period, and fertile-window estimates."
+    "bytes": 140247,
+    "sha256": "AA34759C7F53FBB3CE69252C75FC0921A707C5AF2FE2D6750D7536E92B39125C",
+    "altText": "Today with the week, the cycle ring and the period button."
   },
   {
     "locale": "en-US",
     "file": "docs/play-store/assets/en-US/phone/02-calendar.png",
     "width": 1080,
     "height": 1920,
-    "bytes": 121628,
-    "sha256": "B4A4C50274C3AD5BEDA8C3E59B9B4706922FCD9D5CE0B70ECC78B8273382A005",
-    "altText": "Swipeable cycle calendar with period, fertile-window, and ovulation estimates."
+    "bytes": 127020,
+    "sha256": "0B69410BCDD907274D26390CC06881F5CA71965968A15C4636EA13AF73898502",
+    "altText": "Month calendar with recorded days, the fertile window and the ovulation estimate."
   },
   {
     "locale": "en-US",
-    "file": "docs/play-store/assets/en-US/phone/03-period-editor.png",
+    "file": "docs/play-store/assets/en-US/phone/03-day.png",
     "width": 1080,
     "height": 1920,
-    "bytes": 143601,
-    "sha256": "12418EDC4BB4215A8890A68909C10029BBF5B5B7270DD9B7D7D837F78DCEF039",
-    "altText": "Exact period-day editor with selected dates and clear instructions."
+    "bytes": 128178,
+    "sha256": "C301AE3CE87FCD7714EFACF524E3A24901960E2EB8432F173095A127837F79E9",
+    "altText": "Day overview that starts with the recorded mood, symptoms, sleep, temperature and note."
   },
   {
     "locale": "en-US",
-    "file": "docs/play-store/assets/en-US/phone/04-day-overview.png",
+    "file": "docs/play-store/assets/en-US/phone/04-history.png",
     "width": 1080,
     "height": 1920,
-    "bytes": 123155,
-    "sha256": "322D04E0FBD8D80C511399908631FB2ABA4B8EAFF82C428AC6FE6B3B152960D2",
-    "altText": "Day overview with separate period editing and optional information actions."
+    "bytes": 150219,
+    "sha256": "15E2FD79F77C21963D737463DB64832B7ADB523828B446235F16E2B9EC860C35",
+    "altText": "History with averages, a cycle-length chart and a list of cycles."
   },
   {
     "locale": "en-US",
-    "file": "docs/play-store/assets/en-US/phone/05-history.png",
+    "file": "docs/play-store/assets/en-US/phone/05-symptoms.png",
     "width": 1080,
     "height": 1920,
-    "bytes": 116825,
-    "sha256": "0DC657E7D2200CBB526853C0606E615E017E969AFFEAA59E03D740BC22507E14",
-    "altText": "Cycle history with averages, saved-prediction accuracy, and a cycle-length chart."
+    "bytes": 150107,
+    "sha256": "478D71F204234D656AB6994337392D9EF56BE3A697FE96CD0319E312F2BBCFAD",
+    "altText": "Symptom timeline that shows on which cycle days each symptom repeats."
   },
   {
     "locale": "en-US",
-    "file": "docs/play-store/assets/en-US/phone/06-information.png",
+    "file": "docs/play-store/assets/en-US/phone/06-period-editor.png",
     "width": 1080,
     "height": 1920,
-    "bytes": 134022,
-    "sha256": "9B95662970CDAB3FCF144077DC7EB860B9D71F818A8B811918AE94A4A8BB90C0",
-    "altText": "Optional daily information editor for mood, symptoms, pain, notes, and more."
+    "bytes": 148126,
+    "sha256": "296FC51B52F08BA564A0926B86C33F74FBE039D1FD419A14CA474DB552070F1A",
+    "altText": "Period editor with exact days."
   },
   {
     "locale": "en-US",
-    "file": "docs/play-store/assets/en-US/phone/07-phase-guidance.png",
+    "file": "docs/play-store/assets/en-US/phone/07-self-care.png",
     "width": 1080,
     "height": 1920,
-    "bytes": 150842,
-    "sha256": "55844388C02D511FACEC167A96DD1656C59F6421853673C847DAD6924F9853CC",
-    "altText": "Cycle phase guidance with possible physical signs, mood, and energy context."
+    "bytes": 130979,
+    "sha256": "F6508B136CAFFC7F13480732AC710706F0916E44B06994AAC2FBFEEC376BC77B",
+    "altText": "Self-care suggestions for the day."
   },
   {
     "locale": "en-US",
     "file": "docs/play-store/assets/en-US/phone/08-settings.png",
     "width": 1080,
     "height": 1920,
-    "bytes": 136233,
-    "sha256": "43190620B55540C223A04BC5B70945AA1B9CD0E607BAE5CE2199A30E7ADEBC8A",
-    "altText": "Local calendar profiles with Simple, Standard, and Detailed display modes."
+    "bytes": 141108,
+    "sha256": "EAB6EA5BBA085C2DF4402D0D11305706940D5B30E97F8354A123082C8217EFEC",
+    "altText": "Settings that show the current choices."
+  },
+  {
+    "locale": "cs-CZ",
+    "file": "docs/play-store/assets/cs-CZ/phone/01-today.png",
+    "width": 1080,
+    "height": 1920,
+    "bytes": 138671,
+    "sha256": "D380CF732782C51FBCFC43BC5C6A9A2D993F8B50E2C5BD91451F668D3D3D870A",
+    "altText": "Today with the week, the cycle ring and the period button."
+  },
+  {
+    "locale": "cs-CZ",
+    "file": "docs/play-store/assets/cs-CZ/phone/02-calendar.png",
+    "width": 1080,
+    "height": 1920,
+    "bytes": 130415,
+    "sha256": "20C79B598371A1955E2AA3604FBA99D838CD9C4A5B6C3290BCD91A849D672056",
+    "altText": "Month calendar with recorded days, the fertile window and the ovulation estimate."
+  },
+  {
+    "locale": "cs-CZ",
+    "file": "docs/play-store/assets/cs-CZ/phone/03-day.png",
+    "width": 1080,
+    "height": 1920,
+    "bytes": 137990,
+    "sha256": "C178BE1DA847D4736BA2D01518D04B869286F3A4CD500A7AF48535B98561EC5E",
+    "altText": "Day overview that starts with the recorded mood, symptoms, sleep, temperature and note."
+  },
+  {
+    "locale": "cs-CZ",
+    "file": "docs/play-store/assets/cs-CZ/phone/04-history.png",
+    "width": 1080,
+    "height": 1920,
+    "bytes": 138301,
+    "sha256": "68FF35687C8081BAECCABECEF65A86B73E2A905A8F284A3F5A80AA89D5400062",
+    "altText": "History with averages, a cycle-length chart and a list of cycles."
+  },
+  {
+    "locale": "cs-CZ",
+    "file": "docs/play-store/assets/cs-CZ/phone/05-symptoms.png",
+    "width": 1080,
+    "height": 1920,
+    "bytes": 153075,
+    "sha256": "A3F7AB4B100A74985C9833517784DA920C83022768FAA081436DBE9B89601194",
+    "altText": "Symptom timeline that shows on which cycle days each symptom repeats."
+  },
+  {
+    "locale": "cs-CZ",
+    "file": "docs/play-store/assets/cs-CZ/phone/06-period-editor.png",
+    "width": 1080,
+    "height": 1920,
+    "bytes": 152928,
+    "sha256": "C330CB4EE88C60694A2D1C297F667E2FF4C87CA950E482C68A5BDF36678C6E63",
+    "altText": "Period editor with exact days."
+  },
+  {
+    "locale": "cs-CZ",
+    "file": "docs/play-store/assets/cs-CZ/phone/07-self-care.png",
+    "width": 1080,
+    "height": 1920,
+    "bytes": 136858,
+    "sha256": "16F2F81BE927FFFD42F8CA4BC9CCB251EBF5B0CF6B371094FE05F11493B5A481",
+    "altText": "Self-care suggestions for the day."
+  },
+  {
+    "locale": "cs-CZ",
+    "file": "docs/play-store/assets/cs-CZ/phone/08-settings.png",
+    "width": 1080,
+    "height": 1920,
+    "bytes": 152338,
+    "sha256": "91DE10CEE9D79C77720047A4A113348608FA0C57E0C386ABC257331DD488E2DA",
+    "altText": "Settings that show the current choices."
   }
 ]
