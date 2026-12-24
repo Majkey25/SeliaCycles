@@ -602,7 +602,7 @@ internal fun DayLogSheet(
                         edit { contraception = it.takeUnless { contraception == it } }
                     }
                 }
-                if (initial?.bleeding == true) {
+                if (opened.bleeding && initial?.bleeding == true) {
                     ChoiceRow(
                         label = R.string.flow,
                         choices = listOf(ChoiceOption(Flow.UNKNOWN, R.string.flow_unknown, Icons.Outlined.WaterDrop)) + flowLabels,
@@ -767,7 +767,10 @@ internal fun DayLogSheet(
     if (confirmDelete) DeleteInformationDialog(
         dateLabel = dateLabel,
         onCancel = { confirmDelete = false },
-        onConfirm = { confirmDelete = false; onSave(opened, DayLog(day).preservePeriodFrom(opened)) },
+        onConfirm = { confirmDelete = false; 
+            // Delete what is stored now, including values that arrived after this sheet opened.
+            (initial ?: opened).let { onSave(it, DayLog(day).preservePeriodFrom(it)) }
+        },
     )
     if (confirmDiscard) DiscardChangesDialog(
         onKeepEditing = { confirmDiscard = false },

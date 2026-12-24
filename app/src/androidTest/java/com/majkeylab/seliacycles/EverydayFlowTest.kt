@@ -125,6 +125,19 @@ class EverydayFlowTest {
         }
     }
 
+    @Test fun deletingADayAlsoRemovesWhatArrivedBehindTheEditor() {
+        CycleStore(context).use { it.replace(CycleBackup(period(today.minusDays(9), 3))) }
+        launch().use { activity ->
+            compose.onNodeWithText(text(R.string.more_details)).performScrollTo().performClick()
+            activity.onActivity { model.quickLog(today) { log -> log.copy(mood = Mood.LOW) } }
+            compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[today]?.mood == Mood.LOW }
+            compose.onNodeWithText(text(R.string.delete_information)).performClick()
+            compose.onNodeWithText(text(R.string.confirm_delete)).performClick()
+            compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[today] == null }
+            assertEquals(3, CycleStore(context).use { store -> store.load().logs.size })
+        }
+    }
+
     @Test fun aProtectedExportReplacesALongerFile() {
         CycleStore(context).use { it.replace(CycleBackup(period(today, 1))) }
         val file = File(context.cacheDir, "longer.selia").apply { writeBytes(ByteArray(200_000) { 7 }) }

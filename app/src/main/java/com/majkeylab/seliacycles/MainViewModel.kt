@@ -225,6 +225,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
+        if (result.isSuccess) StoreChanges.notifyChanged(this@MainViewModel)
         if (revision == storeRevision) reload(if (result.isFailure) R.string.operation_failed else null, revision)
     }
 
@@ -325,7 +326,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
-        if (revision != storeRevision) return@launch
+        if (result.isSuccess) StoreChanges.notifyChanged(this@MainViewModel)
+        if (revision != storeRevision) {
+            unpublishedChange = true
+            return@launch
+        }
         reload(result.fold(
             onSuccess = { calendarFailed -> if (calendarFailed) R.string.calendar_cleanup_pending else null },
             onFailure = { R.string.operation_failed },
@@ -601,6 +606,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if (revision != storeRevision) return@launch
                 val target = session
                 withContext(Dispatchers.IO) {
+                    if (localProfiles.profiles().none { it.id == target.profile.id }) throw ProfileRemovedException()
                     val backup = target.store.load()
                     val existingSnapshots = target.store.loadForecastSnapshots()
                     val missingSnapshots = ForecastSnapshotPlanner.missingSnapshots(
@@ -628,6 +634,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         if (revision != storeRevision) return@launch
+        if (loaded.exceptionOrNull() is ProfileRemovedException) {
+            // Another window deleted the profile that is open here.
+            _state.value = _state.value.copy(profiles = localProfiles.profiles())
+            selectProfile(localProfiles.selected().id)
+            return@launch
+        }
         unpublishedChange = false
         _state.value = loaded.fold(
             onSuccess = {
@@ -718,6 +730,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         CoroutineScope(Dispatchers.IO).launch { storeMutex.withLock { session.store.close() } }
     }
 }
+
+private class ProfileRemovedException : Exception("The open profile no longer exists")
 
 private data class LoadedState(
     val content: CycleContent,

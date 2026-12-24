@@ -18,6 +18,47 @@ import org.junit.Test
 
 class ProfileSessionTest {
     @Test
+    fun aSecondWindowDoesNotKeepClearedRecordsOrADeletedProfile() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as Application
+        check(context.packageName.endsWith(".qa"))
+        val today = LocalDate.now()
+        val profiles = LocalProfiles(context)
+        val extra = profiles.create("Second window")
+        CycleStore(context, extra.id).use { it.saveLog(DayLog(today, note = "Private")) }
+        profiles.select(extra.id)
+        val stores = ViewModelStore()
+        try {
+            val (main, second) = withContext(Dispatchers.Main) {
+                List(2) { index -> MainViewModel(context).also { stores.put("window-$index", it) } }
+            }
+            suspend fun settled(model: MainViewModel, condition: (AppState) -> Boolean) =
+                withTimeout(10_000) { model.state.first { !it.busy && !it.loading && condition(it) } }
+            listOf(main, second).forEach { model -> settled(model) { it.logsByDay[today]?.note == "Private" } }
+
+            withContext(Dispatchers.Main) { second.clearAll() }
+            settled(second) { it.backup.logs.isEmpty() }
+            settled(main) { it.backup.logs.isEmpty() }
+
+            withContext(Dispatchers.Main) { second.deleteProfile() }
+            settled(second) { it.activeProfile.id == LocalProfiles.DEFAULT_ID }
+            val state = settled(main) { it.activeProfile.id == LocalProfiles.DEFAULT_ID }
+            assertFalse(state.profiles.any { it.id == extra.id })
+            assertFalse(state.loadFailed)
+            assertFalse(context.getDatabasePath(profileDatabaseName(extra.id)).exists())
+
+            withContext(Dispatchers.Main) { second.quickLog(today) { it.copy(mood = Mood.GOOD) } }
+            settled(main) { it.logsByDay[today]?.mood == Mood.GOOD }
+            Unit
+        } finally {
+            withContext(Dispatchers.Main) { stores.clear() }
+            if (profiles.profiles().any { it.id == extra.id }) {
+                context.deleteDatabase(profileDatabaseName(extra.id))
+                profiles.remove(extra.id)
+            }
+        }
+    }
+
+    @Test
     fun queuedThemeTogglesPreserveStartedPeriod() = runBlocking {
         val application = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as Application
         check(application.packageName.endsWith(".qa"))
