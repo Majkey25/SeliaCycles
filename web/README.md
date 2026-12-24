@@ -34,3 +34,9 @@ Default: only exact loopback names (`localhost`, `127.0.0.1`, `[::1]`) are allow
 2. On the separate hosting project/origin, make `dedicatedOrigin` in `origin.js` the exact scheme and hostname (with port only if non-default), no path or trailing slash. Do not accept wildcards or embed this app in other pages. Bump the service-worker cache version when application files change.
 3. Deploy the static assets from `web/`, except tests and the README, to the dedicated origin. Ensure JavaScript modules use a JS MIME type and HTTPS works. Rerun tests; on an actual iPhone verify install, restart offline, backup, restore and absence of diary data in network traffic.
 4. Only when verified, replace the informational instructions in `site/app/index.html` with a clear link to the new origin. Never move or redirect the old privacy/legal pages to the app. No DNS or Pages settings changes are performed by this branch.
+
+## Journal workflow
+
+Calendar, history and privacy are separate views. The day counter always uses the last explicitly marked start on or before today. History lists observed intervals and the number of recorded/bleeding days, not assumed duration. Bulk entry edits only confirmed dates: select a range, choose an intensity for previously unmarked days and confirm how many records will change. Entries with known flow retain their intensity. Clearing a range removes the flow and start flags only; other daily data survives. Last-range undo works in the same open session; conflict-aware transactions refuse to overwrite altered days. No fertility probabilities, medical diagnosis, automatic population of future days, or cloud sync. The v1 IndexedDB records and .scycles envelope remain unchanged. Run all tests with `node --test web/test/*.test.mjs`.
+
+[Mobile calendar and history screenshots (synthetic data, Chromium)](test/evidence/journal-mobile.webp)
