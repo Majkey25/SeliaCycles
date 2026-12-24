@@ -1,5 +1,6 @@
 import {blank,dateKey,decrypt,empty,encrypt,record,summary,validDate} from './core.mjs';
 import {openDB,readAll,put,remove,replace} from './db.mjs';
+if (!globalThis.seliaCyclesAllowsOrigin?.(location.href) || window.top !== window.self || !isSecureContext) throw Error("Calendar origin is not approved.");
 const $=id=>document.getElementById(id), todayKey=()=>dateKey(new Date()), focusDate=s=>new Date(s+'T12:00:00'), short=s=>focusDate(s).toLocaleDateString('cs-CZ');
 let selected=todayKey(), month=new Date(new Date().getFullYear(),new Date().getMonth(),1,12), db, records=new Map(), dirty=false,busy=false,timer;
 const buttons=['backup','restore','wipe','report'];

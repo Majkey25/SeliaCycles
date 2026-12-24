@@ -1,6 +1,6 @@
 # Selia Cycles web
 
-A Czech-language, dependency-free installable web edition, isolated from the Android build and existing website. It is not deployed by this branch. No original files are changed.
+A Czech-language, dependency-free installable web edition, isolated from the Android build and existing website. The shared GitHub Pages site serves only a static informational entry at `/SeliaCycles/app/`. The diary itself does not run there. All pre-existing privacy, legal and Play pages are preserved.
 
 ## Try it locally
 
@@ -25,3 +25,12 @@ The web-only `.scycles` envelope contains version, random 16-byte salt, random 1
 Use only invented dates and symptoms. Save and reopen a record, edit or remove it, mark two starts and inspect the estimate, cancel a restore, and try a wrong password before restoring successfully. Confirm the network log has no diary data while saving or exporting; test a cold reload offline after installation and test a real iPhone before claiming iOS support. No Play/App Store publication or GitHub Pages configuration is included.
 
 The optional browser smoke test uses Playwright Chromium with synthetic records: with Playwright available on Node's module path and its browser installed, run `node web/test/browser.cjs`. Set `CHROMIUM_PATH` to an existing Chromium executable or `QA_SCREENSHOT` for an optional local capture. Neither dependency ships to users.
+
+## Origin setup for a real deployment
+
+Default: only exact loopback names (`localhost`, `127.0.0.1`, `[::1]`) are allowed. A shared `majkey25.github.io` production origin is always denied. The app mounts its editor, opens IndexedDB and registers its service worker only on an approved, secure, top-level origin. A subpath is not an origin, and neither a URL parameter nor user-controlled hostname can turn this gate on.
+
+1. Choose a **separate HTTPS hostname** under your control, used only for the diary. Do not change the existing Pages site's domain, canonical policy URL, or Android listing. Verify DNS ownership and hosting configuration before publishing a link.
+2. On the separate hosting project/origin, make `dedicatedOrigin` in `origin.js` the exact scheme and hostname (with port only if non-default), no path or trailing slash. Do not accept wildcards or embed this app in other pages. Bump the service-worker cache version when application files change.
+3. Deploy the static assets from `web/`, except tests and the README, to the dedicated origin. Ensure JavaScript modules use a JS MIME type and HTTPS works. Rerun tests; on an actual iPhone verify install, restart offline, backup, restore and absence of diary data in network traffic.
+4. Only when verified, replace the informational instructions in `site/app/index.html` with a clear link to the new origin. Never move or redirect the old privacy/legal pages to the app. No DNS or Pages settings changes are performed by this branch.

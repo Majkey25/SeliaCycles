@@ -7,11 +7,13 @@
   <meta name="theme-color" content="#fcf7f4">
   <meta name="description" content="Soukromý menstruační kalendář. Bez účtu, analytiky a nahrávání záznamů.">
   <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.css">
   <title>Selia Cycles · Soukromý kalendář</title>
-  <script type="module" src="app.js"></script>
+  <script src="origin.js"></script><script type="module" src="boot.mjs"></script>
 </head>
 <body>
+<main id="origin-notice"><h1>Selia Cycles</h1><p>Kalendář se na této adrese nespouští. Pro citlivé záznamy používá pouze schválenou samostatnou doménu nebo místní server na tomto zařízení.</p><noscript>Pro spuštění na povolené adrese zapni JavaScript.</noscript></main>
+<template id="calendar-template">
 <header><div class="brand"><img src="icon-192.png" width="38" height="38" alt=""><b>Selia Cycles</b></div><a href="#privacy">Soukromí</a></header>
 <main>
 <section aria-label="Přehled"><h1>Můj kalendář</h1><p class="muted">Osobní záznamy, jen v tomto zařízení.</p>
@@ -43,4 +45,4 @@
 <button type="button" id="persist">Požádat o trvalé uložení</button></details>
 <details><summary>Vymazání dat</summary><p>Vymaže všechny denní záznamy této webové verze. Neovlivní stažené zálohy ani původní aplikaci.</p><button id="wipe" class="danger">Vymazat všechny záznamy</button></details>
 </section><div id="status" role="status" aria-live="polite"></div><noscript>Pro místní kalendář je potřeba JavaScript.</noscript>
-</main><section id="print-only"><h1>Selia Cycles</h1><p>Souhrn zaznamenaných dnů</p><div id="print-data"></div></section></body></html>
+</main><section id="print-only"><h1>Selia Cycles</h1><p>Souhrn zaznamenaných dnů</p><div id="print-data"></div></section></template></body></html>
