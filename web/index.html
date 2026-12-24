@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fcf7f4">
+  <meta name="description" content="Soukromý menstruační kalendář. Bez účtu, analytiky a nahrávání záznamů.">
+  <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="app.css">
+  <title>Selia Cycles · Soukromý kalendář</title>
+  <script src="origin.js"></script><script type="module" src="boot.mjs"></script>
+</head>
+<body>
+<main id="origin-notice"><h1>Selia Cycles</h1><p>Kalendář se na této adrese nespouští. Pro citlivé záznamy používá pouze schválenou samostatnou doménu nebo místní server na tomto zařízení.</p><noscript>Pro spuštění na povolené adrese zapni JavaScript.</noscript></main>
+<template id="calendar-template">
+<header><div class="brand"><img src="icon-192.png" width="38" height="38" alt=""><b>Selia Cycles</b></div><a href="#privacy">Soukromí</a></header>
+<main>
+<section aria-label="Přehled"><h1>Můj kalendář</h1><p class="muted">Osobní záznamy, jen v tomto zařízení.</p>
+<div class="layout"><div>
+<section class="panel calendar"><div class="row"><h2 id="month">Kalendář</h2><div class="toolbar"><button id="prev" aria-label="Předchozí měsíc">‹</button><button id="today">Dnes</button><button id="next" aria-label="Další měsíc">›</button></div></div>
+<div class="week" aria-hidden="true"><span>Po</span><span>Út</span><span>St</span><span>Čt</span><span>Pá</span><span>So</span><span>Ne</span></div>
+<div id="days" class="days" role="group" aria-labelledby="month"></div>
+<details class="jump"><summary>Přejít na datum</summary><label for="jumpDate">Vybrat datum</label><input id="jumpDate" type="date" min="1900-01-01" max="2199-12-31"></details><div class="legend"><span>● Krvácení</span><span>◌ Špinění</span><span>• Jiný záznam</span></div></section>
+<section class="panel"><div class="row"><h2>Přehled cyklu</h2><button id="report" type="button">Tisk přehledu</button></div><p id="stat"></p><p id="estimate" class="muted"></p><small>Odhad podle zaznamenaných začátků není diagnóza ani metoda antikoncepce.</small></section>
+</div>
+<section class="panel"><p class="eyebrow">Vybraný den</p><h2 id="selected"></h2>
+<form id="entry"><fieldset id="fields" disabled><label for="flow">Krvácení</label><select id="flow"><option value="">Bez záznamu</option><option value="spot">Špinění</option><option value="light">Slabé</option><option value="medium">Střední</option><option value="heavy">Silné</option></select>
+<label class="check"><input type="checkbox" id="start"> První den menstruace</label>
+<details id="more"><summary>Další údaje</summary><label for="mood">Nálada</label><select id="mood"><option value="">Bez záznamu</option><option value="low">Nízká</option><option value="neutral">Neutrální</option><option value="good">Dobrá</option></select>
+<label for="pain">Bolest (0–10)</label><input id="pain" type="number" min="0" max="10" inputmode="numeric">
+<label for="temp">Bazální teplota (°C)</label><input id="temp" type="number" min="30" max="45" step="0.01" inputmode="decimal">
+<label for="symptoms">Příznaky</label><input id="symptoms" type="text" maxlength="160" placeholder="Např. bolest hlavy">
+</details>
+<label for="note">Soukromá poznámka</label><textarea id="note" rows="3" maxlength="2000"></textarea>
+<div class="actions"><button class="primary" type="submit">Uložit den</button><button id="remove" type="button">Smazat den</button></div>
+</fieldset></form>
+</section></div></section>
+<section id="privacy" class="panel privacy"><h2>Soukromí a záloha</h2>
+<p>Záznamy zůstávají v úložišti tohoto prohlížeče. Nejsou tady účet, analytika ani synchronizace. Místní databáze nemá vlastní heslo; používej zámek zařízení.</p>
+<details><summary>Šifrovaná záloha a obnova</summary><p>Záloha obsahuje všechny záznamy. Ztracené heslo nejde obnovit. Při smazání dat webu bez zálohy o záznamy přijdeš. Tento formát je pouze pro webovou verzi.</p>
+<label for="password">Heslo zálohy (nejméně 12 znaků)</label><input type="password" id="password" minlength="12" maxlength="256" autocomplete="off">
+<div class="actions"><button id="backup">Stáhnout zálohu</button><button id="restore">Obnovit ze souboru</button></div><input id="file" type="file" accept=".scycles,application/json" hidden></details>
+<details><summary>Instalace a úložiště</summary><p>iPhone: v Safari zvol Sdílet → Přidat na plochu. Pro první otevření potřebuješ internet. Anonymní režim se pro ukládání nehodí.</p><p id="offline">Připravuji offline režim…</p>
+<button type="button" id="persist">Požádat o trvalé uložení</button></details>
+<details><summary>Vymazání dat</summary><p>Vymaže všechny denní záznamy této webové verze. Neovlivní stažené zálohy ani původní aplikaci.</p><button id="wipe" class="danger">Vymazat všechny záznamy</button></details>
+</section><div id="status" role="status" aria-live="polite"></div><noscript>Pro místní kalendář je potřeba JavaScript.</noscript>
+</main><section id="print-only"><h1>Selia Cycles</h1><p>Souhrn zaznamenaných dnů</p><div id="print-data"></div></section></template></body></html>
