@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3 - 2026-12-26
+
+- Selia Cycles is now TideDiary. Calendars and backups stay in place. The app can still identify older event names when you review calendar entries.
+
 ## 1.2.2 - 2026-12-26
 
 ### Fixed

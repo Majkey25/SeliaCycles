@@ -25,8 +25,8 @@ android {
         applicationId = "com.majkeylab.seliacycles"
         minSdk = 29
         targetSdk = 36
-        versionCode = 45
-        versionName = "1.2.2"
+        versionCode = 46
+        versionName = "1.2.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "EXTERNAL_DONATIONS_ENABLED", (distributionChannel == "github").toString())
         buildConfigField("boolean", "PLAY_AGE_SIGNALS", (distributionChannel == "play").toString())
