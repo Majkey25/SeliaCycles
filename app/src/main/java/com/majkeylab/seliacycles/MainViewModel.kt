@@ -544,7 +544,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun enableAutoBackup(folder: Uri) = viewModelScope.launch {
         val password = exportPassword
         exportPassword = null
-        runAutoBackup {
+        runAutoBackup(changingSetup = AutoBackup.status.value != null) {
             AutoBackup.enable(getApplication(), folder, BackupCrypto.deriveKey(checkNotNull(password) { "The backup password is gone" }))
         }
     }
@@ -558,14 +558,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private suspend fun runAutoBackup(action: () -> AutoBackupResult?) {
+    private suspend fun runAutoBackup(changingSetup: Boolean = false, action: () -> AutoBackupResult?) {
         val result = withContext(Dispatchers.IO) { runCatching(action) }
         result.exceptionOrNull()?.let { Log.e("SeliaCycles", "Automatic backup change failed (${it.javaClass.simpleName})") }
         _state.value = _state.value.copy(exportMessage = when (result.getOrDefault(AutoBackupResult.FAILED)) {
             AutoBackupResult.SAVED -> R.string.auto_backup_saved
             AutoBackupResult.PARTIAL_SETUP -> R.string.auto_backup_partial_setup
             AutoBackupResult.NOTHING_TO_SAVE -> R.string.auto_backup_empty
-            AutoBackupResult.FAILED -> R.string.auto_backup_failed_body
+            AutoBackupResult.FAILED -> if (changingSetup) R.string.auto_backup_unchanged else R.string.auto_backup_failed_body
             null -> null
         })
     }

@@ -49,6 +49,7 @@
     <string name="auto_backup">Automatische Sicherung</string>
     <string name="auto_backup_body">Speichert einmal täglich eine verschlüsselte Kopie aller Kalender auf diesem Telefon in einem Ordner deiner Wahl. Pro Kalender und Einrichtung bleiben drei Kopien erhalten. Nach einem Ordner- oder Passwortwechsel bleiben ältere Sicherungen im ursprünglichen Ordner.</string>
     <string name="auto_backup_partial_setup">Die neuen Sicherungseinstellungen sind aktiv. Bewahre das neue Passwort auf. Einige Kalender konnten nicht gesichert werden.</string>
+    <string name="auto_backup_unchanged">Die Änderung ist fehlgeschlagen. Der bisherige Sicherungsordner und das bisherige Passwort bleiben aktiv.</string>
     <string name="auto_backup_password_body">Eine Kopie kann mit dem Ordner das Telefon verlassen. Deshalb ist sie immer verschlüsselt.</string>
     <string name="auto_backup_choose_folder">Ordner wählen</string>
     <string name="auto_backup_folder">Ordner: %1$s</string>

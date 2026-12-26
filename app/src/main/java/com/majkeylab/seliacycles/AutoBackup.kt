@@ -184,7 +184,7 @@ internal object AutoBackup {
             throw error
         }
         // Never rotate history until the new key and all recorded copies are durable.
-        if (result == AutoBackupResult.SAVED) batch.expired.forEach(batch::delete)
+        batch.expired.forEach(batch::delete)
         return result
     }
 

@@ -49,6 +49,7 @@
     <string name="auto_backup">Automatyczna kopia</string>
     <string name="auto_backup_body">Raz dziennie zapisuje zaszyfrowaną kopię wszystkich kalendarzy z tego telefonu w wybranym folderze. Zachowuje trzy kopie każdego kalendarza dla danej konfiguracji. Po zmianie folderu lub hasła starsze kopie pozostają w pierwotnym folderze.</string>
     <string name="auto_backup_partial_setup">Nowe ustawienia kopii są aktywne. Zachowaj nowe hasło. Nie udało się utworzyć kopii niektórych kalendarzy.</string>
+    <string name="auto_backup_unchanged">Zmiana nie powiodła się. Poprzedni folder kopii i hasło nadal obowiązują.</string>
     <string name="auto_backup_password_body">Kopia może wraz z folderem opuścić telefon, dlatego zawsze jest zaszyfrowana.</string>
     <string name="auto_backup_choose_folder">Wybierz folder</string>
     <string name="auto_backup_folder">Folder: %1$s</string>

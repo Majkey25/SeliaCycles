@@ -49,6 +49,7 @@
     <string name="auto_backup">Copia automática</string>
     <string name="auto_backup_body">Una vez al día guarda una copia cifrada de todos los calendarios de este teléfono en la carpeta que elijas. Conserva tres copias por calendario y configuración. Al cambiar de carpeta o contraseña, las copias anteriores permanecen en la carpeta original.</string>
     <string name="auto_backup_partial_setup">La nueva configuración está activa. Guarda la nueva contraseña. No se pudieron copiar algunos calendarios.</string>
+    <string name="auto_backup_unchanged">El cambio ha fallado. La carpeta y la contraseña anteriores siguen activas.</string>
     <string name="auto_backup_password_body">La copia puede salir del teléfono con la carpeta, por eso siempre va cifrada.</string>
     <string name="auto_backup_choose_folder">Elegir carpeta</string>
     <string name="auto_backup_folder">Carpeta: %1$s</string>

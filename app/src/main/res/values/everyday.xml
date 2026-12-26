@@ -49,6 +49,7 @@
     <string name="auto_backup">Automatic backup</string>
     <string name="auto_backup_body">Once a day, saves an encrypted copy of every calendar on this phone to a folder you choose. Keeps three copies per calendar and setup. Earlier backups stay in their original folder after a folder or password change.</string>
     <string name="auto_backup_partial_setup">New backup settings are active. Keep the new password. Some calendars could not be backed up.</string>
+    <string name="auto_backup_unchanged">The change failed. Your previous backup folder and password are still active.</string>
     <string name="auto_backup_password_body">A copy can leave the phone with the folder, so it is always encrypted.</string>
     <string name="auto_backup_choose_folder">Choose a folder</string>
     <string name="auto_backup_folder">Folder: %1$s</string>
