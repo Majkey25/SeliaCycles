@@ -137,6 +137,49 @@ class CalendarWidgetTest {
         }
     }
 
+    @Test fun hiddenWidgetBandsDoNotEncodePrivateRecords() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        check(context.packageName.endsWith(".qa"))
+        val today = LocalDate.of(2026, 10, 28)
+        val month = YearMonth.from(today)
+        val locale = context.resources.configuration.locales[0]
+        val settings = AppSettings(theme = AppTheme.LIGHT, predictionsEnabled = false)
+        val profile = LocalProfile(LocalProfiles.DEFAULT_ID, "Widget QA")
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { _ ->
+                fun hostPixels(logs: List<DayLog>): Bitmap {
+                    val content = CycleContent(CycleBackup(logs, settings), referenceDate = today)
+                    val parent = FrameLayout(context)
+                    val view = calendarWidgetViews(context, 77, profile, content, month, false)
+                        .apply(context, parent)
+                    val width = (340 * context.resources.displayMetrics.density).toInt()
+                    val height = (360 * context.resources.displayMetrics.density).toInt()
+                    view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+                    view.layout(0, 0, width, height)
+                    // A widget host owns these Views and can inspect invisible drawables.
+                    CalendarPaging.gridDays(month, settings.firstDayOfWeek).forEach { day ->
+                        val cell = view.findCalendarDay(day, locale)
+                        listOf(R.id.widget_period, R.id.widget_fertile).forEach { band ->
+                            cell.findViewById<ImageView>(band).imageAlpha = 255
+                        }
+                    }
+                    return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+                        view.draw(Canvas(it))
+                    }
+                }
+                val empty = hostPixels(emptyList())
+                val recorded = hostPixels(listOf(DayLog(today, bleeding = true, flow = Flow.LIGHT)))
+                try {
+                    assertTrue("Disabled markings must send no record-dependent band shapes", empty.sameAs(recorded))
+                } finally {
+                    empty.recycle()
+                    recorded.recycle()
+                }
+            }
+        }
+    }
+
     @Test fun widgetKeepsItsProfileAndClearsDeletedProfileInsteadOfFallingBack() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         check(context.packageName.endsWith(".qa"))
