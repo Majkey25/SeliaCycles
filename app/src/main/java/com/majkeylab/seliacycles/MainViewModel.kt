@@ -563,6 +563,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         result.exceptionOrNull()?.let { Log.e("SeliaCycles", "Automatic backup change failed (${it.javaClass.simpleName})") }
         _state.value = _state.value.copy(exportMessage = when (result.getOrDefault(AutoBackupResult.FAILED)) {
             AutoBackupResult.SAVED -> R.string.auto_backup_saved
+            AutoBackupResult.PARTIAL_SETUP -> R.string.auto_backup_partial_setup
             AutoBackupResult.NOTHING_TO_SAVE -> R.string.auto_backup_empty
             AutoBackupResult.FAILED -> R.string.auto_backup_failed_body
             null -> null

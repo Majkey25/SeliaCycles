@@ -59,7 +59,7 @@ Selia Cycles is a private period calendar for Android. It records bleeding, spot
 - Combined cycle and profile settings for predictions, tracking goal, life situation, body context, and luteal phase.
 - Clear device, sun, and moon theme controls plus six palettes, a pencil-marked custom option, a color picker, and optional exact hex values.
 - Local import and export with no upload. A backup can be protected with a password (`.selia`) or stay compatible (`.pc`); both preserve the complete local record.
-- Optional automatic backup: encrypted daily copies of all calendars in a folder the user picks, with the last three kept.
+- Optional automatic backup keeps the three latest encrypted daily copies per calendar and backup setup. Changing the folder or password starts a separate history. Keep your previous password to open older copies and remove them manually when you no longer need them.
 - Optional local period reminders at a chosen time.
 - Android device-to-device transfer during new-device setup without ordinary cloud backup of reproductive data.
 - One-action deletion of all local app data.

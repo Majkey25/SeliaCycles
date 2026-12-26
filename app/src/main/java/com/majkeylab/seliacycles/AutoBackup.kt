@@ -16,6 +16,8 @@ import androidx.work.WorkerParameters
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -31,7 +33,7 @@ import kotlinx.coroutines.withContext
 
 internal data class AutoBackupStatus(val folder: String, val lastSuccess: Long?, val failed: Boolean)
 
-internal enum class AutoBackupResult { SAVED, NOTHING_TO_SAVE, FAILED }
+internal enum class AutoBackupResult { SAVED, NOTHING_TO_SAVE, PARTIAL_SETUP, FAILED }
 
 internal enum class BackupAction { KEEP, REPAIR, CREATE }
 
@@ -86,14 +88,15 @@ internal object AutoBackup {
             val state = Properties().apply {
                 setProperty(FOLDER, folder.toString())
                 setProperty(FOLDER_NAME, folderName(context, folder))
-                // Another phone or an earlier installation can use the same folder. Its copies belong to it.
-                setProperty(INSTALLATION, previous?.getProperty(INSTALLATION) ?: UUID.randomUUID().toString().take(8))
+                // A provider can refuse rollback deletion. Files from an uncommitted password
+                // must never count towards the working setup's three recoverable copies.
+                setProperty(INSTALLATION, UUID.randomUUID().toString())
                 // The records in this app's private storage are readable to the same reader, so the key adds no exposure.
                 setProperty(SALT, key.salt.encoded())
                 setProperty(ITERATIONS, key.iterations.toString())
                 setProperty(SECRET, key.secret.encoded())
             }
-            backUpProfiles(context, state, destination, replacing = oldFolder != null) {
+            backUpProfiles(context, state, destination, configuring = true) {
                 schedule()
                 try {
                     write(context, state)
@@ -140,7 +143,7 @@ internal object AutoBackup {
     /** Writes each calendar that changed since its last copy. One unreadable calendar does not stop the others. */
     fun run(context: Context): AutoBackupResult = synchronized(lock) {
         val state = read(context) ?: return@synchronized AutoBackupResult.FAILED
-        backUpProfiles(context, state, DocumentsFolder(context, state.getProperty(FOLDER).toUri()), replacing = false) {
+        backUpProfiles(context, state, DocumentsFolder(context, state.getProperty(FOLDER).toUri()), configuring = false) {
             write(context, state)
         }
     }
@@ -149,7 +152,7 @@ internal object AutoBackup {
         context: Context,
         state: Properties,
         folder: BackupFolder,
-        replacing: Boolean,
+        configuring: Boolean,
         persist: () -> Unit,
     ): AutoBackupResult {
         val batch = BackupBatch(folder)
@@ -162,22 +165,26 @@ internal object AutoBackup {
             val failures = results.mapNotNull { it.exceptionOrNull() }
             failures.forEach { Log.e("SeliaCycles", "Automatic backup failed (${it.javaClass.simpleName})") }
             // An unreadable calendar does not invalidate a folder that accepted the other calendars.
-            check(!replacing || !batch.folderFailed) { "Could not write to the backup folder" }
-            check(!replacing || failures.isEmpty() || batch.created.isNotEmpty()) { "No calendar could be backed up" }
+            if (configuring) {
+                check(!batch.folderFailed) { "Could not write to the backup folder" }
+                check(failures.isEmpty() || batch.created.isNotEmpty()) { "No calendar could be backed up" }
+                if (batch.created.isEmpty()) folder.files()
+            }
             result = when {
+                failures.isNotEmpty() && configuring -> AutoBackupResult.PARTIAL_SETUP
                 failures.isNotEmpty() -> AutoBackupResult.FAILED
                 results.none { it.getOrThrow() } -> AutoBackupResult.NOTHING_TO_SAVE
                 else -> AutoBackupResult.SAVED
             }
             if (result == AutoBackupResult.SAVED) state.setProperty(LAST_SUCCESS, System.currentTimeMillis().toString())
-            if (result == AutoBackupResult.FAILED) state.setProperty(FAILED, "true") else state.remove(FAILED)
+            if (failures.isNotEmpty()) state.setProperty(FAILED, "true") else state.remove(FAILED)
             persist()
         } catch (error: Exception) {
             batch.created.forEach(batch::delete)
             throw error
         }
         // Never rotate history until the new key and all recorded copies are durable.
-        if (!replacing || result == AutoBackupResult.SAVED) batch.expired.forEach(batch::delete)
+        if (result == AutoBackupResult.SAVED) batch.expired.forEach(batch::delete)
         return result
     }
 
@@ -333,17 +340,19 @@ internal object AutoBackup {
         ?.let { file -> Properties().apply { file.openRead().use(::load) } }
 
     private fun write(context: Context, state: Properties) {
-        val file = file(context)
-        val output = file.startWrite()
+        val target = file(context).baseFile
+        val staged = File.createTempFile("auto-backup-", ".tmp", target.parentFile)
         try {
-            state.store(output, null)
-            file.finishWrite(output)
-        } catch (error: Exception) {
-            file.failWrite(output)
-            throw error
+            staged.outputStream().use { output ->
+                state.store(output, null)
+                output.fd.sync()
+            }
+            // Verify before committing. A failed read after replacement cannot safely trigger rollback.
+            check(staged.inputStream().use { Properties().apply { load(it) } } == state)
+            Files.move(staged.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            staged.delete()
         }
-        // AtomicFile can log a failed rename instead of throwing. Do not release the previous folder on that path.
-        check(readFile(context) == state) { "Could not save backup settings" }
         publish(state)
     }
 

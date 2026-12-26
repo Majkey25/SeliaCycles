@@ -91,7 +91,7 @@ class AutoBackupFolderTest {
         val second = twoCalendars()
         val folder = TestFolder()
         val original = folder.files()
-        folder.failPrefix = "Selia-Cycles-auto-12345678-${second.take(8)}-"
+        folder.failProfile = second.take(8)
         repeat(4) { attempt ->
             assertFailsWith<IllegalStateException> {
                 AutoBackup.enable(context, old, newKey, folder) { throw AssertionError("Scheduled a failed change") }
@@ -116,7 +116,7 @@ class AutoBackupFolderTest {
             AutoBackup.enable(failing, old, newKey, folder) {
                 assertEquals(2, folder.created.size)
                 assertTrue(folder.deleted.isEmpty())
-                // A regular file cannot hold AtomicFile's settings file.
+                // A regular file cannot hold the staged settings.
                 failing.blockSettings = true
             }
         }
@@ -139,17 +139,37 @@ class AutoBackupFolderTest {
     }
 
     @Test
-    fun `a successful change rotates the oldest copy only after saving settings`() {
+    fun `a successful change starts its own history and retains previous passwords' copies`() {
         twoCalendars()
         val folder = TestFolder()
-        val oldest = folder.files().keys.first()
-        folder.onDelete = { assertTrue(file.readText().contains("copy_default=")) }
+        val originals = folder.files()
         assertEquals(AutoBackupResult.SAVED, AutoBackup.enable(context, old, newKey, folder) {
             assertTrue(folder.deleted.isEmpty())
         })
-        assertEquals(listOf(oldest), folder.deleted)
+        assertTrue(folder.deleted.isEmpty())
+        assertTrue(folder.files().keys.containsAll(originals.keys))
+        val saved = Properties().apply { file.inputStream().use(::load) }
+        assertTrue(saved.getProperty("copy_default").startsWith("Selia-Cycles-auto-${saved.getProperty("installation")}-main-"))
         assertEquals(2, folder.created.size)
         assertTrue(folder.files().keys.containsAll(folder.created))
+    }
+
+    @Test
+    fun `a provider refusing cleanup cannot let rejected passwords evict working history`() {
+        val second = twoCalendars()
+        val folder = TestFolder()
+        val originals = folder.files().values.toList()
+        folder.failProfile = second.take(8)
+        folder.onDelete = { throw IOException("Deletion unavailable") }
+        repeat(4) {
+            assertFailsWith<IllegalStateException> {
+                AutoBackup.enable(context, old, newKey, folder) { throw AssertionError("Unexpected scheduling") }
+            }
+            assertOriginalSetup()
+        }
+        val prefix = "Selia-Cycles-auto-12345678-main-"
+        val next = prefix + "2026-01-04-010203.selia"
+        assertEquals(listOf(originals.first()), expiredBackups(folder.files().values.toList() + next, prefix))
     }
 
     @Test
@@ -157,7 +177,7 @@ class AutoBackupFolderTest {
         val second = twoCalendars()
         CycleStore(context).use { it.writableDatabase.execSQL("DROP TABLE day_logs") }
         val folder = TestFolder()
-        assertEquals(AutoBackupResult.FAILED, AutoBackup.enable(context, next, newKey, folder) {})
+        assertEquals(AutoBackupResult.PARTIAL_SETUP, AutoBackup.enable(context, next, newKey, folder) {})
         assertEquals(setOf(next), grants)
         val saved = Properties().apply { file.inputStream().use(::load) }
         assertEquals(next.toString(), saved.getProperty("folder"))
@@ -187,7 +207,7 @@ class AutoBackupFolderTest {
         val contents = mutableMapOf<Uri, ByteArray>()
         val created = mutableListOf<Uri>()
         val deleted = mutableListOf<Uri>()
-        var failPrefix: String? = null
+        var failProfile: String? = null
         var reuse: Uri? = null
         var onDelete: () -> Unit = {}
 
@@ -202,7 +222,7 @@ class AutoBackupFolderTest {
         }
 
         override fun write(document: Uri, bytes: ByteArray) {
-            if (failPrefix?.let { names.getValue(document).startsWith(it) } == true) throw IOException("Write failed")
+            if (failProfile?.let { "-$it-" in names.getValue(document) } == true) throw IOException("Write failed")
             contents[document] = bytes
         }
 
