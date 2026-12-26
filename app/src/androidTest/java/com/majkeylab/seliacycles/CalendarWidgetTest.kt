@@ -137,6 +137,57 @@ class CalendarWidgetTest {
         }
     }
 
+    @Test fun hiddenWidgetBandsDoNotEncodePrivateRecords() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        check(context.packageName.endsWith(".qa"))
+        val today = LocalDate.of(2026, 10, 28)
+        val month = YearMonth.from(today)
+        val locale = context.resources.configuration.locales[0]
+        val settings = AppSettings(theme = AppTheme.LIGHT)
+        val profile = LocalProfile(LocalProfiles.DEFAULT_ID, "Widget QA")
+        val empty = CycleContent(CycleBackup(emptyList(), settings), referenceDate = today)
+        val logs = listOf(today.minusDays(42), today.minusDays(14)).flatMap { start ->
+            (0L..4L).map { DayLog(start.plusDays(it), bleeding = true, flow = Flow.LIGHT) }
+        }
+        val recorded = CycleContent(CycleBackup(logs, settings), referenceDate = today)
+        val tracks = CalendarTracks(recorded, showFertility = settings.canEstimateFertility)
+        assertTrue(tracks.forDay(today).fertile)
+        assertEquals(CalendarPeriodLayer.RECORDED, tracks.forDay(today.minusDays(14)).period)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { _ ->
+                fun hostPixels(content: CycleContent, band: Int): Bitmap {
+                    val parent = FrameLayout(context)
+                    val view = calendarWidgetViews(context, 77, profile, content, month, false)
+                        .apply(context, parent)
+                    val width = (340 * context.resources.displayMetrics.density).toInt()
+                    val height = (360 * context.resources.displayMetrics.density).toInt()
+                    view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+                    view.layout(0, 0, width, height)
+                    // A widget host owns these Views and can inspect invisible drawables.
+                    CalendarPaging.gridDays(month, settings.firstDayOfWeek).forEach { day ->
+                        val cell = view.findCalendarDay(day, locale)
+                        cell.findViewById<ImageView>(band).imageAlpha = 255
+                    }
+                    return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+                        view.draw(Canvas(it))
+                    }
+                }
+                // Render each layer alone so that the period band cannot obscure the fertility band.
+                for (band in listOf(R.id.widget_period, R.id.widget_fertile)) {
+                    val baseline = hostPixels(empty, band)
+                    val actual = hostPixels(recorded, band)
+                    try {
+                        assertTrue("Disabled markings must send no record-dependent band shapes", baseline.sameAs(actual))
+                    } finally {
+                        baseline.recycle()
+                        actual.recycle()
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun widgetKeepsItsProfileAndClearsDeletedProfileInsteadOfFallingBack() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         check(context.packageName.endsWith(".qa"))

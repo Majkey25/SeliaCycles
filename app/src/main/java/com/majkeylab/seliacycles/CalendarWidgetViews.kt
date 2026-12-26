@@ -108,9 +108,9 @@ internal fun calendarWidgetViews(
                         tint(view, fill)
                         setInt(view, "setImageAlpha", (fill.alpha * 255).toInt())
                     }
-                    band(R.id.widget_period, periodFill) { tracks.forDay(it).period == state.period }
+                    band(R.id.widget_period, periodFill) { details && tracks.forDay(it).period == state.period }
                     paletteColor(R.id.widget_period) { palette, scheme -> calendarPeriodColor(palette, settings.customPalette, scheme.surface) }
-                    band(R.id.widget_fertile, fertilityFill) { tracks.forDay(it).fertile }
+                    band(R.id.widget_fertile, fertilityFill) { details && tracks.forDay(it).fertile }
                     color(R.id.widget_fertile, "setColorFilter") { it.tertiary }
                     color(R.id.widget_ovulation, "setColorFilter") { it.primary }
                     setInt(R.id.widget_ovulation, "setImageAlpha", if (state.ovulation) 51 else 0)
