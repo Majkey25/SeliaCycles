@@ -88,7 +88,7 @@ internal fun CalendarScreen(
     var choosingDate by rememberSaveable { mutableStateOf(false) }
     var selectedFilters by rememberSaveable { mutableStateOf(emptySet<TrackerFilter>()) }
     var showOriginalForecasts by rememberSaveable { mutableStateOf(false) }
-    val availableFilters = remember(state.backup.logs) { TrackerFilter.availableFilters(state.backup.logs) }
+    val availableFilters = state.content.trackerFilters
     val shownTracks = if (!showOriginalForecasts) tracks else remember(state.content, state.showFertility) {
         CalendarTracks(state.content, state.showFertility, showOriginalForecasts = true)
     }
@@ -151,7 +151,7 @@ internal fun CalendarScreen(
         }
     }
     if (choosingDate) DayPickerDialog(
-        initial = focusedDay ?: state.referenceDate,
+        initial = CalendarPaging.pickerDate(pagerState.currentPage, focusedDay, state.referenceDate),
         allowed = DayLog.MIN_DATE..DayLog.MAX_DATE,
         onDismiss = { choosingDate = false },
         onPick = { day ->
@@ -235,7 +235,7 @@ private const val MILLIS_PER_DAY = 86_400_000L
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun TrackerFilterSheet(
+internal fun TrackerFilterSheet(
     available: List<TrackerFilter>,
     selected: Set<TrackerFilter>,
     onSelectedChange: (Set<TrackerFilter>) -> Unit,
@@ -323,9 +323,10 @@ private fun CalendarMonthPage(
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.calendar_add_period))
         }
+        JournalButton(state, onDayClick, shownMonth, selectedFilters)
         TextButton(
             onClick = { legendExpanded = !legendExpanded },
-            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp),
+            modifier = Modifier.align(Alignment.CenterHorizontally),
         ) {
             Text(stringResource(if (legendExpanded) R.string.legend_less else R.string.legend_more))
             Spacer(Modifier.width(4.dp))

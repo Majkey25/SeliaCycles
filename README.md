@@ -12,6 +12,10 @@ Selia Cycles is a private period calendar for Android. It records bleeding, spot
 
 ## Features
 
+- Open the [Czech web calendar](https://majkey25.github.io/SeliaCycles/app/) on iPhone, iPad or desktop. The public web app keeps entries only in the open page. Download an encrypted web backup before leaving. See [web privacy](https://majkey25.github.io/SeliaCycles/#web) and the [web guide](web/README.md).
+- Search the Android journal by notes, imported details and symptom names. Use the calendar to start with a single month and the active filters, or open History to search all dates. Open any result to review and edit its day.
+- Tap the date on Today to jump to a day. Expand the symptom list to record an infrequent symptom without opening the full editor.
+
 - Separate local calendars with a profile switcher. Simple, Standard, and Detailed modes change the amount of information shown without deleting hidden records.
 - Daily fertility labels share the calendar calculation. Detailed mode also shows the uncertainty around estimated fertile days. These are not pregnancy probabilities or safe-day labels.
 - A full-width period-entry button below the month grid. Today has the stronger circle; the selected date has a quieter outline.

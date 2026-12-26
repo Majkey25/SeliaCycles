@@ -1,0 +1,13 @@
+<resources>
+    <string name="journal">Deník</string>
+    <string name="journal_search_action">Prohledat deník</string>
+    <string name="journal_month">Zápisy v měsíci (%1$d)</string>
+    <string name="journal_search">Poznámky a příznaky</string>
+    <string name="journal_clear">Vymazat hledání</string>
+    <string name="journal_all">Všechna data</string>
+    <string name="journal_count">Nalezené dny · %1$d</string>
+    <string name="journal_empty">Žádný zápis neodpovídá. Zkus jiné období, slovo nebo filtr.</string>
+    <string name="quick_show_all">Všechny příznaky</string>
+    <string name="quick_show_less">Méně příznaků</string>
+    <string name="quick_symptom_limit">Další vlastní příznak přidáš po odebrání některého z vybraných.</string>
+</resources>

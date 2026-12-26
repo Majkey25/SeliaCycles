@@ -339,6 +339,9 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                         Screen.HISTORY -> HistoryScreen(state, onOpenCycle = {
                             calendarTargetDay = it
                             screen = Screen.CALENDAR
+                        }, onOpenDay = {
+                            selectedDay = it
+                            daySheetMode = DaySheetMode.OVERVIEW
                         }, onExportReport = {
                             documentProfileId = state.activeProfile.id
                             createReport.launch("Selia-Cycles-${LocalDate.now()}.pdf")
@@ -458,7 +461,7 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                     showFertility = state.showFertility,
                     mode = state.activeProfile.mode,
                     usesContraception = state.backup.settings.profile.lifeSituation == LifeSituation.HORMONAL_CONTRACEPTION,
-                    knownTags = remember(state.content) { knownTags(state.backup.logs, state.referenceDate, count = 8) },
+                    knownTags = state.content.suggestedTags,
                     isBusy = isBusy,
                     saveFailed = saveFailed,
                     onRetryLoad = if (state.loadFailed) viewModel::retryLoad else null,

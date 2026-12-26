@@ -204,7 +204,8 @@ fun DayLog.withEdits(opened: DayLog, edited: DayLog): DayLog {
         medication = pick(DayLog::medication),
         importedDetails = pick(DayLog::importedDetails),
         contraception = pick(DayLog::contraception),
-        tags = pickEach(DayLog::tags).take(DayLog.MAX_TAGS).toSet(),
+        // If concurrent additions exceed the limit, reject the save and keep the draft open.
+        tags = pickEach(DayLog::tags),
     )
 }
 

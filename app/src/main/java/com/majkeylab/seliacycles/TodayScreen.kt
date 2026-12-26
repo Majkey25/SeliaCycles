@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CloudOff
@@ -100,6 +101,13 @@ internal fun TodayScreen(state: AppState, tracks: CalendarTracks, day: LocalDate
         day.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
             .replaceFirstChar { it.titlecase(locale) }
     }
+    var choosingDay by rememberSaveable { mutableStateOf(false) }
+    if (choosingDay) DayPickerDialog(
+        initial = day,
+        allowed = DayLog.MIN_DATE..DayLog.MAX_DATE,
+        onDismiss = { choosingDay = false },
+        onPick = { choosingDay = false; actions.selectDay(it) },
+    )
     val style = CalendarDayStyle.remember(state)
     val insight = remember(state.content, day) { if (day == today) state.todayInsight else state.content.model.forDate(day) }
     val ring = remember(state.content, state.showFertility, day) { cycleRing(state.content, state.showFertility, day, tracks) }
@@ -122,9 +130,16 @@ internal fun TodayScreen(state: AppState, tracks: CalendarTracks, day: LocalDate
             WeekStrip(state, tracks, style, day, actions.selectDay)
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 // Always one line: a wrapped date would move the ring away from the finger that drags along it.
-                Text(dateLabel, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = MaterialTheme.typography.bodyLarge.fontSize))
+                Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                    .clickable(onClickLabel = stringResource(R.string.calendar_choose_date)) { choosingDay = true }
+                    .heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(8.dp))
+                    Text(dateLabel, Modifier.weight(1f, fill = false), fontWeight = FontWeight.SemiBold, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = MaterialTheme.typography.bodyLarge.fontSize))
+                    Icon(Icons.Default.ArrowDropDown, stringResource(R.string.calendar_choose_date))
+                }
                 if (day != today) TextButton(onClick = { actions.selectDay(today) }) { Text(stringResource(R.string.back_to_today)) }
             }
         }
@@ -181,7 +196,7 @@ internal fun TodayScreen(state: AppState, tracks: CalendarTracks, day: LocalDate
 @Composable
 private fun TodayColumn(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) = Column(
     modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
-    verticalArrangement = Arrangement.spacedBy(20.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
     content = content,
 )
 

@@ -1,0 +1,13 @@
+<resources>
+    <string name="journal">Dziennik</string>
+    <string name="journal_search_action">Przeszukaj dziennik</string>
+    <string name="journal_month">Wpisy w miesiącu (%1$d)</string>
+    <string name="journal_search">Notatki i objawy</string>
+    <string name="journal_clear">Wyczyść wyszukiwanie</string>
+    <string name="journal_all">Wszystkie daty</string>
+    <string name="journal_count">Znalezione dni · %1$d</string>
+    <string name="journal_empty">Brak pasujących wpisów. Zmień daty, słowa lub filtry.</string>
+    <string name="quick_show_all">Wszystkie objawy</string>
+    <string name="quick_show_less">Mniej objawów</string>
+    <string name="quick_symptom_limit">Usuń jeden własny objaw, aby dodać kolejny.</string>
+</resources>

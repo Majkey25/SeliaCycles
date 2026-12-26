@@ -1,7 +1,7 @@
 importScripts('./origin.js');
 if (!self.isSecureContext || !self.seliaCyclesAllowsOrigin(self.location.href)) throw Error('This origin is not allowed to install the calendar.');
 // Cache only this bundle, not other projects or user data.
-const base=self.registration.scope, prefix='selia-cycles:'+base+':', cache=prefix+'v3';
+const base=self.registration.scope, prefix='selia-cycles:'+base+':', cache=prefix+'v5';
 const paths=['origin.js','boot.mjs','index.html','app.css','app.js','core.mjs','journal.mjs','db.mjs','icon-192.png','icon-512.png','manifest.webmanifest'];
 const targets=paths.map(p=>new URL(p,base).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(targets))));

@@ -5,6 +5,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
@@ -230,6 +233,37 @@ class EverydayFlowTest {
             context.sendBroadcast(ContraceptionReminder.takenIntent(context, LocalProfiles.DEFAULT_ID, today.plusDays(1)))
             compose.waitUntil(10_000) { StoreChanges.latest.value.number == changes + 2 }
             assertEquals(listOf(ContraceptionStatus.PAUSE), CycleStore(context).use { store -> store.load().logs.map(DayLog::contraception) })
+        }
+    }
+
+    @Test fun journalFindsAnOlderNoteAndOpensItsDayWithoutChangingIt() {
+        val day = today.minusMonths(3)
+        val entry = DayLog(day, note = "Čerstvý vzduch", sleepHours = 7.5)
+        CycleStore(context).use { it.replace(CycleBackup(listOf(entry))) }
+        launch().use {
+            compose.onAllNodesWithText(text(R.string.nav_history)).onLast().performClick()
+            compose.onNodeWithText(text(R.string.journal_search_action)).performScrollTo().performClick()
+            compose.onNode(hasSetTextAction()).performTextInput("missing")
+            compose.waitUntilAtLeastOneExists(hasText(text(R.string.journal_empty)), 5_000)
+            compose.onNodeWithContentDescription(text(R.string.journal_clear)).performClick()
+            compose.onNode(hasSetTextAction()).performTextInput("cerstvy")
+            val result = hasText(entry.note, substring = true) and hasClickAction()
+            compose.waitUntilAtLeastOneExists(result, 5_000)
+            compose.onNode(result).performClick()
+            compose.waitUntilAtLeastOneExists(hasText(entry.note), 5_000)
+            compose.onNodeWithText(entry.note).performScrollTo().assertIsDisplayed()
+            assertEquals(listOf(entry), CycleStore(context).use { it.load().logs })
+        }
+    }
+
+    @Test fun extraSymptomCanBeToggledOnTodayWithoutOpeningAnEditor() {
+        launch().use {
+            compose.onNodeWithText(text(R.string.quick_show_all)).performScrollTo().performClick()
+            compose.onNodeWithText(text(R.string.symptom_joint_pain)).performScrollTo().performClick()
+            compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[today]?.symptoms == setOf(Symptom.JOINT_PAIN) }
+            compose.onNodeWithText(text(R.string.quick_show_less)).performScrollTo().performClick()
+            compose.onNodeWithText(text(R.string.symptom_joint_pain)).performScrollTo().performClick()
+            compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[today] == null }
         }
     }
 

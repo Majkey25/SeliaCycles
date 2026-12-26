@@ -1,0 +1,13 @@
+<resources>
+    <string name="journal">Diario</string>
+    <string name="journal_search_action">Buscar en el diario</string>
+    <string name="journal_month">Registros del mes (%1$d)</string>
+    <string name="journal_search">Notas y síntomas</string>
+    <string name="journal_clear">Borrar búsqueda</string>
+    <string name="journal_all">Todas las fechas</string>
+    <string name="journal_count">Días encontrados · %1$d</string>
+    <string name="journal_empty">No hay coincidencias. Prueba otras fechas, palabras o filtros.</string>
+    <string name="quick_show_all">Todos los síntomas</string>
+    <string name="quick_show_less">Menos síntomas</string>
+    <string name="quick_symptom_limit">Quita un síntoma personalizado para añadir otro.</string>
+</resources>

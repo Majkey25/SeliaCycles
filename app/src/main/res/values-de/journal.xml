@@ -1,0 +1,13 @@
+<resources>
+    <string name="journal">Tagebuch</string>
+    <string name="journal_search_action">Tagebuch durchsuchen</string>
+    <string name="journal_month">Monatseinträge (%1$d)</string>
+    <string name="journal_search">Notizen und Symptome</string>
+    <string name="journal_clear">Suche löschen</string>
+    <string name="journal_all">Alle Tage</string>
+    <string name="journal_count">Gefundene Tage · %1$d</string>
+    <string name="journal_empty">Keine passenden Einträge. Ändere Zeitraum, Suchbegriff oder Filter.</string>
+    <string name="quick_show_all">Alle Symptome</string>
+    <string name="quick_show_less">Weniger Symptome</string>
+    <string name="quick_symptom_limit">Entferne ein eigenes Symptom, um ein weiteres hinzuzufügen.</string>
+</resources>

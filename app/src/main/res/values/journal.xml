@@ -1,0 +1,13 @@
+<resources>
+    <string name="journal">Journal</string>
+    <string name="journal_search_action">Search journal</string>
+    <string name="journal_month">Monthly entries (%1$d)</string>
+    <string name="journal_search">Notes and symptoms</string>
+    <string name="journal_clear">Clear search</string>
+    <string name="journal_all">All dates</string>
+    <string name="journal_count">Matching days · %1$d</string>
+    <string name="journal_empty">No entries match. Try other dates, words or filters.</string>
+    <string name="quick_show_all">All symptoms</string>
+    <string name="quick_show_less">Fewer symptoms</string>
+    <string name="quick_symptom_limit">Remove a custom symptom to add another.</string>
+</resources>
