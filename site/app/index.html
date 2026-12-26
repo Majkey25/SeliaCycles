@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; frame-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+  <!-- WebKit checks a sandboxed file download against the enclosing page's frame policy. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; frame-src 'self' blob:; img-src 'self'; base-uri 'none'; form-action 'none'; worker-src 'none'">
   <title>Selia Cycles · Webový kalendář</title>
   <link rel="stylesheet" href="shell.css">
   <link rel="apple-touch-icon" href="session/icon-192.png">

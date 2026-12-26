@@ -1,5 +1,6 @@
 // Run against the staged Pages artifact, or use LIVE_PAGES=1 after publication.
-const {chromium} = require('playwright');
+const {chromium, webkit} = require('playwright');
+const mobileWebKit = process.env.MOBILE_WEBKIT === '1';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const base = 'https://majkey25.github.io/SeliaCycles/';
@@ -8,10 +9,12 @@ const evidence = process.env.QA_DIR;
 const live = process.env.LIVE_PAGES === '1';
 
 (async () => {
-  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined});
+  const browser = mobileWebKit ? await webkit.launch() :
+    await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined});
   try {
     const errors = [], requests = [];
-    const context = await browser.newContext({locale: 'cs-CZ', timezoneId:'Europe/Prague', acceptDownloads:true});
+    const context = await browser.newContext({locale: 'cs-CZ', timezoneId:'Europe/Prague', acceptDownloads:true,
+      isMobile:mobileWebKit, hasTouch:mobileWebKit});
     context.on('request', r => requests.push([r.method(),r.url()]));
     if (!live) await context.route('**/*', route => {
       const url = route.request().url();
@@ -36,7 +39,8 @@ const live = process.env.LIVE_PAGES === '1';
       await el('#fields:enabled').waitFor();
       const doc = page.frames()[1];
       assert.equal(await doc.evaluate(() => window.origin), 'null');
-      assert.equal(await page.evaluate(() => document.querySelector('iframe').contentDocument),null);
+      // WebKit emits a page error on the deliberate cross-origin access probe.
+      if (!mobileWebKit) assert.equal(await page.evaluate(() => document.querySelector('iframe').contentDocument),null);
       assert.equal(await doc.evaluate(() => document.documentElement.scrollWidth>innerWidth),false);
       if (evidence && [390,1440].includes(width))
         await page.screenshot({path:path.join(evidence,'after-app-'+width+'.png')});
@@ -92,6 +96,6 @@ const live = process.env.LIVE_PAGES === '1';
       await embedded.locator('#origin-notice').waitFor();
       assert.equal(await embedded.locator('input,textarea,form').count(),0);
     }
-    console.log({live, widths:[1440,390,320,768], staticRequests:requests.length, errors});
+    console.log({live, mobileWebKit, widths:[1440,390,320,768], staticRequests:requests.length, errors});
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

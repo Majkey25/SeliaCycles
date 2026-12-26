@@ -4,7 +4,7 @@
 
 The Pages workflow runs `node web/pages.mjs` to package the site and only the session assets in a new `_site` directory. The shared host cannot read the frame's DOM. The frame sends no messages to its parent, has no form submission or network API access and does not request persistent storage. The host still serves the code and must be trusted. The [web privacy notice](https://majkey25.github.io/SeliaCycles/#web) explains host access and file handling. The Play policy pages keep their existing addresses.
 
-Run `node web/test/pages.cjs _site` with Playwright available for a synthetic browser check of the built artifact. The test intercepts the production URL and serves local files with the Pages CORS header. Set `LIVE_PAGES=1` for the public deployment. The session edition omits offline installation and printing. The remaining setup instructions cover the separate persistent edition.
+Run `node web/test/pages.cjs _site` with Playwright available for a synthetic browser check of the built artifact. The test intercepts the production URL and serves local files with the Pages CORS header. Set `MOBILE_WEBKIT=1` to test downloads and restore in mobile WebKit. Set `LIVE_PAGES=1` for the public deployment. The session edition omits offline installation and printing. The remaining setup instructions cover the separate persistent edition.
 
 ## Try the persistent edition locally
 
