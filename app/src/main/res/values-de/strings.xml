@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="dock_add">Schnelleintrag</string>
     <string name="nav_today">Heute</string>
     <string name="nav_calendar">Kalender</string>
     <string name="nav_history">Verlauf</string>

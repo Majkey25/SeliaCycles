@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="dock_add">Rýchly zápis</string>
     <string name="nav_today">Dnes</string>
     <string name="nav_calendar">Kalendár</string>
     <string name="nav_history">História</string>

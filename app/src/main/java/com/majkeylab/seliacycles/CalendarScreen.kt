@@ -76,6 +76,7 @@ internal fun CalendarScreen(
     tracks: CalendarTracks,
     targetDay: LocalDate?,
     onTargetConsumed: () -> Unit,
+    onDayFocused: (LocalDate) -> Unit,
     onEdit: (LocalDate) -> Unit,
     onEditPeriod: (LocalDate) -> Unit,
 ) {
@@ -95,6 +96,9 @@ internal fun CalendarScreen(
     val style = CalendarDayStyle.remember(state)
     LaunchedEffect(availableFilters) {
         selectedFilters = selectedFilters.intersect(availableFilters.toSet())
+    }
+    LaunchedEffect(pagerState.currentPage, focusedDay, state.referenceDate) {
+        onDayFocused(CalendarPaging.pickerDate(pagerState.currentPage, focusedDay, state.referenceDate))
     }
     LaunchedEffect(targetDay) {
         targetDay?.takeIf { it in DayLog.MIN_DATE..DayLog.MAX_DATE }?.let { day ->

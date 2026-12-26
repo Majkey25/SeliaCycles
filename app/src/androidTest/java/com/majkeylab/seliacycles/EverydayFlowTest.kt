@@ -1,6 +1,7 @@
 package com.majkeylab.seliacycles
 
 import android.net.Uri
+import android.view.KeyEvent
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -18,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
@@ -155,6 +158,45 @@ class EverydayFlowTest {
                 BackupCrypto.decrypt(file.readBytes(), "long password")
             }
         } finally { file.delete() }
+    }
+
+    @Test fun dockNoteEditsTheSelectedDayAndPreservesOtherData() {
+        val day = today.minusDays(1)
+        val entry = DayLog(day, mood = Mood.GOOD, note = "Before")
+        CycleStore(context).use { it.replace(CycleBackup(period(today.minusDays(12), 5) + entry)) }
+        launch().use {
+            if (compose.onNode(date(day)).isDisplayed()) compose.onNode(date(day)).performClick()
+            else ring(13, 28).performSemanticsAction(SemanticsActions.SetProgress) { select -> select(11f) }
+            compose.waitUntil(5_000) { ring(12, 28).isDisplayed() }
+            compose.onNodeWithContentDescription(text(R.string.dock_add)).performClick()
+            compose.onNodeWithText(text(R.string.note)).performClick()
+            val note = hasSetTextAction() and isFocused()
+            compose.waitUntilAtLeastOneExists(note, 10_000)
+            compose.onNode(note).assertIsDisplayed().performTextReplacement("After")
+            compose.onNode(hasText(text(R.string.save)) and hasClickAction()).performClick()
+            compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[day]?.note == "After" }
+            val saved = CycleStore(context).use { it.load().logs }
+            assertEquals(entry.copy(note = "After"), saved.single { it.day == day })
+            assertFalse(saved.any { it.day == today })
+        }
+    }
+
+    @Test fun backClosesQuickActionsWithoutLeavingCalendarOrSavingInSimpleMode() {
+        LocalProfiles(context).update(LocalProfiles.DEFAULT_ID, "", UiMode.SIMPLE)
+        try {
+            launch().use {
+                compose.onNodeWithText(text(R.string.nav_history)).assertDoesNotExist()
+                compose.onNodeWithText(text(R.string.nav_calendar)).performClick()
+                compose.onNodeWithContentDescription(text(R.string.dock_add)).performClick()
+                compose.onNodeWithText(text(R.string.note)).assertIsDisplayed()
+                InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                compose.waitUntil(5_000) { compose.onAllNodesWithText(text(R.string.note)).fetchSemanticsNodes().isEmpty() }
+                compose.onNodeWithText(text(R.string.calendar_add_period)).performScrollTo().assertIsDisplayed()
+                assertTrue(CycleStore(context).use { it.load().logs.isEmpty() })
+            }
+        } finally {
+            LocalProfiles(context).update(LocalProfiles.DEFAULT_ID, "", UiMode.STANDARD)
+        }
     }
 
     @Test fun anEarlierDayIsLoggedFromTheWeekStrip() {

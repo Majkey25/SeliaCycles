@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">TideDiary</string>
+    <string name="dock_add">Quick entry</string>
     <string name="nav_today">Today</string>
     <string name="nav_calendar">Calendar</string>
     <string name="nav_history">History</string>

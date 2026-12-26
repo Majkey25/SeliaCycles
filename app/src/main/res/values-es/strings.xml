@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="dock_add">Registro rápido</string>
     <string name="nav_today">Hoy</string>
     <string name="nav_calendar">Calendario</string>
     <string name="nav_history">Historial</string>
