@@ -1,4 +1,4 @@
-# Selia Cycles web
+# TideDiary web
 
 [Open the Czech calendar](https://majkey25.github.io/SeliaCycles/app/) in a modern mobile or desktop browser. The public edition uses an isolated frame with an opaque origin. It keeps records in memory only. Reloading, leaving the page or losing the tab can erase the diary. Use **Záloha** to download an encrypted .scycles file. Check the download before leaving and restore it in a later session. A file provider can sync files according to the device settings.
 

@@ -1,14 +1,14 @@
-# Selia Cycles
+# TideDiary
 
 [![Android CI](https://github.com/Majkey25/SeliaCycles/actions/workflows/android.yml/badge.svg)](https://github.com/Majkey25/SeliaCycles/actions/workflows/android.yml)
 [![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com/about/versions/10)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 <p align="center">
-  <img src="docs/play-store/assets/icon-512.png" width="180" alt="Selia Cycles calendar icon">
+  <img src="docs/play-store/assets/icon-512.png" width="180" alt="TideDiary calendar icon">
 </p>
 
-Selia Cycles is a private period calendar for Android. It records bleeding, spotting, flow, symptoms, mood, cervical mucus, ovulation and pregnancy tests, pain, energy, stress, activity, medication, weight, basal temperature, sleep, intimacy, and notes without an account, ads, analytics, or network permission.
+TideDiary is a private period calendar for Android. It records bleeding, spotting, flow, symptoms, mood, cervical mucus, ovulation and pregnancy tests, pain, energy, stress, activity, medication, weight, basal temperature, sleep, intimacy, and notes without an account, ads, analytics, or network permission.
 
 ## Features
 
@@ -67,7 +67,7 @@ Selia Cycles is a private period calendar for Android. It records bleeding, spot
 - Expanded month overview with recorded-day counts, separate timeline rows for reality and estimates, all overlapping date ranges, and observed mood, energy, pain, and sleep summaries.
 - Independent automatic/manual cycle and period lengths with a live settings preview.
 
-Existing local records remain in the SQLite database across normal app updates. Selia Cycles has no Selia cloud or partner account. A selected backup is read and merged locally. An exported file is created only after the user chooses a destination. A `.pc` file is not encrypted, so it should be stored securely. See [protected backups](#protected-backups) for the encrypted format. If calendar mirroring is enabled, short cycle labels are copied through Android to the selected provider; notes and raw health details are never mirrored.
+Existing local records remain in the SQLite database across normal app updates. TideDiary has no app cloud or partner account. A selected backup is read and merged locally. An exported file is created only after the user chooses a destination. A `.pc` file is not encrypted, so it should be stored securely. See [protected backups](#protected-backups) for the encrypted format. If calendar mirroring is enabled, short cycle labels are copied through Android to the selected provider; notes and raw health details are never mirrored.
 
 ## How signals change an estimate
 
@@ -115,7 +115,7 @@ Each widget also has its own background transparency and optional background, te
 
 ## Build
 
-Backups containing automatically filled days require Selia Cycles beta.18 or newer for lossless restore. Backups with own symptoms or the symptoms added in 1.1.0 require version 1.1.0, and so do password-protected files. Earlier backups remain supported. The compatible external calendar records contain confirmed bleeding; the Selia payload also preserves automatically filled days.
+Backups containing automatically filled days require beta.18 or newer for lossless restore. Backups with own symptoms or the symptoms added in 1.1.0 require version 1.1.0, and so do password-protected files. Earlier backups remain supported. The compatible external calendar records contain confirmed bleeding; the app’s backup data also preserves automatically filled days.
 
 Requirements: JDK 17 and Android SDK 37.
 

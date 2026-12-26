@@ -38,11 +38,11 @@
     <string name="report_gaps">Averages leave out intervals under 15 or over 90 days, which usually mean missing entries.</string>
     <string name="report_ongoing">ongoing</string>
     <string name="report_symptom_value">Days: %1$d · Cycles: %2$d</string>
-    <string name="report_footer">Created from the user’s own entries in Selia Cycles. It is not a medical record, measurement or diagnosis.</string>
+    <string name="report_footer">Created from the user’s own entries in TideDiary. It is not a medical record, measurement or diagnosis.</string>
     <string name="app_lock">App lock</string>
     <string name="app_lock_body">Asks for your fingerprint, face or screen lock after a minute away. It also hides the app in the list of recent apps. The lock does not encrypt your records or hide widgets.</string>
     <string name="app_lock_unavailable">Set a screen lock on your phone first.</string>
-    <string name="app_lock_locked">Selia Cycles is locked</string>
+    <string name="app_lock_locked">TideDiary is locked</string>
     <string name="app_lock_unlock">Unlock</string>
     <plurals name="luteal_learned"><item quantity="one">Learned from %d completed cycle.</item><item quantity="other">Learned from %d completed cycles.</item></plurals>
 </resources>

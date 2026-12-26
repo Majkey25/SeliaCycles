@@ -68,7 +68,7 @@ class BackupImportSafetyTest {
         }
 
         assertEquals(MyCalendarFailure.DAMAGED, error.failure)
-        assertEquals("Selia backup is too large", error.message)
+        assertEquals("TideDiary backup is too large", error.message)
     }
 
     @Test fun duplicateSeliaPayloadRowsAreStillRejected() {

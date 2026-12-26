@@ -22,7 +22,7 @@ await writeFile(join(session, 'index.html'), `<!doctype html>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
 <link rel="stylesheet" href="app.css">
-<title>Selia Cycles</title>
+<title>TideDiary</title>
 <script type="module" src="app.js"></script>
 </head><body>
 <main id="origin-notice">Kalendář se nepodařilo otevřít. Použij aktuální prohlížeč a otevři hlavní stránku kalendáře přes HTTPS.</main>

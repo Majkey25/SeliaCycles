@@ -102,7 +102,7 @@ class MyCalendarExporter(context: Context) {
                     database.insertOrThrow("User", null, ContentValues().apply {
                         put("uid", MY_CALENDAR_UID)
                         put("update_time", System.currentTimeMillis())
-                        put("name", "Selia Cycles")
+                        put("name", "TideDiary")
                         put("setting", userSettings(transfer.backup.settings, prediction).toString())
                     })
                     MyCalendarExportMapper.periodRows(transfer.backup.logs).forEach { row ->
@@ -198,7 +198,7 @@ class MyCalendarExporter(context: Context) {
                 .put("question", "")
                 .put("setting", userSettings(settings, prediction).toString())
                 .put("uid", MY_CALENDAR_UID)
-                .put("name", "Selia Cycles")
+                .put("name", "TideDiary")
                 .put("pwdType", 0)
                 .put("avatarUrl", "")
                 .put("firebaseName", "")
@@ -385,7 +385,7 @@ object SeliaBackupCodec {
         }
 
         private fun reserve(length: Int) {
-            if (length > MAX_BYTES - count) throw MyCalendarExportLimit("Selia backup is too large")
+            if (length > MAX_BYTES - count) throw MyCalendarExportLimit("TideDiary backup is too large")
             val needed = count + length
             // ByteArrayOutputStream can double its backing array past the payload limit.
             if (needed > buf.size && needed > MAX_BYTES / 2) buf = buf.copyOf(MAX_BYTES)
@@ -393,26 +393,26 @@ object SeliaBackupCodec {
     }
 
     fun decode(bytes: ByteArray): SeliaTransfer {
-        if (bytes.size > MAX_BYTES) throw MyCalendarFormatException("Selia backup is too large")
+        if (bytes.size > MAX_BYTES) throw MyCalendarFormatException("TideDiary backup is too large")
         return try {
             DataInputStream(ByteArrayInputStream(bytes)).use { input ->
                 val magic = input.readInt()
                 val version = input.readInt()
                 if (magic != MAGIC || version !in 1..VERSION) {
-                    throw MyCalendarFormatException("Unsupported Selia backup", failure = MyCalendarFailure.UNSUPPORTED)
+                    throw MyCalendarFormatException("Unsupported TideDiary backup", failure = MyCalendarFailure.UNSUPPORTED)
                 }
                 val settings = input.readSettings(version)
                 val logCount = input.readCount(CycleBackup.MAX_LOGS)
                 val logs = List(logCount) { input.readLog(version) }
                 val snapshotCount = input.readCount(CalendarPaging.pageCount)
                 val snapshots = List(snapshotCount) { input.readSnapshot() }
-                if (input.read() != -1) throw MyCalendarFormatException("Trailing Selia backup data")
+                if (input.read() != -1) throw MyCalendarFormatException("Trailing TideDiary backup data")
                 SeliaTransfer(CycleBackup(logs, settings), snapshots)
             }
         } catch (error: MyCalendarFormatException) {
             throw error
         } catch (error: Exception) {
-            throw MyCalendarFormatException("Damaged Selia backup", error)
+            throw MyCalendarFormatException("Damaged TideDiary backup", error)
         }
     }
 
@@ -618,7 +618,7 @@ object SeliaBackupCodec {
     private fun <T : Enum<T>> DataInputStream.readEnum(values: Array<T>): T {
         val name = readUTF()
         return values.firstOrNull { it.name == name }
-            ?: throw MyCalendarFormatException("Unknown Selia backup value", failure = MyCalendarFailure.UNSUPPORTED)
+            ?: throw MyCalendarFormatException("Unknown TideDiary backup value", failure = MyCalendarFailure.UNSUPPORTED)
     }
 
     private fun DataInputStream.readCount(max: Int): Int = readInt().also { if (it !in 0..max) throw IOException("Invalid count") }

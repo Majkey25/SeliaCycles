@@ -13,10 +13,10 @@ Current source reference: code 42, version 1.1.0. Source permissions rechecked D
 - Network permission: **No**.
 - Android device-to-device transfer may copy private app data during new-device setup. Normal cloud backup is blocked.
 - User-selected compatible `.pc` backups are read and merged locally. They are not uploaded.
-- User-requested exports are written only to the selected Android file-provider destination. A `.selia` export is encrypted with the user's password; a `.pc` export is not encrypted. A cloud-backed provider may upload the file under its own terms; Selia Cycles has no upload service.
+- User-requested exports are written only to the selected Android file-provider destination. A `.selia` export is encrypted with the user's password; a `.pc` export is not encrypted. A cloud-backed provider may upload the file under its own terms; TideDiary has no upload service.
 - Clearing app data does not delete exported files or provider-held copies. Users must delete these separately.
 - Optional Android calendar read/write permission lists writable calendars and mirrors short cycle labels to the calendar the user selects.
-- Selia Cycles does not upload calendar or cycle data to a MajkeyLab service. A selected calendar provider may synchronize the user-directed copies under its own terms.
+- TideDiary does not upload calendar or cycle data to a MajkeyLab service. A selected calendar provider may synchronize the user-directed copies under its own terms.
 - The calendar transfer is an explicit user-initiated action with an in-app disclosure before the runtime permission and target selection; Google Play lists this as an exception from the Data safety "shared" disclosure.
 - External support, source, and privacy links open in the browser without attaching cycle data. Browser connections and any support correspondence are described in the privacy policy.
 

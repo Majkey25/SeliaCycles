@@ -2,7 +2,7 @@
 
 ## English
 
-Name: `Selia Cycles`
+Name: `TideDiary`
 
 Short description:
 
@@ -10,7 +10,7 @@ Short description:
 
 Full description:
 
-Selia Cycles keeps period tracking clear and private.
+TideDiary keeps period tracking clear and private.
 
 START WITH ONE DATE
 Enter when your last period began and the first estimate appears. Your own entries make it more accurate.
@@ -34,11 +34,11 @@ Keep separate local calendars for yourself or family members. They are not locke
 
 Light and dark themes, color palettes or your own colors. English, Czech, Slovak, German, Polish and Spanish. Android 10 or newer, phones and tablets.
 
-Estimates, phase information and self-care suggestions are informational. Selia Cycles is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. It cannot confirm ovulation or provide contraception. Consult a healthcare professional for medical advice, diagnosis, or treatment.
+Estimates, phase information and self-care suggestions are informational. TideDiary is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. It cannot confirm ovulation or provide contraception. Consult a healthcare professional for medical advice, diagnosis, or treatment.
 
 ## Czech
 
-Name: `Selia Cycles`
+Name: `TideDiary`
 
 Short description:
 
@@ -46,7 +46,7 @@ Short description:
 
 Full description:
 
-Selia Cycles nabízí přehledné a soukromé sledování menstruace.
+TideDiary nabízí přehledné a soukromé sledování menstruace.
 
 STAČÍ JEDNO DATUM
 Zadej, kdy ti začala poslední menstruace, a hned uvidíš první odhad. Zpřesní ho tvoje vlastní záznamy.
@@ -70,7 +70,7 @@ V jednom zařízení můžeš mít oddělené kalendáře pro sebe nebo členy r
 
 Světlý a tmavý motiv, barevné palety nebo vlastní barvy. Čeština, angličtina, slovenština, němčina, polština a španělština. Android 10 nebo novější, telefony i tablety.
 
-Odhady, informace o fázích a návrhy péče jsou pouze informativní. Selia Cycles není zdravotnický prostředek a neslouží k diagnostice, léčbě, vyléčení ani prevenci žádného onemocnění. Nepotvrzuje ovulaci a není antikoncepcí. S otázkami ohledně zdraví, diagnózy nebo léčby se obrať na zdravotnického odborníka.
+Odhady, informace o fázích a návrhy péče jsou pouze informativní. TideDiary není zdravotnický prostředek a neslouží k diagnostice, léčbě, vyléčení ani prevenci žádného onemocnění. Nepotvrzuje ovulaci a není antikoncepcí. S otázkami ohledně zdraví, diagnózy nebo léčby se obrať na zdravotnického odborníka.
 
 ## Release notes 1.1.0
 

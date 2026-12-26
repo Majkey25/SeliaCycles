@@ -344,7 +344,7 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                             daySheetMode = DaySheetMode.OVERVIEW
                         }, onExportReport = {
                             documentProfileId = state.activeProfile.id
-                            createReport.launch("Selia-Cycles-${LocalDate.now()}.pdf")
+                            createReport.launch("TideDiary-${LocalDate.now()}.pdf")
                         })
                         Screen.SETTINGS -> SettingsScreen(
                             state = state,
@@ -530,7 +530,7 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                 if (dialog == BackupDialog.AUTOMATIC) chooseBackupFolder.launch(null) else {
                     protectExport = password != null
                     documentProfileId = state.activeProfile.id
-                    createMyCalendar.launch("Selia-Cycles-${LocalDate.now()}." + if (password != null) BackupCrypto.EXTENSION else "pc")
+                    createMyCalendar.launch("TideDiary-${LocalDate.now()}." + if (password != null) BackupCrypto.EXTENSION else "pc")
                 }
             },
         )

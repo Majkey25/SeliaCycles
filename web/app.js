@@ -83,7 +83,7 @@ if (session) {
   };
 }
 $('remove').onclick=()=>task(async()=>{if(!await ask('Smazat celý záznam pro '+short(selected)+'?'))return;await remove(db,selected);records.delete(selected);journalRows=null;renderCalendar();renderEditor();notice('Záznam smazán.')});
-function saveFile(content){const url=URL.createObjectURL(new Blob([content],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='selia-cycles-'+todayKey()+'.scycles';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+function saveFile(content){const url=URL.createObjectURL(new Blob([content],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='TideDiary-'+todayKey()+'.scycles';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 $('backup').onclick=()=>task(async()=>{if(dirty){notice('Před zálohou ulož rozpracovaný den.');return}const out=await encrypt(await readAll(db),$('password').value);saveFile(out);$('password').value='';notice('Šifrovaná záloha je připravena ke stažení.')});
 $('restore').onclick=()=>{if($('password').value.length<12){notice('Nejprve zadej heslo zálohy.');$('password').focus();return}$('file').value='';$('file').click()};
 $('file').onchange=()=>task(async()=>{const f=$('file').files[0];if(!f)return;if(f.size>21*1024*1024)throw Error('Záloha je příliš velká.');const password = $('password').value;

@@ -38,11 +38,11 @@
     <string name="report_gaps">Średnie nie obejmują odstępów krótszych niż 15 lub dłuższych niż 90 dni. Zwykle brakuje tam wpisów.</string>
     <string name="report_ongoing">trwa</string>
     <string name="report_symptom_value">Dni: %1$d · Cykle: %2$d</string>
-    <string name="report_footer">Utworzono na podstawie własnych wpisów w aplikacji Selia Cycles. To nie jest dokumentacja medyczna, pomiar ani diagnoza.</string>
+    <string name="report_footer">Utworzono na podstawie własnych wpisów w aplikacji TideDiary. To nie jest dokumentacja medyczna, pomiar ani diagnoza.</string>
     <string name="app_lock">Blokada aplikacji</string>
     <string name="app_lock_body">Po minucie poza aplikacją prosi o odcisk palca, twarz lub blokadę ekranu. Ukrywa też podgląd na liście ostatnich aplikacji. Blokada nie szyfruje wpisów ani nie ukrywa widżetów.</string>
     <string name="app_lock_unavailable">Najpierw ustaw blokadę ekranu w telefonie.</string>
-    <string name="app_lock_locked">Aplikacja Selia Cycles jest zablokowana</string>
+    <string name="app_lock_locked">Aplikacja TideDiary jest zablokowana</string>
     <string name="app_lock_unlock">Odblokuj</string>
     <plurals name="luteal_learned"><item quantity="one">Ustalono na podstawie %d zakończonego cyklu.</item><item quantity="few">Ustalono na podstawie %d zakończonych cykli.</item><item quantity="many">Ustalono na podstawie %d zakończonych cykli.</item><item quantity="other">Ustalono na podstawie %d zakończonego cyklu.</item></plurals>
 </resources>

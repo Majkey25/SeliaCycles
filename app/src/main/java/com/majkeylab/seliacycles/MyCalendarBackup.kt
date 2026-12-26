@@ -247,7 +247,7 @@ class MyCalendarImporter(context: Context) {
                 readSeliaTransfer(database)?.let { transfer ->
                     val logs = transfer.backup.logs.sortedBy(DayLog::day)
                     if (logs.isEmpty()) throw MyCalendarFormatException(
-                        "No Selia records",
+                        "No TideDiary records",
                         failure = MyCalendarFailure.EMPTY,
                     )
                     MyCalendarPreview(
@@ -355,11 +355,11 @@ class MyCalendarImporter(context: Context) {
             // The bounded payload can exceed Android's default cursor window.
             (cursor as SQLiteCursor).window = CursorWindow("SeliaBackup", SeliaBackupCodec.MAX_BYTES.toLong() + 1_024)
             if (!cursor.moveToFirst() || cursor.getInt(0) != 1) {
-                throw MyCalendarFormatException("Unsupported Selia backup", failure = MyCalendarFailure.UNSUPPORTED)
+                throw MyCalendarFormatException("Unsupported TideDiary backup", failure = MyCalendarFailure.UNSUPPORTED)
             }
             val payload = cursor.getBlob(1)
             if (cursor.moveToNext()) throw MyCalendarFormatException(
-                "Unsupported Selia backup",
+                "Unsupported TideDiary backup",
                 failure = MyCalendarFailure.UNSUPPORTED,
             )
             SeliaBackupCodec.decode(payload)

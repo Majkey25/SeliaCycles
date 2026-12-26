@@ -38,11 +38,11 @@
     <string name="report_gaps">Durchschnittswerte lassen Abstände unter 15 oder über 90 Tagen aus. Meist fehlen dort Einträge.</string>
     <string name="report_ongoing">laufend</string>
     <string name="report_symptom_value">Tage: %1$d · Zyklen: %2$d</string>
-    <string name="report_footer">Aus eigenen Einträgen in Selia Cycles erstellt. Dies ist keine Krankenakte, Messung oder Diagnose.</string>
+    <string name="report_footer">Aus eigenen Einträgen in TideDiary erstellt. Dies ist keine Krankenakte, Messung oder Diagnose.</string>
     <string name="app_lock">App-Sperre</string>
     <string name="app_lock_body">Fragt nach einer Minute Abwesenheit nach Fingerabdruck, Gesicht oder Displaysperre. Verbirgt die App auch in der Übersicht der letzten Apps. Die Sperre verschlüsselt keine Einträge und verbirgt keine Widgets.</string>
     <string name="app_lock_unavailable">Richte zuerst eine Displaysperre auf deinem Telefon ein.</string>
-    <string name="app_lock_locked">Selia Cycles ist gesperrt</string>
+    <string name="app_lock_locked">TideDiary ist gesperrt</string>
     <string name="app_lock_unlock">Entsperren</string>
     <plurals name="luteal_learned"><item quantity="one">Aus %d abgeschlossenem Zyklus gelernt.</item><item quantity="other">Aus %d abgeschlossenen Zyklen gelernt.</item></plurals>
 </resources>

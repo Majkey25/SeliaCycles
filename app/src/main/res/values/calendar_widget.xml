@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_name">Selia calendar</string>
+    <string name="widget_name">TideDiary calendar</string>
     <string name="widget_description">A month calendar in your app colors.</string>
     <string name="widget_configure">Configure widget</string>
     <string name="widget_choose_profile">Tap to choose a calendar</string>
@@ -9,7 +9,7 @@
     <string name="widget_privacy">Cycle colors and entry markers will be visible on your home screen. Notes and symptoms are not displayed. Estimates are not contraception.</string>
     <string name="widget_unavailable">Calendar unavailable. Tap to configure.</string>
     <string name="widget_add">Add calendar widget</string>
-    <string name="widget_add_help">Touch and hold your home screen, open Widgets and choose Selia calendar.</string>
+    <string name="widget_add_help">Touch and hold your home screen, open Widgets and choose TideDiary calendar.</string>
     <string name="widget_appearance">Widget appearance</string>
     <string name="widget_preview">Color preview</string>
     <string name="widget_transparency">Background transparency: %1$d%%</string>

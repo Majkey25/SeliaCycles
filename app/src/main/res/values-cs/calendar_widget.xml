@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_name">Kalendář Selia</string>
+    <string name="widget_name">Kalendář TideDiary</string>
     <string name="widget_description">Měsíční kalendář v barvách aplikace.</string>
     <string name="widget_configure">Nastavit widget</string>
     <string name="widget_choose_profile">Klepni a vyber kalendář</string>
@@ -9,7 +9,7 @@
     <string name="widget_privacy">Barvy cyklu a značky záznamů budou viditelné na domovské obrazovce. Poznámky ani příznaky se nezobrazují. Odhady nejsou antikoncepce.</string>
     <string name="widget_unavailable">Kalendář není dostupný. Klepni pro nastavení.</string>
     <string name="widget_add">Přidat widget kalendáře</string>
-    <string name="widget_add_help">Podrž prst na domovské obrazovce, otevři Widgety a vyber Kalendář Selia.</string>
+    <string name="widget_add_help">Podrž prst na domovské obrazovce, otevři Widgety a vyber Kalendář TideDiary.</string>
     <string name="widget_appearance">Vzhled widgetu</string>
     <string name="widget_preview">Náhled barev</string>
     <string name="widget_transparency">Průhlednost pozadí: %1$d%%</string>

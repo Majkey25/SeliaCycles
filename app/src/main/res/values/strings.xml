@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Selia Cycles</string>
+    <string name="app_name" translatable="false">TideDiary</string>
     <string name="nav_today">Today</string>
     <string name="nav_calendar">Calendar</string>
     <string name="nav_history">History</string>
@@ -79,11 +79,11 @@
     <string name="profile_notice_contraception">Fertility and ovulation estimates are hidden because hormonal contraception can stop ovulation.</string>
     <string name="profile_notice_perimenopause">Period estimates use your history, but fertility estimates are hidden because ovulation may not happen every month.</string>
     <string name="profile_notice_menopause">Future period, fertility and reminder estimates are paused after menopause.</string>
-    <string name="profile_avoid_warning">Selia is not contraception. Do not use calendar estimates to decide when unprotected sex is safe.</string>
+    <string name="profile_avoid_warning">TideDiary is not contraception. Do not use calendar estimates to decide when unprotected sex is safe.</string>
     <string name="settings_appearance">Appearance and language</string>
     <string name="settings_data">Data and transfer</string>
     <string name="device_transfer">Device-to-device transfer</string>
-    <string name="device_transfer_body">Selia Cycles has no account or app cloud. Android can copy the private database and settings directly while setting up a new device.</string>
+    <string name="device_transfer_body">TideDiary has no account or app cloud. Android can copy the private database and settings directly while setting up a new device.</string>
     <string name="my_calendar_import">Import and export</string>
     <string name="my_calendar_import_body">Save the open calendar to a file or load a backup. Reads .selia files and compatible .pc files.</string>
     <string name="my_calendar_import_action">Import a backup</string>
@@ -91,8 +91,8 @@
     <string name="my_calendar_export_body">The .pc file is not encrypted. Keep it private.</string>
     <string name="my_calendar_preview_title">Import preview</string>
     <plurals name="my_calendar_preview_body"><item quantity="one">Found %1$d recorded day from %2$s to %3$s.</item><item quantity="other">Found %1$d recorded days from %2$s to %3$s.</item></plurals>
-    <plurals name="my_calendar_unsupported_details"><item quantity="one">%1$d source detail is preserved in the note because Selia has no matching tracker.</item><item quantity="other">%1$d source details are preserved in the note because Selia has no matching tracker.</item></plurals>
-    <string name="my_calendar_merge_notice">Import adds missing history. Existing Selia values win on the same day.</string>
+    <plurals name="my_calendar_unsupported_details"><item quantity="one">%1$d source detail is preserved in the note because TideDiary has no matching tracker.</item><item quantity="other">%1$d source details are preserved in the note because TideDiary has no matching tracker.</item></plurals>
+    <string name="my_calendar_merge_notice">Import adds missing history. Existing TideDiary values win on the same day.</string>
     <string name="my_calendar_restore_settings">Also restore settings from this file, including profile, predictions, appearance and reminder times. Keep existing partner sharing and reminder consent.</string>
     <string name="merge_import">Import data</string>
     <string name="my_calendar_import_complete">Data imported.</string>
@@ -116,7 +116,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="color_palette">Color palette</string>
-    <string name="palette_selia">Selia</string>
+    <string name="palette_selia">TideDiary</string>
     <string name="palette_rose">Rose</string>
     <string name="palette_ocean">Ocean</string>
     <string name="palette_forest">Forest</string>
@@ -148,7 +148,7 @@
     <string name="privacy_policy">Privacy policy</string>
     <string name="support_app">Support this app → Buy Me a Coffee</string>
     <string name="support_notice">Thank you for supporting this app. This opens Buy Me a Coffee.</string>
-    <string name="privacy_body">Cycle data stays in app-private storage. Selia Cycles has no account, ads, analytics, app cloud, or network permission. If you enable calendar sync, only short cycle labels are copied to the calendar you choose; its provider controls any account upload. Automatic backup, if you turn it on, saves encrypted copies only to the folder you choose.</string>
+    <string name="privacy_body">Cycle data stays in app-private storage. TideDiary has no account, ads, analytics, app cloud, or network permission. If you enable calendar sync, only short cycle labels are copied to the calendar you choose; its provider controls any account upload. Automatic backup, if you turn it on, saves encrypted copies only to the folder you choose.</string>
     <string name="about_cycle">How the menstrual cycle works</string>
     <string name="cycle_info_body">A cycle starts on the first day of bleeding and ends the day before the next period. Hormones prepare the uterus for pregnancy. If pregnancy does not occur, the uterine lining is shed as menstrual bleeding. Adult cycles often vary; 24–38 days is a common clinical range, and bleeding often lasts about 2–7 days. Ovulation timing varies, so calendar estimates cannot confirm ovulation and must not be used as contraception. Seek healthcare advice for very heavy bleeding, severe pain, bleeding between periods, or a marked change in your usual pattern.</string>
     <string name="medical_sources">Medical sources</string>
@@ -262,23 +262,23 @@
     <string name="operation_failed">Operation failed. Existing data was not replaced.</string>
     <string name="calendar_sync_failed">Calendar sync failed. Private cycle data is unchanged.</string>
     <string name="calendar_cleanup_pending">Sync is off. Cleanup was not completed. Check calendar access, then review the list again.</string>
-    <string name="calendar_event_recorded">Selia · Recorded period</string>
-    <string name="calendar_event_estimated">Selia · Estimated period</string>
-    <string name="calendar_event_fertile">Selia · Estimated fertile window</string>
-    <string name="calendar_event_ovulation">Selia · Estimated ovulation</string>
+    <string name="calendar_event_recorded">TideDiary · Recorded period</string>
+    <string name="calendar_event_estimated">TideDiary · Estimated period</string>
+    <string name="calendar_event_fertile">TideDiary · Estimated fertile window</string>
+    <string name="calendar_event_ovulation">TideDiary · Estimated ovulation</string>
     <string name="settings_calendar">Calendar sync</string>
     <string name="calendar_sync">Sync to another calendar</string>
     <string name="calendar_sync_enabled">Calendar sync</string>
-    <string name="calendar_sync_body">Choose an existing writable calendar on this device. Selia replaces only events it created.</string>
+    <string name="calendar_sync_body">Choose an existing writable calendar on this device. TideDiary replaces only events it created.</string>
     <string name="calendar_choose">Allow access and choose a calendar</string>
     <string name="calendar_none">No visible writable synchronized calendar was found.</string>
     <string name="calendar_active">Syncing with %1$s</string>
     <string name="calendar_unavailable">The selected calendar is currently unavailable.</string>
-    <string name="calendar_disconnect">Stop sync and remove Selia events</string>
-    <string name="calendar_sync_notice">Changes are mirrored when Selia opens or cycle data changes. The selected provider may upload these labels to its account.</string>
+    <string name="calendar_disconnect">Stop sync and remove TideDiary events</string>
+    <string name="calendar_sync_notice">Changes are mirrored when TideDiary opens or cycle data changes. The selected provider may upload these labels to its account.</string>
     <string name="calendar_selected">Selected</string>
     <string name="partner_view">Partner view</string>
-    <string name="partner_view_body">Create a separate calendar in Google Calendar or Outlook, share it there with view-only access, then select it here. Selia mirrors labels but cannot change provider permissions.</string>
+    <string name="partner_view_body">Create a separate calendar in Google Calendar or Outlook, share it there with view-only access, then select it here. TideDiary mirrors labels but cannot change provider permissions.</string>
     <string name="forecast_saved">Saved estimate: %1$s – %2$s</string>
     <string name="forecast_reconstructed">Reconstructed estimate: %1$s – %2$s</string>
     <string name="month_overview">Month overview</string>

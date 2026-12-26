@@ -66,7 +66,7 @@
     <string name="backup_password_repeat">Powtórz hasło</string>
     <string name="backup_password_short">Użyj co najmniej %1$d znaków.</string>
     <string name="backup_password_mismatch">Hasła są różne.</string>
-    <string name="backup_password_warning">Przechowaj hasło w bezpiecznym miejscu. Bez niego nikt nie otworzy kopii, nawet Selia Cycles.</string>
+    <string name="backup_password_warning">Przechowaj hasło w bezpiecznym miejscu. Bez niego nikt nie otworzy kopii, nawet TideDiary.</string>
     <string name="backup_choose_place">Wybierz miejsce</string>
     <string name="backup_open_title">Ta kopia jest zabezpieczona</string>
     <string name="backup_open">Otwórz</string>

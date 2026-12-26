@@ -44,7 +44,7 @@ class MyCalendarExportSafetyTest {
             val error = assertFailsWith<MyCalendarExportLimit> {
                 MyCalendarExporter(noCache).write(transfer) { fail("Destination opened") }
             }
-            assertEquals("Selia backup is too large", error.message)
+            assertEquals("TideDiary backup is too large", error.message)
         } finally {
             unavailable.delete()
         }

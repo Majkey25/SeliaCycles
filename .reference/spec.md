@@ -1,4 +1,4 @@
-# Selia Cycles specification
+# TideDiary specification
 
 ## Objective
 
@@ -13,7 +13,7 @@ Build `com.majkeylab.seliacycles`, a private local-only Android period calendar 
 ## Boundaries
 
 - Keep cycle data in app-private storage.
-- No Selia account, cloud service, analytics, ads, or network permission.
+- No TideDiary account, cloud service, analytics, ads, or network permission.
 - Support local `.pc` import/export and optional selected-calendar mirroring. Exports are unencrypted; notes and raw health details never go to the calendar provider.
 - Allow Android device-to-device transfer only.
 - Keep the SQLite schema compatible with existing installed data.

@@ -1,4 +1,4 @@
-# Contributing to Selia Cycles
+# Contributing to TideDiary
 
 Anyone can contribute code, tests, documentation and fixes. You do not need collaborator access.
 

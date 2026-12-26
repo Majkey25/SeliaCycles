@@ -66,7 +66,7 @@
     <string name="backup_password_repeat">Repeat password</string>
     <string name="backup_password_short">Use at least %1$d characters.</string>
     <string name="backup_password_mismatch">The passwords differ.</string>
-    <string name="backup_password_warning">Keep the password safe. Without it, nobody can open the backup, not even Selia Cycles.</string>
+    <string name="backup_password_warning">Keep the password safe. Without it, nobody can open the backup, not even TideDiary.</string>
     <string name="backup_choose_place">Choose where to save</string>
     <string name="backup_open_title">This backup is protected</string>
     <string name="backup_open">Open</string>

@@ -1,6 +1,6 @@
-# Selia Cycles privacy policy
+# TideDiary privacy policy
 
-The current policy is published at [Selia Cycles privacy policy](https://majkey25.github.io/SeliaCycles/).
+The current policy is published at [TideDiary privacy policy](https://majkey25.github.io/SeliaCycles/).
 Its maintained source is [site/index.html](site/index.html).
 
 Publisher: Matěj Teplý, using the names Majkey and MajkeyLab.

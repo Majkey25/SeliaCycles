@@ -52,7 +52,7 @@
     <string name="settings_appearance">Aspecto e idioma</string>
     <string name="settings_data">Datos y transferencia</string>
     <string name="device_transfer">Transferencia entre dispositivos</string>
-    <string name="device_transfer_body">Selia Cycles no tiene cuenta ni nube propia. Android puede transferir directamente la base de datos privada y los ajustes al configurar un dispositivo nuevo.</string>
+    <string name="device_transfer_body">TideDiary no tiene cuenta ni nube propia. Android puede transferir directamente la base de datos privada y los ajustes al configurar un dispositivo nuevo.</string>
     <string name="daily_measurements">Mediciones diarias</string>
     <string name="daily_measurements_body">El peso, la temperatura basal, el sueño y la intimidad son opcionales en Más detalles.</string>
     <string name="predictions">Estimaciones del periodo</string>
@@ -67,7 +67,7 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="color_palette">Paleta de colores</string>
-    <string name="palette_selia">Selia</string>
+    <string name="palette_selia">TideDiary</string>
     <string name="palette_rose">Rosa</string>
     <string name="palette_ocean">Océano</string>
     <string name="language">Idioma</string>
@@ -87,7 +87,7 @@
     <string name="privacy_policy">Política de privacidad</string>
     <string name="support_app">Apoya esta aplicación → Buy Me a Coffee</string>
     <string name="support_notice">Gracias por apoyar esta aplicación. Se abrirá Buy Me a Coffee.</string>
-    <string name="privacy_body">Los datos del ciclo permanecen en el almacenamiento privado de la aplicación. Selia Cycles no tiene cuenta, publicidad, analítica, nube propia ni permiso de red. Si activas la sincronización, solo se copian etiquetas breves al calendario elegido; su proveedor controla cualquier subida a la cuenta. La copia automática, si la activas, guarda copias cifradas solo en la carpeta que elijas.</string>
+    <string name="privacy_body">Los datos del ciclo permanecen en el almacenamiento privado de la aplicación. TideDiary no tiene cuenta, publicidad, analítica, nube propia ni permiso de red. Si activas la sincronización, solo se copian etiquetas breves al calendario elegido; su proveedor controla cualquier subida a la cuenta. La copia automática, si la activas, guarda copias cifradas solo en la carpeta que elijas.</string>
     <string name="about_cycle">Cómo funciona el ciclo menstrual</string>
     <string name="cycle_info_body">El ciclo comienza el primer día de sangrado y termina el día anterior al siguiente periodo. Las hormonas preparan el útero para el embarazo. Si no hay embarazo, el revestimiento uterino se desprende como sangrado menstrual. Los ciclos adultos suelen variar; 24–38 días es un intervalo clínico frecuente y el sangrado suele durar unos 2–7 días. El momento de la ovulación varía, por lo que las estimaciones del calendario no confirman la ovulación y no deben usarse como anticoncepción. Consulta a un profesional sanitario ante sangrado muy abundante, dolor intenso, sangrado entre periodos o un cambio marcado de tu patrón habitual.</string>
     <string name="medical_sources">Fuentes médicas</string>
@@ -164,23 +164,23 @@
     <string name="operation_failed">La operación falló. Los datos existentes no se sustituyeron.</string>
     <string name="calendar_sync_failed">La sincronización del calendario falló. Los datos privados del ciclo no cambiaron.</string>
     <string name="calendar_cleanup_pending">La sincronización está desactivada. La limpieza no se completó. Revisa el acceso al calendario y vuelve a cargar la lista.</string>
-    <string name="calendar_event_recorded">Selia · Periodo registrado</string>
-    <string name="calendar_event_estimated">Selia · Periodo estimado</string>
-    <string name="calendar_event_fertile">Selia · Ventana fértil estimada</string>
-    <string name="calendar_event_ovulation">Selia · Ovulación estimada</string>
+    <string name="calendar_event_recorded">TideDiary · Periodo registrado</string>
+    <string name="calendar_event_estimated">TideDiary · Periodo estimado</string>
+    <string name="calendar_event_fertile">TideDiary · Ventana fértil estimada</string>
+    <string name="calendar_event_ovulation">TideDiary · Ovulación estimada</string>
     <string name="settings_calendar">Sincronización del calendario</string>
     <string name="calendar_sync">Añadir a otro calendario</string>
     <string name="calendar_sync_enabled">Sincronización del calendario</string>
-    <string name="calendar_sync_body">Elige un calendario existente con permiso de escritura en este dispositivo. Selia solo reemplaza los eventos que creó.</string>
+    <string name="calendar_sync_body">Elige un calendario existente con permiso de escritura en este dispositivo. TideDiary solo reemplaza los eventos que creó.</string>
     <string name="calendar_choose">Permitir acceso y elegir calendario</string>
     <string name="calendar_none">No se encontró ningún calendario visible, sincronizado y con permiso de escritura.</string>
     <string name="calendar_active">Sincronizando con %1$s</string>
     <string name="calendar_unavailable">El calendario elegido no está disponible en este momento.</string>
-    <string name="calendar_disconnect">Detener la sincronización y eliminar eventos de Selia</string>
-    <string name="calendar_sync_notice">Los cambios se reflejan al abrir Selia o modificar datos del ciclo. El proveedor puede subir estas etiquetas a su cuenta.</string>
+    <string name="calendar_disconnect">Detener la sincronización y eliminar eventos de TideDiary</string>
+    <string name="calendar_sync_notice">Los cambios se reflejan al abrir TideDiary o modificar datos del ciclo. El proveedor puede subir estas etiquetas a su cuenta.</string>
     <string name="calendar_selected">Seleccionado</string>
     <string name="partner_view">Vista para la pareja</string>
-    <string name="partner_view_body">Crea un calendario separado en Google Calendar u Outlook, compártelo allí como solo lectura y selecciónalo aquí. Selia refleja etiquetas, pero no puede cambiar los permisos del proveedor.</string>
+    <string name="partner_view_body">Crea un calendario separado en Google Calendar u Outlook, compártelo allí como solo lectura y selecciónalo aquí. TideDiary refleja etiquetas, pero no puede cambiar los permisos del proveedor.</string>
     <string name="forecast_saved">Estimación guardada: %1$s – %2$s</string>
     <string name="forecast_reconstructed">Estimación reconstruida: %1$s – %2$s</string>
     <string name="month_overview">Resumen del mes</string>
@@ -300,7 +300,7 @@
     <string name="profile_notice_contraception">Las estimaciones de fertilidad y ovulación se ocultan porque la anticoncepción hormonal puede detener la ovulación.</string>
     <string name="profile_notice_perimenopause">La estimación del periodo usa tu historial, pero la fertilidad se oculta porque puede no haber ovulación todos los meses.</string>
     <string name="profile_notice_menopause">Tras la menopausia se pausan las futuras estimaciones de periodo, fertilidad y recordatorios.</string>
-    <string name="profile_avoid_warning">Selia no es un anticonceptivo. No uses estimaciones del calendario para decidir cuándo es seguro tener relaciones sin protección.</string>
+    <string name="profile_avoid_warning">TideDiary no es un anticonceptivo. No uses estimaciones del calendario para decidir cuándo es seguro tener relaciones sin protección.</string>
     <string name="my_calendar_import">Importar y exportar</string>
     <string name="my_calendar_import_body">Guarda el calendario abierto en un archivo o carga una copia. Lee archivos .selia y archivos .pc compatibles.</string>
     <string name="my_calendar_import_action">Importar una copia</string>
@@ -308,8 +308,8 @@
     <string name="my_calendar_export_body">El archivo .pc no está cifrado. Guárdalo de forma privada.</string>
     <string name="my_calendar_preview_title">Vista previa de la importación</string>
     <plurals name="my_calendar_preview_body"><item quantity="one">Se encontró %1$d día registrado entre %2$s y %3$s.</item><item quantity="many">Se encontraron %1$d días registrados entre %2$s y %3$s.</item><item quantity="other">Se encontraron %1$d días registrados entre %2$s y %3$s.</item></plurals>
-    <plurals name="my_calendar_unsupported_details"><item quantity="one">%1$d detalle de origen se conserva en la nota porque Selia no tiene un seguimiento equivalente.</item><item quantity="many">%1$d detalles de origen se conservan en la nota porque Selia no tiene un seguimiento equivalente.</item><item quantity="other">%1$d detalles de origen se conservan en la nota porque Selia no tiene un seguimiento equivalente.</item></plurals>
-    <string name="my_calendar_merge_notice">La importación añade el historial que falta. Los valores existentes de Selia tienen prioridad en el mismo día.</string>
+    <plurals name="my_calendar_unsupported_details"><item quantity="one">%1$d detalle de origen se conserva en la nota porque TideDiary no tiene un seguimiento equivalente.</item><item quantity="many">%1$d detalles de origen se conservan en la nota porque TideDiary no tiene un seguimiento equivalente.</item><item quantity="other">%1$d detalles de origen se conservan en la nota porque TideDiary no tiene un seguimiento equivalente.</item></plurals>
+    <string name="my_calendar_merge_notice">La importación añade el historial que falta. Los valores existentes de TideDiary tienen prioridad en el mismo día.</string>
     <string name="my_calendar_restore_settings">Restaurar también los ajustes de este archivo, incluidos el perfil, las predicciones, la apariencia y los horarios de recordatorio. Mantener el consentimiento actual para compartir con la pareja y los recordatorios.</string>
     <string name="merge_import">Importar datos</string>
     <string name="my_calendar_import_complete">Se importaron los datos.</string>

@@ -42,6 +42,18 @@ class LegacyCalendarCleanupTest {
         assertEquals(inserts, provider.inserts)
     }
 
+    @Test fun cleanupReviewsBothBrandNamesWithoutClaimingUnmarkedEvents() = withCalendar { context, provider ->
+        val old = provider.seed("Selia · Odhad menstruace")
+        val current = provider.seed("TideDiary · Recorded period")
+        val unrelated = provider.seed("TideDiary · Dinner")
+        val mirror = CalendarMirror(context)
+        val preview = mirror.previewCleanup(1)
+        assertEquals(setOf(old, current), preview.events.map { it.id }.toSet())
+        assertTrue(preview.events.all { it.legacy })
+        mirror.deletePreviewedEvents(preview, setOf(old))
+        assertEquals(setOf(current, unrelated), provider.ids())
+    }
+
     @Test fun roundTripWithoutCustomFieldsKeepsProfileIdentityAndDoesNotDuplicate() = withCalendar { context, provider ->
         val backup = CycleBackup(listOf(DayLog(LocalDate.now(), bleeding = true, flow = Flow.LIGHT)))
         val mirror = CalendarMirror(context)

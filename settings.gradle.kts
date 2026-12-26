@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SeliaCycles"
+rootProject.name = "TideDiary"
 include(":app")

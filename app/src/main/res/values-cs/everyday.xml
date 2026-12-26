@@ -66,7 +66,7 @@
     <string name="backup_password_repeat">Heslo znovu</string>
     <string name="backup_password_short">Zadej aspoň %1$d znaků.</string>
     <string name="backup_password_mismatch">Hesla se liší.</string>
-    <string name="backup_password_warning">Heslo si dobře ulož. Bez něj zálohu nikdo neotevře, ani Selia Cycles.</string>
+    <string name="backup_password_warning">Heslo si dobře ulož. Bez něj zálohu nikdo neotevře, ani TideDiary.</string>
     <string name="backup_choose_place">Vybrat umístění</string>
     <string name="backup_open_title">Tato záloha je chráněná heslem</string>
     <string name="backup_open">Otevřít</string>

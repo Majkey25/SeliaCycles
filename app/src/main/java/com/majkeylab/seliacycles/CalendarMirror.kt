@@ -72,7 +72,11 @@ class CalendarMirror(private val context: Context, private val profileId: String
             val localized = context.createConfigurationContext(Configuration(context.resources.configuration).apply {
                 setLocale(Locale.forLanguageTag(language))
             })
-            EVENT_TITLES.map(localized::getString)
+            // Providers can strip ownership metadata. Offer both names for manual review only.
+            EVENT_TITLES.flatMap { id ->
+                val title = localized.getString(id)
+                listOf(title, title.replaceFirst("TideDiary · ", "Selia · "))
+            }
         }.toSet()
     }
 

@@ -52,7 +52,7 @@
     <string name="settings_appearance">Vzhled a jazyk</string>
     <string name="settings_data">Data a přenos</string>
     <string name="device_transfer">Přenos mezi zařízeními</string>
-    <string name="device_transfer_body">Selia Cycles nemá účet ani vlastní cloud. Android může při nastavení nového zařízení přenést soukromou databázi a nastavení přímo.</string>
+    <string name="device_transfer_body">TideDiary nemá účet ani vlastní cloud. Android může při nastavení nového zařízení přenést soukromou databázi a nastavení přímo.</string>
     <string name="daily_measurements">Denní měření</string>
     <string name="daily_measurements_body">Hmotnost, bazální teplota, spánek a intimita jsou volitelné v části Další údaje každého denního záznamu.</string>
     <string name="predictions">Odhady menstruace</string>
@@ -67,7 +67,7 @@
     <string name="theme_light">Světlý</string>
     <string name="theme_dark">Tmavý</string>
     <string name="color_palette">Barevná paleta</string>
-    <string name="palette_selia">Selia</string>
+    <string name="palette_selia">TideDiary</string>
     <string name="palette_rose">Růžová</string>
     <string name="palette_ocean">Oceán</string>
     <string name="language">Jazyk</string>
@@ -87,7 +87,7 @@
     <string name="privacy_policy">Zásady ochrany soukromí</string>
     <string name="support_app">Podpořit tuto aplikaci → Buy Me a Coffee</string>
     <string name="support_notice">Děkujeme za podporu této aplikace. Otevírá se Buy Me a Coffee.</string>
-    <string name="privacy_body">Data cyklu zůstávají v soukromém úložišti aplikace. Selia Cycles nemá účet, reklamy, analytiku, vlastní cloud ani oprávnění k síti. Pokud zapneš synchronizaci kalendáře, do vybraného kalendáře se zkopírují jen krátké štítky cyklu; případné nahrání do účtu řídí jeho poskytovatel. Automatická záloha, pokud ji zapneš, ukládá zašifrované kopie jen do složky, kterou vybereš.</string>
+    <string name="privacy_body">Data cyklu zůstávají v soukromém úložišti aplikace. TideDiary nemá účet, reklamy, analytiku, vlastní cloud ani oprávnění k síti. Pokud zapneš synchronizaci kalendáře, do vybraného kalendáře se zkopírují jen krátké štítky cyklu; případné nahrání do účtu řídí jeho poskytovatel. Automatická záloha, pokud ji zapneš, ukládá zašifrované kopie jen do složky, kterou vybereš.</string>
     <string name="about_cycle">Jak funguje menstruační cyklus</string>
     <string name="cycle_info_body">Cyklus začíná prvním dnem krvácení a končí den před další menstruací. Hormony připravují dělohu na těhotenství. Pokud k těhotenství nedojde, děložní sliznice se odloučí jako menstruační krvácení. Délka cyklu se může měnit; u dospělých je běžné klinické rozmezí 24–38 dní a krvácení často trvá přibližně 2–7 dní. Termín ovulace se liší, proto kalendářní odhad ovulaci nepotvrzuje a nesmí sloužit jako antikoncepce. Při velmi silném krvácení, výrazné bolesti, krvácení mezi menstruacemi nebo velké změně běžného průběhu vyhledej zdravotníka.</string>
     <string name="medical_sources">Lékařské zdroje</string>
@@ -164,23 +164,23 @@
     <string name="operation_failed">Operace selhala. Původní data nebyla nahrazena.</string>
     <string name="calendar_sync_failed">Synchronizace kalendáře selhala. Soukromá data cyklu se nezměnila.</string>
     <string name="calendar_cleanup_pending">Synchronizace je vypnutá. Vyčištění se nedokončilo. Zkontroluj přístup ke kalendáři a znovu načti seznam.</string>
-    <string name="calendar_event_recorded">Selia · Zapsaná menstruace</string>
-    <string name="calendar_event_estimated">Selia · Odhad menstruace</string>
-    <string name="calendar_event_fertile">Selia · Odhad plodného období</string>
-    <string name="calendar_event_ovulation">Selia · Odhad ovulace</string>
+    <string name="calendar_event_recorded">TideDiary · Zapsaná menstruace</string>
+    <string name="calendar_event_estimated">TideDiary · Odhad menstruace</string>
+    <string name="calendar_event_fertile">TideDiary · Odhad plodného období</string>
+    <string name="calendar_event_ovulation">TideDiary · Odhad ovulace</string>
     <string name="settings_calendar">Synchronizace kalendáře</string>
     <string name="calendar_sync">Přidat do jiného kalendáře</string>
     <string name="calendar_sync_enabled">Synchronizace kalendáře</string>
-    <string name="calendar_sync_body">Vyber existující zapisovatelný kalendář v zařízení. Selia nahrazuje pouze události, které sama vytvořila.</string>
+    <string name="calendar_sync_body">Vyber existující zapisovatelný kalendář v zařízení. Aplikace TideDiary nahrazuje pouze události, které sama vytvořila.</string>
     <string name="calendar_choose">Povolit přístup a vybrat kalendář</string>
     <string name="calendar_none">Nebyl nalezen žádný viditelný zapisovatelný synchronizovaný kalendář.</string>
     <string name="calendar_active">Synchronizace s kalendářem %1$s</string>
     <string name="calendar_unavailable">Vybraný kalendář momentálně není dostupný.</string>
-    <string name="calendar_disconnect">Zastavit synchronizaci a odstranit události Selia</string>
-    <string name="calendar_sync_notice">Změny se zrcadlí po otevření Selia nebo změně dat cyklu. Vybraný poskytovatel může tyto štítky nahrát do účtu.</string>
+    <string name="calendar_disconnect">Zastavit synchronizaci a odstranit události TideDiary</string>
+    <string name="calendar_sync_notice">Změny se zrcadlí po otevření aplikace TideDiary nebo změně dat cyklu. Vybraný poskytovatel může tyto štítky nahrát do účtu.</string>
     <string name="calendar_selected">Vybráno</string>
     <string name="partner_view">Partnerský přehled</string>
-    <string name="partner_view_body">V Google Kalendáři nebo Outlooku vytvoř samostatný kalendář a partnerovi nastav právo jen pro čtení. Potom ho vyber tady. Selia zrcadlí štítky, ale nemůže měnit přístup nastavený poskytovatelem.</string>
+    <string name="partner_view_body">V Google Kalendáři nebo Outlooku vytvoř samostatný kalendář a partnerovi nastav právo jen pro čtení. Potom ho vyber tady. TideDiary zrcadlí štítky, ale nemůže měnit přístup nastavený poskytovatelem.</string>
     <string name="forecast_saved">Uložený odhad: %1$s – %2$s</string>
     <string name="forecast_reconstructed">Zpětně dopočítaný odhad: %1$s – %2$s</string>
     <string name="month_overview">Přehled měsíce</string>
@@ -300,7 +300,7 @@
     <string name="profile_notice_contraception">Odhady plodnosti a ovulace jsou skryté, protože hormonální antikoncepce může ovulaci zastavit.</string>
     <string name="profile_notice_perimenopause">Odhad menstruace vychází z historie, ale odhad plodnosti je skrytý, protože ovulace nemusí proběhnout každý měsíc.</string>
     <string name="profile_notice_menopause">Po menopauze jsou budoucí odhady menstruace, plodnosti a připomínky pozastavené.</string>
-    <string name="profile_avoid_warning">Selia není antikoncepce. Podle kalendářních odhadů neurčuj, kdy je nechráněný sex bezpečný.</string>
+    <string name="profile_avoid_warning">TideDiary není antikoncepce. Podle kalendářních odhadů neurčuj, kdy je nechráněný sex bezpečný.</string>
     <string name="my_calendar_import">Import a export</string>
     <string name="my_calendar_import_body">Ulož otevřený kalendář do souboru, nebo načti zálohu. Aplikace čte soubory .selia i kompatibilní .pc.</string>
     <string name="my_calendar_import_action">Importovat zálohu</string>
@@ -308,8 +308,8 @@
     <string name="my_calendar_export_body">Soubor .pc není šifrovaný. Uchovávej ho v soukromí.</string>
     <string name="my_calendar_preview_title">Náhled importu</string>
     <plurals name="my_calendar_preview_body"><item quantity="one">Nalezen %1$d zapsaný den od %2$s do %3$s.</item><item quantity="few">Nalezeny %1$d zapsané dny od %2$s do %3$s.</item><item quantity="many">Nalezeno %1$d zapsaného dne od %2$s do %3$s.</item><item quantity="other">Nalezeno %1$d zapsaných dnů od %2$s do %3$s.</item></plurals>
-    <plurals name="my_calendar_unsupported_details"><item quantity="one">%1$d zdrojový údaj je zachován v poznámce, protože Selia nemá odpovídající sledování.</item><item quantity="few">%1$d zdrojové údaje jsou zachovány v poznámce, protože Selia nemá odpovídající sledování.</item><item quantity="many">%1$d zdrojového údaje je zachováno v poznámce, protože Selia nemá odpovídající sledování.</item><item quantity="other">%1$d zdrojových údajů je zachováno v poznámce, protože Selia nemá odpovídající sledování.</item></plurals>
-    <string name="my_calendar_merge_notice">Import přidá chybějící historii. Existující hodnoty Selia mají ve stejný den přednost.</string>
+    <plurals name="my_calendar_unsupported_details"><item quantity="one">%1$d zdrojový údaj je zachován v poznámce, protože TideDiary nemá odpovídající sledování.</item><item quantity="few">%1$d zdrojové údaje jsou zachovány v poznámce, protože TideDiary nemá odpovídající sledování.</item><item quantity="many">%1$d zdrojového údaje je zachováno v poznámce, protože TideDiary nemá odpovídající sledování.</item><item quantity="other">%1$d zdrojových údajů je zachováno v poznámce, protože TideDiary nemá odpovídající sledování.</item></plurals>
+    <string name="my_calendar_merge_notice">Import přidá chybějící historii. Existující hodnoty v aplikaci TideDiary mají ve stejný den přednost.</string>
     <string name="my_calendar_restore_settings">Také obnovit nastavení z tohoto souboru včetně profilu, předpovědí, vzhledu a časů připomínek. Zachovat stávající souhlas se sdílením s partnerem a připomínkami.</string>
     <string name="merge_import">Importovat data</string>
     <string name="my_calendar_import_complete">Data byla importována.</string>

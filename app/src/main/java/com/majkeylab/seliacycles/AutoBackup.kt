@@ -214,6 +214,7 @@ internal object AutoBackup {
             CycleStore(context, profileId).use { SeliaTransfer(it.load(), it.loadForecastSnapshots()) }
         }
         if (transfer.backup.logs.isEmpty()) return false
+        // Retention must still find copies written before the app was renamed.
         val prefix = "Selia-Cycles-auto-${state.getProperty(INSTALLATION)}-" +
             "${if (profileId == LocalProfiles.DEFAULT_ID) "main" else profileId.take(8)}-"
         val fingerprint = MessageDigest.getInstance("SHA-256").digest(SeliaBackupCodec.encode(transfer)).encoded()

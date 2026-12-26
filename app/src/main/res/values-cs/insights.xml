@@ -38,11 +38,11 @@
     <string name="report_gaps">Průměry nezahrnují intervaly kratší než 15 nebo delší než 90 dní. Obvykle u nich chybí záznamy.</string>
     <string name="report_ongoing">probíhá</string>
     <string name="report_symptom_value">Dny: %1$d · Cykly: %2$d</string>
-    <string name="report_footer">Vytvořeno z vlastních záznamů v aplikaci Selia Cycles. Nejde o zdravotnickou dokumentaci, měření ani diagnózu.</string>
+    <string name="report_footer">Vytvořeno z vlastních záznamů v aplikaci TideDiary. Nejde o zdravotnickou dokumentaci, měření ani diagnózu.</string>
     <string name="app_lock">Zámek aplikace</string>
     <string name="app_lock_body">Po minutě mimo aplikaci si vyžádá otisk, obličej nebo zámek obrazovky. Skryje také náhled v posledních aplikacích. Záznamy nešifruje a widgety neskrývá.</string>
     <string name="app_lock_unavailable">Nejdřív nastav na telefonu zámek obrazovky.</string>
-    <string name="app_lock_locked">Aplikace Selia Cycles je zamčená</string>
+    <string name="app_lock_locked">Aplikace TideDiary je zamčená</string>
     <string name="app_lock_unlock">Odemknout</string>
     <plurals name="luteal_learned"><item quantity="one">Naučeno z %d dokončeného cyklu.</item><item quantity="few">Naučeno ze %d dokončených cyklů.</item><item quantity="many">Naučeno z %d dokončeného cyklu.</item><item quantity="other">Naučeno z %d dokončených cyklů.</item></plurals>
 </resources>

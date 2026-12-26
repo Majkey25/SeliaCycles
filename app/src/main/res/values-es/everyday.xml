@@ -66,7 +66,7 @@
     <string name="backup_password_repeat">Repetir contraseña</string>
     <string name="backup_password_short">Usa al menos %1$d caracteres.</string>
     <string name="backup_password_mismatch">Las contraseñas no coinciden.</string>
-    <string name="backup_password_warning">Guarda bien la contraseña. Sin ella nadie puede abrir la copia, ni siquiera Selia Cycles.</string>
+    <string name="backup_password_warning">Guarda bien la contraseña. Sin ella nadie puede abrir la copia, ni siquiera TideDiary.</string>
     <string name="backup_choose_place">Elegir ubicación</string>
     <string name="backup_open_title">Esta copia está protegida</string>
     <string name="backup_open">Abrir</string>
