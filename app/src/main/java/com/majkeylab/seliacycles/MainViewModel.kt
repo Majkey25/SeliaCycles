@@ -546,7 +546,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         exportPassword = null
         runAutoBackup {
             AutoBackup.enable(getApplication(), folder, BackupCrypto.deriveKey(checkNotNull(password) { "The backup password is gone" }))
-            AutoBackup.run(getApplication(), newKey = true)
         }
     }
 
