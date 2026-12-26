@@ -143,12 +143,19 @@ class CalendarWidgetTest {
         val today = LocalDate.of(2026, 10, 28)
         val month = YearMonth.from(today)
         val locale = context.resources.configuration.locales[0]
-        val settings = AppSettings(theme = AppTheme.LIGHT, predictionsEnabled = false)
+        val settings = AppSettings(theme = AppTheme.LIGHT)
         val profile = LocalProfile(LocalProfiles.DEFAULT_ID, "Widget QA")
+        val empty = CycleContent(CycleBackup(emptyList(), settings), referenceDate = today)
+        val logs = listOf(today.minusDays(42), today.minusDays(14)).flatMap { start ->
+            (0L..4L).map { DayLog(start.plusDays(it), bleeding = true, flow = Flow.LIGHT) }
+        }
+        val recorded = CycleContent(CycleBackup(logs, settings), referenceDate = today)
+        val tracks = CalendarTracks(recorded, showFertility = settings.canEstimateFertility)
+        assertTrue(tracks.forDay(today).fertile)
+        assertEquals(CalendarPeriodLayer.RECORDED, tracks.forDay(today.minusDays(14)).period)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { _ ->
-                fun hostPixels(logs: List<DayLog>): Bitmap {
-                    val content = CycleContent(CycleBackup(logs, settings), referenceDate = today)
+                fun hostPixels(content: CycleContent, band: Int): Bitmap {
                     val parent = FrameLayout(context)
                     val view = calendarWidgetViews(context, 77, profile, content, month, false)
                         .apply(context, parent)
@@ -160,21 +167,22 @@ class CalendarWidgetTest {
                     // A widget host owns these Views and can inspect invisible drawables.
                     CalendarPaging.gridDays(month, settings.firstDayOfWeek).forEach { day ->
                         val cell = view.findCalendarDay(day, locale)
-                        listOf(R.id.widget_period, R.id.widget_fertile).forEach { band ->
-                            cell.findViewById<ImageView>(band).imageAlpha = 255
-                        }
+                        cell.findViewById<ImageView>(band).imageAlpha = 255
                     }
                     return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
                         view.draw(Canvas(it))
                     }
                 }
-                val empty = hostPixels(emptyList())
-                val recorded = hostPixels(listOf(DayLog(today, bleeding = true, flow = Flow.LIGHT)))
-                try {
-                    assertTrue("Disabled markings must send no record-dependent band shapes", empty.sameAs(recorded))
-                } finally {
-                    empty.recycle()
-                    recorded.recycle()
+                // Render each layer alone so that the period band cannot obscure the fertility band.
+                for (band in listOf(R.id.widget_period, R.id.widget_fertile)) {
+                    val baseline = hostPixels(empty, band)
+                    val actual = hostPixels(recorded, band)
+                    try {
+                        assertTrue("Disabled markings must send no record-dependent band shapes", baseline.sameAs(actual))
+                    } finally {
+                        baseline.recycle()
+                        actual.recycle()
+                    }
                 }
             }
         }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 - 2026-12-26
+
+### Fixed
+
+- When you turn off cycle markings, the home screen widget now omits period and fertility patterns from the data it sends to the launcher.
+
 ## 1.2.0 - 2026-12-26
 
 ### Added
