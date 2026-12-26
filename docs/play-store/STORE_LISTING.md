@@ -72,6 +72,16 @@ Světlý a tmavý motiv, barevné palety nebo vlastní barvy. Čeština, anglič
 
 Odhady, informace o fázích a návrhy péče jsou pouze informativní. TideDiary není zdravotnický prostředek a neslouží k diagnostice, léčbě, vyléčení ani prevenci žádného onemocnění. Nepotvrzuje ovulaci a není antikoncepcí. S otázkami ohledně zdraví, diagnózy nebo léčby se obrať na zdravotnického odborníka.
 
+## Release notes 1.2.3
+
+### English
+
+Selia Cycles is now TideDiary. Your profiles, entries and settings stay in place. You can still restore existing backups.
+
+### Czech
+
+Selia Cycles se nově jmenuje TideDiary. Profily, záznamy i nastavení ti zůstanou. Dřívější zálohy můžeš dál obnovit.
+
 ## Release notes 1.1.0
 
 English:
