@@ -83,6 +83,15 @@ const live = process.env.LIVE_PAGES === '1';
     assert.deepEqual(errors,[]);
     assert.deepEqual(await page.evaluate(async () => [localStorage.length,sessionStorage.length,(await indexedDB.databases()).length,(await navigator.serviceWorker.getRegistrations()).length]),[0,0,0,0]);
     assert.deepEqual(requests.filter(([method,url]) => method!=='GET'||(!url.startsWith(base)&&!url.startsWith('blob:'))||/[?#]|SYNTHETIC_120/.test(url)),[]);
+    if (!live) {
+      // Even if an unrelated site repeats the public authorization message, no controls mount.
+      await page.route('https://unrelated.test/', route => route.fulfill({contentType:'text/html',
+        body:'<iframe sandbox="allow-scripts" src="'+base+'app/session/index.html" onload="this.contentWindow.postMessage(\'selia:open\',\'*\')"></iframe>'}));
+      await page.goto('https://unrelated.test/');
+      const embedded = page.frameLocator('iframe');
+      await embedded.locator('#origin-notice').waitFor();
+      assert.equal(await embedded.locator('input,textarea,form').count(),0);
+    }
     console.log({live, widths:[1440,390,320,768], staticRequests:requests.length, errors});
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

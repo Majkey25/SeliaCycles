@@ -5,6 +5,16 @@ const session = window.origin === 'null' && window.top !== window && window.pare
   location.pathname === '/SeliaCycles/app/session/index.html';
 const persistent = window.top === window && globalThis.seliaCyclesAllowsOrigin?.(location.href);
 if (!isSecureContext || (!session && !persistent)) throw Error('Calendar origin is not approved.');
+if (session) {
+  await new Promise(resolve => {
+    function authorize(event) {
+      if (event.source !== window.parent || event.origin !== location.origin || event.data !== 'selia:open') return;
+      window.removeEventListener('message', authorize);
+      resolve();
+    }
+    window.addEventListener('message', authorize);
+  });
+}
 const store = session ? await import('./session.mjs') : await import('./db.mjs');
 const {openDB,readAll,put,remove,replace,applyRange} = store;
 const ask = session ? store.ask : message => window.confirm(message);
@@ -59,7 +69,7 @@ if (session) {
   };
   window.addEventListener('pagehide', () => {
     records.clear(); journalRows = null;
-    db?.clear();
+    db?.days.clear();
     lastRange = null;
     document.body.replaceChildren();
   });
