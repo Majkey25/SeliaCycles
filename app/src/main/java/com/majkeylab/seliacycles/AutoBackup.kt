@@ -15,6 +15,9 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.InputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -30,7 +33,17 @@ import kotlinx.coroutines.withContext
 
 internal data class AutoBackupStatus(val folder: String, val lastSuccess: Long?, val failed: Boolean)
 
-internal enum class AutoBackupResult { SAVED, NOTHING_TO_SAVE, FAILED }
+internal enum class AutoBackupResult { SAVED, NOTHING_TO_SAVE, PARTIAL_SETUP, FAILED }
+
+internal enum class BackupAction { KEEP, REPAIR, CREATE }
+
+internal interface BackupFolder {
+    fun files(): Map<Uri, String>
+    fun create(name: String): Uri
+    fun write(document: Uri, bytes: ByteArray)
+    fun open(document: Uri): InputStream
+    fun delete(document: Uri)
+}
 
 /** Own files beyond the newest [KEPT_BACKUPS] of one profile. Other files in the folder are never returned. */
 internal fun expiredBackups(names: List<String>, prefix: String): List<String> = names
@@ -62,23 +75,62 @@ internal object AutoBackup {
 
     fun load(context: Context) = synchronized(lock) { publish(read(context)) }
 
-    fun enable(context: Context, folder: Uri, key: BackupKey) = synchronized(lock) {
+    fun enable(
+        context: Context,
+        folder: Uri,
+        key: BackupKey,
+        destination: BackupFolder = DocumentsFolder(context, folder),
+        schedule: () -> Unit = { scheduleWork(context) },
+    ): AutoBackupResult = synchronized(lock) {
         val previous = readFile(context)
-        previous?.getProperty(FOLDER)?.takeIf { it != folder.toString() }?.let { release(context, it.toUri()) }
-        context.contentResolver.takePersistableUriPermission(folder, FOLDER_ACCESS)
-        write(context, Properties().apply {
-            setProperty(FOLDER, folder.toString())
-            setProperty(FOLDER_NAME, folderName(context, folder))
-            // Another phone or an earlier installation can use the same folder. Its copies belong to it.
-            setProperty(INSTALLATION, previous?.getProperty(INSTALLATION) ?: UUID.randomUUID().toString().take(8))
-            // The records in this app's private storage are readable to the same reader, so the key adds no exposure.
-            setProperty(SALT, key.salt.encoded())
-            setProperty(ITERATIONS, key.iterations.toString())
-            setProperty(SECRET, key.secret.encoded())
-        })
+        val oldFolder = previous?.getProperty(FOLDER)?.toUri()
+        changeFolder(context, oldFolder, folder) {
+            val state = Properties().apply {
+                setProperty(FOLDER, folder.toString())
+                setProperty(FOLDER_NAME, folderName(context, folder))
+                // A provider can refuse rollback deletion. Files from an uncommitted password
+                // must never count towards the working setup's three recoverable copies.
+                setProperty(INSTALLATION, UUID.randomUUID().toString())
+                // The records in this app's private storage are readable to the same reader, so the key adds no exposure.
+                setProperty(SALT, key.salt.encoded())
+                setProperty(ITERATIONS, key.iterations.toString())
+                setProperty(SECRET, key.secret.encoded())
+            }
+            backUpProfiles(context, state, destination, configuring = true) {
+                schedule()
+                try {
+                    write(context, state)
+                } catch (error: Exception) {
+                    if (oldFolder == null) WorkManager.getInstance(context).cancelUniqueWork(WORK)
+                    throw error
+                }
+            }
+        }
+    }
+
+    private fun scheduleWork(context: Context) {
         val request = PeriodicWorkRequestBuilder<AutoBackupWorker>(1, TimeUnit.DAYS)
             .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build()).build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, request)
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, request).result.get()
+    }
+
+    internal fun changeFolder(context: Context, previous: Uri?, folder: Uri, configure: () -> AutoBackupResult): AutoBackupResult {
+        val resolver = context.contentResolver
+        val existing = resolver.persistedUriPermissions.firstOrNull { it.uri == folder }
+        resolver.takePersistableUriPermission(folder, FOLDER_ACCESS)
+        val result = try {
+            configure()
+        } catch (error: Exception) {
+            if (previous != folder) {
+                val read = if (existing?.isReadPermission == true) 0 else Intent.FLAG_GRANT_READ_URI_PERMISSION
+                val write = if (existing?.isWritePermission == true) 0 else Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                val added = read or write
+                if (added != 0) release(context, folder, added)
+            }
+            throw error
+        }
+        if (previous != null && previous != folder) release(context, previous)
+        return result
     }
 
     fun disable(context: Context) = synchronized(lock) {
@@ -89,28 +141,74 @@ internal object AutoBackup {
     }
 
     /** Writes each calendar that changed since its last copy. One unreadable calendar does not stop the others. */
-    fun run(context: Context, newKey: Boolean = false): AutoBackupResult = synchronized(lock) {
+    fun run(context: Context): AutoBackupResult = synchronized(lock) {
         val state = read(context) ?: return@synchronized AutoBackupResult.FAILED
-        val results = runCatching { synchronized(LocalProfiles.lock) { LocalProfiles(context).profiles() } }.fold(
-            onSuccess = { profiles -> profiles.map { profile -> runCatching { backUp(context, state, profile.id, newKey) } } },
-            onFailure = { listOf(Result.failure(it)) },
-        )
-        val failures = results.mapNotNull { it.exceptionOrNull() }
-        failures.forEach { Log.e("SeliaCycles", "Automatic backup failed (${it.javaClass.simpleName})") }
-        val result = when {
-            failures.isNotEmpty() -> AutoBackupResult.FAILED
-            results.none { it.getOrThrow() } -> AutoBackupResult.NOTHING_TO_SAVE
-            else -> AutoBackupResult.SAVED
+        backUpProfiles(context, state, DocumentsFolder(context, state.getProperty(FOLDER).toUri()), configuring = false) {
+            write(context, state)
         }
-        if (result == AutoBackupResult.SAVED) state.setProperty(LAST_SUCCESS, System.currentTimeMillis().toString())
-        if (result == AutoBackupResult.FAILED) state.setProperty(FAILED, "true") else state.remove(FAILED)
-        write(context, state)
-        result
+    }
+
+    private fun backUpProfiles(
+        context: Context,
+        state: Properties,
+        folder: BackupFolder,
+        configuring: Boolean,
+        persist: () -> Unit,
+    ): AutoBackupResult {
+        val batch = BackupBatch(folder)
+        val result: AutoBackupResult
+        try {
+            val results = runCatching { LocalProfiles(context).profiles() }.fold(
+                onSuccess = { profiles -> profiles.map { profile -> runCatching { backUp(context, state, profile.id, batch) } } },
+                onFailure = { listOf(Result.failure(it)) },
+            )
+            val failures = results.mapNotNull { it.exceptionOrNull() }
+            failures.forEach { Log.e("SeliaCycles", "Automatic backup failed (${it.javaClass.simpleName})") }
+            // An unreadable calendar does not invalidate a folder that accepted the other calendars.
+            if (configuring) {
+                check(!batch.folderFailed) { "Could not write to the backup folder" }
+                check(failures.isEmpty() || batch.created.isNotEmpty()) { "No calendar could be backed up" }
+                if (batch.created.isEmpty()) folder.files()
+            }
+            result = when {
+                failures.isNotEmpty() && configuring -> AutoBackupResult.PARTIAL_SETUP
+                failures.isNotEmpty() -> AutoBackupResult.FAILED
+                results.none { it.getOrThrow() } -> AutoBackupResult.NOTHING_TO_SAVE
+                else -> AutoBackupResult.SAVED
+            }
+            if (result == AutoBackupResult.SAVED) state.setProperty(LAST_SUCCESS, System.currentTimeMillis().toString())
+            if (failures.isNotEmpty()) state.setProperty(FAILED, "true") else state.remove(FAILED)
+            persist()
+        } catch (error: Exception) {
+            batch.created.forEach(batch::delete)
+            throw error
+        }
+        // Never rotate history until the new key and all recorded copies are durable.
+        batch.expired.forEach(batch::delete)
+        return result
+    }
+
+    private class BackupBatch(private val folder: BackupFolder) {
+        val created = mutableSetOf<Uri>()
+        val expired = mutableSetOf<Uri>()
+        var folderFailed = false
+
+        fun <T> access(block: BackupFolder.() -> T): T = try {
+            folder.block()
+        } catch (error: Exception) {
+            folderFailed = true
+            throw error
+        }
+
+        fun delete(document: Uri) {
+            runCatching { folder.delete(document) }.onFailure {
+                Log.w("SeliaCycles", "Backup cleanup failed (${it.javaClass.simpleName})")
+            }
+        }
     }
 
     /** Returns whether the folder now holds a current copy; false when the calendar has no records yet. */
-    private fun backUp(context: Context, state: Properties, profileId: String, newKey: Boolean): Boolean {
-        val folder = state.getProperty(FOLDER).toUri()
+    private fun backUp(context: Context, state: Properties, profileId: String, batch: BackupBatch): Boolean {
         val transfer = synchronized(LocalProfiles.lock) {
             if (!context.getDatabasePath(profileDatabaseName(profileId)).exists()) return false
             CycleStore(context, profileId).use { SeliaTransfer(it.load(), it.loadForecastSnapshots()) }
@@ -119,41 +217,114 @@ internal object AutoBackup {
         val prefix = "Selia-Cycles-auto-${state.getProperty(INSTALLATION)}-" +
             "${if (profileId == LocalProfiles.DEFAULT_ID) "main" else profileId.take(8)}-"
         val fingerprint = MessageDigest.getInstance("SHA-256").digest(SeliaBackupCodec.encode(transfer)).encoded()
-        val before = names(context, folder).values
-        // Repeating the same content would push older versions out of the folder.
-        if (!newKey && state.getProperty(FINGERPRINT + profileId) == fingerprint && state.getProperty(COPY + profileId) in before) return true
+        val before = batch.access { files() }
+        val action = batch.access {
+            backupAction(state, profileId, fingerprint) { name ->
+                before.entries.firstOrNull { it.value == name }?.let { open(it.key) }
+            }
+        }
+        if (action == BackupAction.KEEP) return true
         val key = BackupKey(state.getProperty(SALT).decoded(), state.getProperty(ITERATIONS).toInt(), state.getProperty(SECRET).decoded())
         val archive = ByteArrayOutputStream().also { MyCalendarExporter(context).write(transfer, it) }.toByteArray()
-        val name = nextBackupName(before, prefix, LocalDateTime.now())
-        store(context, folder, name, BackupCrypto.encrypt(archive, key))
-        state.setProperty(FINGERPRINT + profileId, fingerprint)
-        state.setProperty(COPY + profileId, name)
-        // Remove an old copy only after the new one is complete.
-        val files = names(context, folder)
-        val expired = expiredBackups(files.values.toList(), prefix).toSet()
-        files.filterValues(expired::contains).keys.forEach { DocumentsContract.deleteDocument(context.contentResolver, it) }
+        val name = nextBackupName(before.values, prefix, LocalDateTime.now())
+        val bytes = BackupCrypto.encrypt(archive, key)
+        val created = batch.access {
+            val document = create(name)
+            check(document !in before && document !in batch.created) { "Provider reused a document" }
+            try {
+                write(document, bytes)
+                recordCopy(state, profileId, fingerprint, name, bytes, open(document))
+            } catch (error: Exception) {
+                batch.delete(document)
+                throw error
+            }
+            batch.created += document
+            document
+        }
+        // Repairing the same version (including upgrades without a checksum) must not evict an older one.
+        if (action == BackupAction.CREATE) {
+            val files = batch.access { files() }
+            if (files[created] == name) {
+                val expired = expiredVerifiedHistory(state, profileId, files.values.toList(), prefix)
+                batch.expired += before.filter { (uri, oldName) -> oldName in expired && files[uri] == oldName }.keys
+            }
+        }
         return true
     }
 
-    private fun store(context: Context, folder: Uri, name: String, bytes: ByteArray) {
-        val parent = DocumentsContract.buildDocumentUriUsingTree(folder, DocumentsContract.getTreeDocumentId(folder))
-        val document = checkNotNull(DocumentsContract.createDocument(context.contentResolver, parent, "application/octet-stream", name))
-        try {
-            checkNotNull(context.contentResolver.openOutputStream(document, "w")).use { it.write(bytes) }
-        } catch (error: Exception) {
-            // A partial file would later count as the newest copy.
-            runCatching { DocumentsContract.deleteDocument(context.contentResolver, document) }
-            throw error
-        }
+    // Failed writes can leave files behind when the provider also rejects deletion.
+    // Never use those filenames as proof that three successful backups exist.
+    internal fun expiredVerifiedHistory(state: Properties, profileId: String, names: List<String>, prefix: String): Set<String> {
+        val verified = state.getProperty(HISTORY + profileId).orEmpty().split(',')
+            .filter { it.startsWith(prefix) && it in names }.distinct()
+        if (verified.size < KEPT_BACKUPS) return emptySet()
+        return expiredBackups(names, prefix).filterTo(mutableSetOf()) { it < verified.min() }
     }
 
-    private fun names(context: Context, folder: Uri): Map<Uri, String> {
-        val children = DocumentsContract.buildChildDocumentsUriUsingTree(folder, DocumentsContract.getTreeDocumentId(folder))
-        val columns = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-        return checkNotNull(context.contentResolver.query(children, columns, null, null, null)).use { cursor ->
-            buildMap {
-                while (cursor.moveToNext()) {
-                    put(DocumentsContract.buildDocumentUriUsingTree(folder, cursor.getString(0)), cursor.getString(1).orEmpty())
+    internal fun backupAction(state: Properties, profileId: String, fingerprint: String, open: (String) -> InputStream?): BackupAction {
+        if (state.getProperty(FINGERPRINT + profileId) != fingerprint) return BackupAction.CREATE
+        val name = state.getProperty(COPY + profileId) ?: return BackupAction.REPAIR
+        val digest = state.getProperty(DIGEST + profileId) ?: return BackupAction.REPAIR
+        val size = state.getProperty(SIZE + profileId)?.toIntOrNull() ?: return BackupAction.REPAIR
+        if (size !in 1..BackupCrypto.MAX_FILE_BYTES) return BackupAction.REPAIR
+        val matches = open(name)?.use { matchesCopy(it, size, digest) } ?: false
+        return if (matches) BackupAction.KEEP else BackupAction.REPAIR
+    }
+
+    internal fun recordCopy(state: Properties, profileId: String, fingerprint: String, name: String, bytes: ByteArray, input: InputStream) {
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes).encoded()
+        check(input.use { matchesCopy(it, bytes.size, digest) }) { "Incomplete backup" }
+        val previous = state.getProperty(HISTORY + profileId).orEmpty().split(',').filter(String::isNotEmpty)
+        val retained = if (state.getProperty(FINGERPRINT + profileId) == fingerprint) previous.drop(1) else previous
+        state.setProperty(HISTORY + profileId, (listOf(name) + retained).take(KEPT_BACKUPS).joinToString(","))
+        state.setProperty(FINGERPRINT + profileId, fingerprint)
+        state.setProperty(COPY + profileId, name)
+        state.setProperty(DIGEST + profileId, digest)
+        state.setProperty(SIZE + profileId, bytes.size.toString())
+    }
+
+    private fun matchesCopy(input: InputStream, size: Int, expectedDigest: String): Boolean {
+        val digest = MessageDigest.getInstance("SHA-256")
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var remaining = size
+        while (remaining > 0) {
+            val count = input.read(buffer, 0, minOf(remaining, buffer.size))
+            if (count <= 0) return false
+            digest.update(buffer, 0, count)
+            remaining -= count
+        }
+        return input.read() == -1 && digest.digest().encoded() == expectedDigest
+    }
+
+    private class DocumentsFolder(context: Context, private val folder: Uri) : BackupFolder {
+        private val resolver = context.contentResolver
+
+        override fun create(name: String): Uri {
+            val parent = DocumentsContract.buildDocumentUriUsingTree(folder, DocumentsContract.getTreeDocumentId(folder))
+            val document = checkNotNull(DocumentsContract.createDocument(resolver, parent, "application/octet-stream", name))
+            val id = DocumentsContract.getDocumentId(document)
+            check(document != parent && document == DocumentsContract.buildDocumentUriUsingTree(folder, id))
+            return document
+        }
+
+        override fun write(document: Uri, bytes: ByteArray) {
+            checkNotNull(resolver.openOutputStream(document, "w")).use { it.write(bytes) }
+        }
+
+        override fun open(document: Uri): InputStream = checkNotNull(resolver.openInputStream(document))
+
+        override fun delete(document: Uri) {
+            check(DocumentsContract.deleteDocument(resolver, document))
+        }
+
+        override fun files(): Map<Uri, String> {
+            val children = DocumentsContract.buildChildDocumentsUriUsingTree(folder, DocumentsContract.getTreeDocumentId(folder))
+            val columns = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+            return checkNotNull(resolver.query(children, columns, null, null, null)).use { cursor ->
+                buildMap {
+                    while (cursor.moveToNext()) {
+                        put(DocumentsContract.buildDocumentUriUsingTree(folder, cursor.getString(0)), cursor.getString(1).orEmpty())
+                    }
                 }
             }
         }
@@ -168,8 +339,8 @@ internal object AutoBackup {
         }.getOrNull()?.takeIf(String::isNotBlank) ?: id.substringAfterLast('/')
     }
 
-    private fun release(context: Context, folder: Uri) {
-        runCatching { context.contentResolver.releasePersistableUriPermission(folder, FOLDER_ACCESS) }
+    private fun release(context: Context, folder: Uri, flags: Int = FOLDER_ACCESS) {
+        runCatching { context.contentResolver.releasePersistableUriPermission(folder, flags) }
     }
 
     private fun file(context: Context) = AtomicFile(File(context.noBackupFilesDir, "auto-backup.properties"))
@@ -181,14 +352,18 @@ internal object AutoBackup {
         ?.let { file -> Properties().apply { file.openRead().use(::load) } }
 
     private fun write(context: Context, state: Properties) {
-        val file = file(context)
-        val output = file.startWrite()
+        val target = file(context).baseFile
+        val staged = File.createTempFile("auto-backup-", ".tmp", target.parentFile)
         try {
-            state.store(output, null)
-            file.finishWrite(output)
-        } catch (error: Exception) {
-            file.failWrite(output)
-            throw error
+            staged.outputStream().use { output ->
+                state.store(output, null)
+                output.fd.sync()
+            }
+            // Verify before committing. A failed read after replacement cannot safely trigger rollback.
+            check(staged.inputStream().use { Properties().apply { load(it) } } == state)
+            Files.move(staged.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            staged.delete()
         }
         publish(state)
     }
@@ -217,6 +392,9 @@ internal object AutoBackup {
     private const val FAILED = "failed"
     private const val FINGERPRINT = "fingerprint_"
     private const val COPY = "copy_"
+    private const val HISTORY = "history_"
+    private const val DIGEST = "digest_"
+    private const val SIZE = "size_"
     private const val FOLDER_ACCESS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
 }
 

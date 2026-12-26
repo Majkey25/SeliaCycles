@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2 - 2026-12-26
+
+### Fixed
+
+- Automatic backups check the saved file before reporting success. A missing or incomplete copy can be repaired even if the calendar has not changed.
+- A failed folder or password change keeps the previous backup settings and copies.
+- Changing the password or folder starts a separate backup history. Older copies remain in their original folder.
+
 ## 1.2.1 - 2026-12-26
 
 ### Fixed

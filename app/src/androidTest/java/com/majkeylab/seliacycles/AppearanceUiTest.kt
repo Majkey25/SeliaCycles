@@ -2,6 +2,7 @@ package com.majkeylab.seliacycles
 
 import android.graphics.Bitmap
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -46,6 +47,8 @@ class AppearanceUiTest {
             compose.onAllNodesWithText(context.getString(R.string.nav_settings)).onLast().performClick()
             reset.assertIsDisplayed()
             scenario.recreate()
+            // ActivityScenario can return before the replacement Compose tree is on screen.
+            compose.waitUntil(10_000) { reset.isDisplayed() }
             reset.assertIsDisplayed()
         }
     }

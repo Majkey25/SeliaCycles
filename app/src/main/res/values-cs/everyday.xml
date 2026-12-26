@@ -47,7 +47,9 @@
     <string name="summary_on">zapnuto</string>
     <string name="summary_off">vypnuto</string>
     <string name="auto_backup">Automatická záloha</string>
-    <string name="auto_backup_body">Jednou denně uloží zašifrovanou kopii všech kalendářů v tomto telefonu do složky, kterou vybereš. Nechává tři poslední kopie a jiné soubory nikdy nemaže.</string>
+    <string name="auto_backup_body">Jednou denně uloží zašifrovanou kopii všech kalendářů v tomto telefonu do složky, kterou vybereš. Pro každý kalendář a nastavení uchovává tři kopie. Při změně složky nebo hesla zůstanou starší zálohy v původní složce.</string>
+    <string name="auto_backup_partial_setup">Nové nastavení záloh platí. Nové heslo si uschovej. Některé kalendáře se nepodařilo zálohovat.</string>
+    <string name="auto_backup_unchanged">Změna se nezdařila. Pro zálohy dál platí původní složka a heslo.</string>
     <string name="auto_backup_password_body">Kopie se může se složkou dostat i mimo telefon, proto je vždy zašifrovaná.</string>
     <string name="auto_backup_choose_folder">Vybrat složku</string>
     <string name="auto_backup_folder">Složka: %1$s</string>

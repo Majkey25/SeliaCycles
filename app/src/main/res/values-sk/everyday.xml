@@ -47,7 +47,9 @@
     <string name="summary_on">zapnuté</string>
     <string name="summary_off">vypnuté</string>
     <string name="auto_backup">Automatická záloha</string>
-    <string name="auto_backup_body">Raz denne uloží zašifrovanú kópiu všetkých kalendárov v tomto telefóne do priečinka, ktorý vyberieš. Necháva tri posledné kópie a iné súbory nikdy nemaže.</string>
+    <string name="auto_backup_body">Raz denne uloží zašifrovanú kópiu všetkých kalendárov v tomto telefóne do priečinka, ktorý vyberieš. Pre každý kalendár a nastavenie uchováva tri kópie. Po zmene priečinka alebo hesla zostanú staršie zálohy v pôvodnom priečinku.</string>
+    <string name="auto_backup_partial_setup">Nové nastavenia záloh sú aktívne. Nové heslo si uschovaj. Niektoré kalendáre sa nepodarilo zálohovať.</string>
+    <string name="auto_backup_unchanged">Zmena sa nepodarila. Pre zálohy naďalej platí pôvodný priečinok a heslo.</string>
     <string name="auto_backup_password_body">Kópia sa môže s priečinkom dostať aj mimo telefónu, preto je vždy zašifrovaná.</string>
     <string name="auto_backup_choose_folder">Vybrať priečinok</string>
     <string name="auto_backup_folder">Priečinok: %1$s</string>
