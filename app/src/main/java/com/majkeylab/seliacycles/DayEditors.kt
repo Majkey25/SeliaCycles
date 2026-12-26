@@ -115,7 +115,7 @@ internal fun DayOverviewSheet(
     }
     val comparison = remember(day, state.content) { DayOverview.compare(day, state.content.model) }
     val today = LocalDate.now()
-    val canChangePeriod = !day.isAfter(today) || log?.automaticBleeding == true
+    val canChangePeriod = PeriodActions.canEdit(day, state.backup.logs, today)
     val showQuickPeriodEntry = DayOverview.showQuickPeriodEntry(day, today)
     val periodEstimate = state.periodEstimates.firstOrNull { day >= it.start && day < it.endExclusive }
     val statusLabels = buildList {
@@ -321,6 +321,11 @@ internal fun PeriodEditorSheet(
     val editable = !busy && onRetryLoad == null
     val today = LocalDate.now()
     val locale = currentLocale()
+    // Another window can end the period while an automatically filled future day is open.
+    if (!PeriodActions.canEdit(day, logs, today)) {
+        if (!busy) LaunchedEffect(day) { onDismiss() }
+        return
+    }
     val initialDays = remember(day, logs) { PeriodActions.periodDays(day, logs) }
     var selectedDays by rememberSaveable(day, initialDays) {
         mutableStateOf(PeriodActions.suggestedDays(day, logs, periodLength, today))

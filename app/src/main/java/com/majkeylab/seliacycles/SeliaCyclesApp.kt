@@ -91,7 +91,7 @@ private enum class DaySheetMode { OVERVIEW, PERIOD, DETAILS, NOTE }
 private enum class BackupDialog { EXPORT, AUTOMATIC }
 
 /** From this width the navigation moves to the side and Today uses two columns. */
-private val WIDE_LAYOUT = 600.dp
+internal val WIDE_LAYOUT = 600.dp
 
 @Composable
 fun SeliaCyclesApp(
@@ -258,8 +258,9 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                         selected = screen,
                         onSelect = openScreen,
                         day = day,
-                        canLog = !state.loading && !state.loadFailed && !state.busy && selectedDay == null,
-                        canEditPeriod = day <= state.referenceDate || state.logsByDay[day]?.automaticBleeding == true,
+                        canLog = !state.loading && !state.loadFailed && selectedDay == null,
+                        busy = state.busy,
+                        canEditPeriod = PeriodActions.canEdit(day, state.backup.logs, state.referenceDate),
                         onLog = { action ->
                             selectedDay = day
                             returnToOverview = false

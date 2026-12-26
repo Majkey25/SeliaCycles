@@ -130,7 +130,7 @@ internal fun CalendarScreen(
             CalendarMonthPage(
                 state = state,
                 shownMonth = CalendarPaging.monthFor(page),
-                focusedDay = focusedDay,
+                focusedDay = CalendarPaging.pickerDate(page, focusedDay, state.referenceDate),
                 overviewExpanded = overviewPage == page,
                 onToggleOverview = { overviewPage = if (overviewPage == page) null else page },
                 tracks = shownTracks,
@@ -289,7 +289,7 @@ internal fun TrackerFilterSheet(
 private fun CalendarMonthPage(
     state: AppState,
     shownMonth: YearMonth,
-    focusedDay: LocalDate?,
+    focusedDay: LocalDate,
     overviewExpanded: Boolean,
     onToggleOverview: () -> Unit,
     tracks: CalendarTracks,
@@ -317,8 +317,7 @@ private fun CalendarMonthPage(
         }
         Button(
             onClick = {
-                onEditPeriod(focusedDay?.takeIf { YearMonth.from(it) == shownMonth && !it.isAfter(today) }
-                    ?: if (shownMonth == YearMonth.from(today)) today else shownMonth.atDay(1))
+                onEditPeriod(minOf(focusedDay, today))
             },
             enabled = !state.busy && shownMonth <= YearMonth.from(today),
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 56.dp),

@@ -64,6 +64,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -91,11 +92,14 @@ internal fun FloatingDock(
     onSelect: (Screen) -> Unit,
     day: LocalDate,
     canLog: Boolean,
+    busy: Boolean,
     canEditPeriod: Boolean,
     onLog: (DockAction) -> Unit,
 ) {
     // Drop the menu when the profile, date or destination changes, including widget navigation.
-    val menu = remember(selected, day, canLog) { MutableTransitionState(false) }
+    val enabled = canLog && !busy
+    val available = canLog && !rememberLongBusy(busy)
+    val menu = remember(selected, day, enabled) { MutableTransitionState(false) }
     val colors = MaterialTheme.colorScheme
     val accent = lerp(colors.primary, Color.White, 0.34f)
     val rotation = animateFloatAsState(if (menu.targetState) 45f else 0f, spring(0.74f, 520f), label = "add")
@@ -113,7 +117,7 @@ internal fun FloatingDock(
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.widthIn(max = 456.dp).fillMaxWidth()) {
-            Surface(shape = CircleShape, color = DockColor, border = Rim, shadowElevation = 10.dp) {
+            Surface(shape = CircleShape, color = DockColor, contentColor = Color.White, border = Rim, shadowElevation = 10.dp) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 8.dp)
                         .drawBehind {
@@ -135,15 +139,15 @@ internal fun FloatingDock(
                                     Modifier.size(52.dp)
                                         .shadow(8.dp, CircleShape, ambientColor = accent, spotColor = accent)
                                         .clip(CircleShape)
-                                        .background(if (canLog) colors.primary else Color.White.copy(alpha = 0.1f))
+                                        .background(if (available) colors.primary else Color.White.copy(alpha = 0.1f))
                                         .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent)))
-                                        .clickable(enabled = canLog, role = Role.Button) { menu.targetState = !menu.targetState },
+                                        .clickable(enabled = enabled, role = Role.Button) { menu.targetState = !menu.targetState },
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(Icons.Rounded.Add,
                                         stringResource(if (menu.targetState) R.string.close else R.string.dock_add),
                                         Modifier.size(31.dp).graphicsLayer { rotationZ = rotation.value },
-                                        tint = if (canLog) colors.onPrimary else Color.Gray)
+                                        tint = if (available) colors.onPrimary else Color.Gray)
                                 }
                             }
                         } else {
@@ -199,7 +203,8 @@ private fun DockTab(screen: Screen, selected: Boolean, onSelect: () -> Unit, mod
                 scaleY = scaleX
             }, tint = Color.White)
         Text(stringResource(screen.label), color = Color.White, fontWeight = FontWeight.Medium,
-            style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.labelMedium, letterSpacing = 0.sp, textAlign = TextAlign.Center,
+            maxLines = if (LocalDensity.current.fontScale > 1.25f) 2 else 1, overflow = TextOverflow.Ellipsis,
             autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 12.sp))
     }
 }
@@ -210,7 +215,7 @@ private fun QuickActions(day: LocalDate, canEditPeriod: Boolean, onChoose: (Dock
     val date = day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(currentLocale()))
     Surface(
         modifier = Modifier.width(304.dp).semantics { paneTitle = title },
-        color = DockColor, shape = RoundedCornerShape(28.dp), border = Rim, shadowElevation = 8.dp,
+        color = DockColor, contentColor = Color.White, shape = RoundedCornerShape(28.dp), border = Rim, shadowElevation = 8.dp,
     ) {
         Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(date, Modifier.padding(vertical = 4.dp), color = Color.White, style = MaterialTheme.typography.labelLarge)
@@ -229,7 +234,7 @@ private fun QuickActions(day: LocalDate, canEditPeriod: Boolean, onChoose: (Dock
                             modifier = Modifier.background(action.tint.copy(alpha = 0.14f), CircleShape)
                                 .padding(9.dp).size(24.dp))
                         Text(stringResource(action.label), style = MaterialTheme.typography.labelMedium,
-                            color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            color = Color.White, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

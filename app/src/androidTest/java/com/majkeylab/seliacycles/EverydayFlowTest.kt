@@ -5,6 +5,8 @@ import android.view.KeyEvent
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
@@ -33,6 +36,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -165,13 +169,16 @@ class EverydayFlowTest {
         val entry = DayLog(day, mood = Mood.GOOD, note = "Before")
         CycleStore(context).use { it.replace(CycleBackup(period(today.minusDays(12), 5) + entry)) }
         launch().use {
+            requirePhone()
             if (compose.onNode(date(day)).isDisplayed()) compose.onNode(date(day)).performClick()
             else ring(13, 28).performSemanticsAction(SemanticsActions.SetProgress) { select -> select(11f) }
             compose.waitUntil(5_000) { ring(12, 28).isDisplayed() }
             compose.onNodeWithContentDescription(text(R.string.dock_add)).performClick()
-            compose.onNodeWithText(text(R.string.note)).performClick()
+            val addNote = hasText(text(R.string.note)) and hasClickAction()
+            compose.waitUntilAtLeastOneExists(addNote, 5_000)
+            compose.onNode(addNote).performClick()
             val note = hasSetTextAction() and isFocused()
-            compose.waitUntilAtLeastOneExists(note, 10_000)
+            compose.waitUntil(10_000) { compose.onNode(note).isDisplayed() }
             compose.onNode(note).assertIsDisplayed().performTextReplacement("After")
             compose.onNode(hasText(text(R.string.save)) and hasClickAction()).performClick()
             compose.waitUntil(10_000) { idle() && model.state.value.logsByDay[day]?.note == "After" }
@@ -185,9 +192,18 @@ class EverydayFlowTest {
         LocalProfiles(context).update(LocalProfiles.DEFAULT_ID, "", UiMode.SIMPLE)
         try {
             launch().use {
+                requirePhone()
                 compose.onNodeWithText(text(R.string.nav_history)).assertDoesNotExist()
                 compose.onNodeWithText(text(R.string.nav_calendar)).performClick()
+                compose.onNodeWithContentDescription(text(R.string.next_month)).performClick()
+                val day = today.plusMonths(1).withDayOfMonth(12)
+                compose.onNode(date(day)).performScrollTo().performClick()
+                compose.onNodeWithText(text(R.string.close)).performClick()
                 compose.onNodeWithContentDescription(text(R.string.dock_add)).performClick()
+                val dateLabel = day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+                    .withLocale(context.resources.configuration.locales[0]))
+                compose.waitUntilAtLeastOneExists(hasText(dateLabel), 5_000)
+                compose.onNodeWithText(text(R.string.flow_unknown)).assertIsNotEnabled()
                 compose.onNodeWithText(text(R.string.note)).assertIsDisplayed()
                 InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
                 compose.waitUntil(5_000) { compose.onAllNodesWithText(text(R.string.note)).fetchSemanticsNodes().isEmpty() }
@@ -315,6 +331,7 @@ class EverydayFlowTest {
         assertFalse(model.state.value.loadFailed)
     }
 
+    private fun requirePhone() = assumeTrue("The dock is only shown on phones", compose.onRoot().getUnclippedBoundsInRoot().width < WIDE_LAYOUT)
     private fun idle() = !model.state.value.loading && !model.state.value.busy
     private fun ring(day: Int, length: Int) = compose.onNodeWithContentDescription(context.getString(R.string.cycle_ring_description, day, length))
     private fun date(day: LocalDate) = hasContentDescription(day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
