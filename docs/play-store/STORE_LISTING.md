@@ -30,7 +30,7 @@ Regular cycles, trying to conceive, hormonal contraception with a daily reminder
 PRIVATE BY DESIGN
 No account, no ads, no analytics, no cloud service and no network permission. An optional app lock asks for your fingerprint, face or screen lock. Automatic backup saves encrypted copies to a folder you choose. Keep the password safe: nobody can recover it.
 
-Keep separate local calendars for yourself or family members. They are not locked accounts: anyone who can open the app can open them. If you enable calendar sync, the calendar you choose can show period dates, fertile days and estimated ovulation. Anyone with access to that calendar can see these events. Your diary notes stay in the app. A home-screen widget shows the month.
+Keep separate local calendars for yourself or family members. They are not locked accounts: anyone who can open the app can open them. If you enable calendar sync, the calendar you choose can show period dates, fertile days and estimated ovulation. Anyone with access to that calendar can see these events. Calendar sync does not copy your diary notes. A home-screen widget shows the month.
 
 Light and dark themes, color palettes or your own colors. English, Czech, Slovak, German, Polish and Spanish. Android 10 or newer, phones and tablets.
 
@@ -66,7 +66,7 @@ Pravidelné cykly, snaha o otěhotnění, hormonální antikoncepce s denní př
 SOUKROMÍ JAKO ZÁKLAD
 Žádný účet, reklamy, analytika, vlastní cloud ani oprávnění k síti. Volitelný zámek aplikace si vyžádá otisk, obličej nebo zámek obrazovky. Automatická záloha ukládá zašifrované kopie do složky, kterou vybereš. Heslo si dobře ulož, nikdo ho neobnoví.
 
-V jednom zařízení můžeš mít oddělené kalendáře pro sebe nebo členy rodiny. Nejsou to uzamčené účty: kdo otevře aplikaci, otevře i je. Když zapneš synchronizaci, ve vybraném kalendáři se můžou zobrazit termíny menstruace, plodné dny a odhad ovulace. Události uvidí i ostatní lidé s přístupem ke kalendáři. Poznámky z deníku zůstávají v aplikaci. Měsíc ukáže i widget na ploše.
+V jednom zařízení můžeš mít oddělené kalendáře pro sebe nebo členy rodiny. Nejsou to uzamčené účty: kdo otevře aplikaci, otevře i je. Když zapneš synchronizaci, ve vybraném kalendáři se můžou zobrazit termíny menstruace, plodné dny a odhad ovulace. Události uvidí i ostatní lidé s přístupem ke kalendáři. Poznámky z deníku se do kalendáře nekopírují. Měsíc ukáže i widget na ploše.
 
 Světlý a tmavý motiv, barevné palety nebo vlastní barvy. Čeština, angličtina, slovenština, němčina, polština a španělština. Android 10 nebo novější, telefony i tablety.
 
