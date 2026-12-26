@@ -16,6 +16,20 @@ class AutoBackupTest {
     private val state = Properties()
 
     @Test
+    fun `abandoned writes never count as verified history`() {
+        val prefix = "Selia-Cycles-auto-12345678-main-"
+        val names = (1..6).map { prefix + "2026-12-23-01020$it.selia" }
+        fun save(i: Int) = AutoBackup.recordCopy(state, profile, "v$i", names[i], bytes, bytes.inputStream())
+        save(0)
+        save(1)
+        save(2)
+        // The next two writes failed, and the folder refused both deletes.
+        save(5)
+        assertEquals(setOf(names[0]), AutoBackup.expiredVerifiedHistory(state, profile, names, prefix))
+        assertEquals(emptySet(), AutoBackup.expiredVerifiedHistory(state, profile, names - names[1], prefix))
+    }
+
+    @Test
     fun `only the exact recorded document lets an unchanged calendar skip a copy`() {
         AutoBackup.recordCopy(state, profile, "same", name, bytes, bytes.inputStream())
         var opens = 0

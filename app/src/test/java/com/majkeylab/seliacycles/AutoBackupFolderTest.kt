@@ -87,7 +87,7 @@ class AutoBackupFolderTest {
     }
 
     @Test
-    fun `repeated password changes that fail on the second calendar never evict a working copy`() {
+    fun failedPasswordChange() {
         val second = twoCalendars()
         val folder = TestFolder()
         val original = folder.files()
@@ -104,7 +104,7 @@ class AutoBackupFolderTest {
     }
 
     @Test
-    fun `a settings write failure rolls back both verified copies and keeps the original grant`() {
+    fun failedSettingsWrite() {
         twoCalendars()
         val folder = TestFolder()
         val original = folder.files()
@@ -139,7 +139,7 @@ class AutoBackupFolderTest {
     }
 
     @Test
-    fun `a successful change starts its own history and retains previous passwords' copies`() {
+    fun separateHistory() {
         twoCalendars()
         val folder = TestFolder()
         val originals = folder.files()
@@ -155,7 +155,7 @@ class AutoBackupFolderTest {
     }
 
     @Test
-    fun `a provider refusing cleanup cannot let rejected passwords evict working history`() {
+    fun failedDeletion() {
         val second = twoCalendars()
         val folder = TestFolder()
         val originals = folder.files().values.toList()
@@ -173,7 +173,7 @@ class AutoBackupFolderTest {
     }
 
     @Test
-    fun `an unreadable calendar leaves a visible failure but does not reject a working folder`() {
+    fun unreadableCalendar() {
         val second = twoCalendars()
         CycleStore(context).use { it.writableDatabase.execSQL("DROP TABLE day_logs") }
         val folder = TestFolder()

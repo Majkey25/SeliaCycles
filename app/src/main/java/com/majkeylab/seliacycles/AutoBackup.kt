@@ -245,11 +245,20 @@ internal object AutoBackup {
         if (action == BackupAction.CREATE) {
             val files = batch.access { files() }
             if (files[created] == name) {
-                val expired = expiredBackups(files.values.toList(), prefix).toSet()
+                val expired = expiredVerifiedHistory(state, profileId, files.values.toList(), prefix)
                 batch.expired += before.filter { (uri, oldName) -> oldName in expired && files[uri] == oldName }.keys
             }
         }
         return true
+    }
+
+    // Failed writes can leave files behind when the provider also rejects deletion.
+    // Never use those filenames as proof that three successful backups exist.
+    internal fun expiredVerifiedHistory(state: Properties, profileId: String, names: List<String>, prefix: String): Set<String> {
+        val verified = state.getProperty(HISTORY + profileId).orEmpty().split(',')
+            .filter { it.startsWith(prefix) && it in names }.distinct()
+        if (verified.size < KEPT_BACKUPS) return emptySet()
+        return expiredBackups(names, prefix).filterTo(mutableSetOf()) { it < verified.min() }
     }
 
     internal fun backupAction(state: Properties, profileId: String, fingerprint: String, open: (String) -> InputStream?): BackupAction {
@@ -265,6 +274,9 @@ internal object AutoBackup {
     internal fun recordCopy(state: Properties, profileId: String, fingerprint: String, name: String, bytes: ByteArray, input: InputStream) {
         val digest = MessageDigest.getInstance("SHA-256").digest(bytes).encoded()
         check(input.use { matchesCopy(it, bytes.size, digest) }) { "Incomplete backup" }
+        val previous = state.getProperty(HISTORY + profileId).orEmpty().split(',').filter(String::isNotEmpty)
+        val retained = if (state.getProperty(FINGERPRINT + profileId) == fingerprint) previous.drop(1) else previous
+        state.setProperty(HISTORY + profileId, (listOf(name) + retained).take(KEPT_BACKUPS).joinToString(","))
         state.setProperty(FINGERPRINT + profileId, fingerprint)
         state.setProperty(COPY + profileId, name)
         state.setProperty(DIGEST + profileId, digest)
@@ -380,6 +392,7 @@ internal object AutoBackup {
     private const val FAILED = "failed"
     private const val FINGERPRINT = "fingerprint_"
     private const val COPY = "copy_"
+    private const val HISTORY = "history_"
     private const val DIGEST = "digest_"
     private const val SIZE = "size_"
     private const val FOLDER_ACCESS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
