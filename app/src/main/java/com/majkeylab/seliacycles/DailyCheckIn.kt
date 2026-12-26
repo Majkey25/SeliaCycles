@@ -15,6 +15,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Label
 import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.SentimentSatisfied
 import androidx.compose.material.icons.outlined.WbSunny
@@ -28,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -75,10 +79,20 @@ internal fun DailyCheckIn(state: AppState, day: LocalDate, onQuickLog: ((DayLog)
         log = edit(log)
         onQuickLog(edit)
     }
-    val symptoms = remember(state.content) { quickSymptoms(state.backup.logs, state.referenceDate, profile.lifeSituation) }
-    val tags = remember(state.content) { knownTags(state.backup.logs, state.referenceDate, count = 3) }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionLabel(Icons.Outlined.SentimentSatisfied, if (day == state.referenceDate) R.string.check_in_title else R.string.check_in_past)
+    var expanded by rememberSaveable(day) { mutableStateOf(false) }
+    val symptoms = state.content.suggestedSymptoms
+    val tags = state.content.suggestedTags.take(if (expanded) 8 else 3)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                SectionLabel(Icons.Outlined.SentimentSatisfied, if (day == state.referenceDate) R.string.check_in_title else R.string.check_in_past)
+            }
+            TextButton(onClick = onMore, modifier = Modifier.weight(0.9f, fill = false)) {
+                Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.more_details))
+            }
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             moodLabels.forEach { choice ->
                 val selected = log.mood == choice.value
@@ -111,13 +125,13 @@ internal fun DailyCheckIn(state: AppState, day: LocalDate, onQuickLog: ((DayLog)
                     change { if (it.bleeding) it.copy(flow = flow) else it }
                 }
             }
-            symptomLabels.filter { it.value in symptoms || it.value in log.symptoms }.forEach { choice ->
+            symptomLabels.filter { expanded || it.value in symptoms || it.value in log.symptoms }.forEach { choice ->
                 QuickChip(stringResource(choice.label), choice.icon, choice.value in log.symptoms) { selected ->
                     change { it.copy(symptoms = if (selected) it.symptoms - choice.value else it.symptoms + choice.value) }
                 }
             }
             (tags + log.tags).distinct().forEach { tag ->
-                QuickChip(tag, null, tag in log.tags) { selected ->
+                QuickChip(tag, Icons.Outlined.Label, tag in log.tags, enabled = tag in log.tags || log.tags.size < DayLog.MAX_TAGS) { selected ->
                     change { if (selected) it.copy(tags = it.tags - tag) else if (it.tags.size < DayLog.MAX_TAGS) it.copy(tags = it.tags + tag) else it }
                 }
             }
@@ -128,18 +142,21 @@ internal fun DailyCheckIn(state: AppState, day: LocalDate, onQuickLog: ((DayLog)
                 change { it.copy(ovulationTest = value) }
             }
         }
-        TextButton(onClick = onMore) {
-            Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.more_details))
+        if (log.tags.size == DayLog.MAX_TAGS) Text(stringResource(R.string.quick_symptom_limit),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(onClick = { expanded = !expanded }) {
+            Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(if (expanded) R.string.quick_show_less else R.string.quick_show_all))
         }
     }
 }
 
 @Composable
-private fun QuickChip(label: String, icon: ImageVector?, selected: Boolean, onToggle: (Boolean) -> Unit) {
+private fun QuickChip(label: String, icon: ImageVector?, selected: Boolean, enabled: Boolean = true, onToggle: (Boolean) -> Unit) {
     FilterChip(
         selected = selected,
+        enabled = enabled,
         onClick = { onToggle(selected) },
         label = { Text(label) },
         leadingIcon = icon?.let { { Icon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } },

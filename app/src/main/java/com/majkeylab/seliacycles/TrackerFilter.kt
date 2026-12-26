@@ -28,7 +28,13 @@ enum class TrackerFilter(private val symptom: Symptom? = null) {
     INTIMACY,
     TESTS,
     CONTRACEPTION,
-    NOTES;
+    NOTES,
+    SLEEP,
+    TEMPERATURE,
+    WEIGHT,
+    CERVICAL_MUCUS,
+    ACTIVITY,
+    MEDICATION;
 
     fun matches(log: DayLog): Boolean = symptom?.let { it in log.symptoms } ?: when (this) {
         SPOTTING -> log.spotting
@@ -41,6 +47,12 @@ enum class TrackerFilter(private val symptom: Symptom? = null) {
         CONTRACEPTION -> log.contraception != null
         TAGS -> log.tags.isNotEmpty()
         NOTES -> log.note.isNotBlank() || log.importedDetails.isNotBlank()
+        SLEEP -> log.sleepHours != null
+        TEMPERATURE -> log.temperatureC != null
+        WEIGHT -> log.weightKg != null
+        CERVICAL_MUCUS -> log.cervicalMucus != null
+        ACTIVITY -> log.activity != null
+        MEDICATION -> log.medication != null
         else -> false
     }
 

@@ -16,7 +16,6 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Cyclone
 import androidx.compose.material.icons.outlined.EventBusy
-import androidx.compose.material.icons.outlined.FaceRetouchingNatural
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.Healing
@@ -26,6 +25,11 @@ import androidx.compose.material.icons.outlined.PsychologyAlt
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.Cookie
+import androidx.compose.material.icons.outlined.BatteryAlert
+import androidx.compose.material.icons.outlined.Grain
+import androidx.compose.material.icons.outlined.Waves
+import androidx.compose.material.icons.outlined.Opacity
 import androidx.compose.material.icons.outlined.SentimentDissatisfied
 import androidx.compose.material.icons.outlined.SentimentNeutral
 import androidx.compose.material.icons.outlined.SentimentSatisfied
@@ -100,6 +104,12 @@ internal fun trackerFilterLabel(filter: TrackerFilter): Int = when (filter) {
     TrackerFilter.TESTS -> R.string.calendar_filter_tests
     TrackerFilter.CONTRACEPTION -> R.string.contraception_tracker
     TrackerFilter.NOTES -> R.string.note
+    TrackerFilter.SLEEP -> R.string.sleep_hours
+    TrackerFilter.TEMPERATURE -> R.string.temperature_c
+    TrackerFilter.WEIGHT -> R.string.weight_kg
+    TrackerFilter.CERVICAL_MUCUS -> R.string.cervical_mucus
+    TrackerFilter.ACTIVITY -> R.string.activity
+    TrackerFilter.MEDICATION -> R.string.medication
 }
 
 @StringRes
@@ -116,9 +126,9 @@ internal val symptomLabels = listOf(
     ChoiceOption(Symptom.HEADACHE, R.string.symptom_headache, Icons.Outlined.PsychologyAlt),
     ChoiceOption(Symptom.BLOATING, R.string.symptom_bloating, Icons.Outlined.Air),
     ChoiceOption(Symptom.TENDER_BREASTS, R.string.symptom_tender_breasts, Icons.Outlined.FavoriteBorder),
-    ChoiceOption(Symptom.FATIGUE, R.string.symptom_fatigue, Icons.Outlined.Bedtime),
-    ChoiceOption(Symptom.ACNE, R.string.symptom_acne, Icons.Outlined.FaceRetouchingNatural),
-    ChoiceOption(Symptom.CRAVINGS, R.string.symptom_cravings, Icons.Outlined.Restaurant),
+    ChoiceOption(Symptom.FATIGUE, R.string.symptom_fatigue, Icons.Outlined.BatteryAlert),
+    ChoiceOption(Symptom.ACNE, R.string.symptom_acne, Icons.Outlined.Grain),
+    ChoiceOption(Symptom.CRAVINGS, R.string.symptom_cravings, Icons.Outlined.Cookie),
     ChoiceOption(Symptom.BACKACHE, R.string.symptom_backache, Icons.Outlined.AirlineSeatReclineNormal),
     ChoiceOption(Symptom.NAUSEA, R.string.symptom_nausea, Icons.Outlined.Sick),
     ChoiceOption(Symptom.DIGESTION, R.string.symptom_digestion, Icons.Outlined.Restaurant),
@@ -203,7 +213,7 @@ internal val moodLabels = listOf(
 )
 
 internal val flowLabels = listOf(
-    ChoiceOption(Flow.LIGHT, R.string.flow_light, Icons.Outlined.WaterDrop),
+    ChoiceOption(Flow.LIGHT, R.string.flow_light, Icons.Outlined.Opacity),
     ChoiceOption(Flow.MEDIUM, R.string.flow_medium, Icons.Outlined.WaterDrop),
-    ChoiceOption(Flow.HEAVY, R.string.flow_heavy, Icons.Outlined.WaterDrop),
+    ChoiceOption(Flow.HEAVY, R.string.flow_heavy, Icons.Outlined.Waves),
 )

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0 - 2026-12-26
+
+### Added
+
+- Search the journal from History or the month calendar. Find a note, an imported detail or a symptom without remembering the date. Open a result to review or edit the day.
+- Filter the calendar and journal by sleep, temperature, weight, cervical mucus, activity and medication.
+- Pick a date directly on Today. Expand all symptoms for one-tap recording or open More details next to the daily check-in.
+- Use the Czech [mobile web calendar](https://majkey25.github.io/SeliaCycles/app/) on a phone or tablet. Download an encrypted web backup to keep entries across sessions. Android and web backups have different formats.
+
+### Fixed
+
+- After changing months, the date picker opens in the visible month.
+- At the custom symptom limit the app explains how to add another. Conflicting edits that exceed the limit keep the draft open.
+- Daily suggestions use at most 181 dates. Changing months in the web calendar reuses the current history summary.
+
 ## 1.1.0 - 2026-12-23
 
 ### Added

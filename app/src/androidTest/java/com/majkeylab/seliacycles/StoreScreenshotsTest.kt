@@ -106,6 +106,13 @@ class StoreScreenshotsTest {
             compose.onNodeWithText(text(R.string.close)).performClick()
             navigate(R.string.nav_history)
             capture("04-history.png")
+            compose.onNodeWithText(text(R.string.journal_search_action)).performScrollTo().performClick()
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithText(if (locale == "cs") "Dlouhá procházka" else "Long walk", substring = true)
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            capture("09-journal.png")
+            compose.onNodeWithContentDescription(text(R.string.close)).performClick()
             compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex))
                 .performScrollToNode(hasText(text(R.string.personal_patterns_notice)))
             capture("05-symptoms.png")

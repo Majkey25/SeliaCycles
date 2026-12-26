@@ -83,7 +83,7 @@ internal class HistoryAnalysis(content: CycleContent) {
 }
 
 @Composable
-internal fun HistoryScreen(state: AppState, onOpenCycle: (LocalDate) -> Unit, onExportReport: () -> Unit) {
+internal fun HistoryScreen(state: AppState, onOpenCycle: (LocalDate) -> Unit, onOpenDay: (LocalDate) -> Unit, onExportReport: () -> Unit) {
     val locale = currentLocale()
     val analysis = state.content.history
     // The same period color as the calendar and the ring.
@@ -104,6 +104,7 @@ internal fun HistoryScreen(state: AppState, onOpenCycle: (LocalDate) -> Unit, on
                 Metric(Icons.Outlined.History, R.string.recorded_cycles, analysis.cycles.size.toString(), Modifier.weight(1f))
             }
         }
+        item { JournalButton(state, onOpenDay) }
         if (analysis.notes.isNotEmpty()) item { CycleHealthCard(analysis.notes) }
         if (analysis.cycles.isNotEmpty()) {
             item { CycleLengthChart(analysis.starts, locale) }

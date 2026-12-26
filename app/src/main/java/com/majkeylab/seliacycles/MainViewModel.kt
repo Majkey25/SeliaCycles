@@ -41,6 +41,14 @@ data class CycleContent(
 
     /** Not needed on the first screen, so the view model computes it in the background after loading. */
     internal val history by lazy { HistoryAnalysis(this) }
+    internal val trackerFilters by lazy { TrackerFilter.availableFilters(backup.logs) }
+
+    // Only the last six months contribute to suggestions, even with a long imported history.
+    private val recentLogs by lazy {
+        (0L..180L).mapNotNull { logsByDay[referenceDate.minusDays(it)] }
+    }
+    internal val suggestedSymptoms by lazy { quickSymptoms(recentLogs, referenceDate, backup.settings.profile.lifeSituation) }
+    internal val suggestedTags by lazy { knownTags(recentLogs, referenceDate, count = 8) }
 }
 
 /** Takes back one start or end of a period, as long as nothing else changed the same days. */
@@ -674,7 +682,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         loaded.onSuccess { updateCalendar(it.content, target) }
         viewModelScope.launch {
             loaded.getOrNull()?.let {
-                launch(Dispatchers.Default) { it.content.history }
+                launch(Dispatchers.Default) { it.content.trackerFilters; it.content.history }
                 syncReminders(it.content.backup, target.profile.id, revision)
             }
             // Widget updates reread committed local data and never trigger calendar synchronization.

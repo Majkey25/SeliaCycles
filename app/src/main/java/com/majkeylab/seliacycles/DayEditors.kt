@@ -240,15 +240,11 @@ private fun DaySummary(state: AppState, day: LocalDate, insight: DailyCycleInsig
     }
 }
 
-/** What the user wrote down comes before any general text. */
 @Composable
-private fun DayRecords(log: DayLog?, state: AppState) {
-    val settings = state.backup.settings
-    val usesContraception = settings.profile.lifeSituation == LifeSituation.HORMONAL_CONTRACEPTION
-    val symptoms = log?.let { entry -> symptomLabels.filter { it.value in entry.symptoms }.map { stringResource(it.label) } + entry.tags.sorted() }.orEmpty()
-    val records = buildList {
-        if (log == null) return@buildList
-        if (log.bleeding) add(Icons.Outlined.WaterDrop to stringResource(R.string.flow_summary, stringResource(flowLabel(log.flow))))
+internal fun dayRecordLabels(log: DayLog): List<Pair<ImageVector, String>> {
+    val symptoms = symptomLabels.filter { it.value in log.symptoms }.map { stringResource(it.label) } + log.tags.sorted()
+    return buildList {
+        if (log.hasRecordedFlow) add(Icons.Outlined.WaterDrop to stringResource(R.string.flow_summary, stringResource(flowLabel(log.flow))))
         if (log.spotting) add(Icons.Outlined.WaterDrop to stringResource(R.string.spotting_summary))
         log.contraception?.let { status ->
             add(Icons.Outlined.Medication to stringResource(R.string.contraception_summary,
@@ -272,7 +268,16 @@ private fun DayRecords(log: DayLog?, state: AppState) {
                 stringResource(if (it == Intimacy.SEX) R.string.intimacy_sex else R.string.intimacy_protected)))
         }
         log.note.takeIf(String::isNotBlank)?.let { add(Icons.AutoMirrored.Outlined.Notes to it) }
+        log.importedDetails.takeIf(String::isNotBlank)?.let { add(Icons.AutoMirrored.Outlined.Notes to it) }
     }
+}
+
+/** What the user wrote down comes before any general text. */
+@Composable
+private fun DayRecords(log: DayLog?, state: AppState) {
+    val settings = state.backup.settings
+    val usesContraception = settings.profile.lifeSituation == LifeSituation.HORMONAL_CONTRACEPTION
+    val records = log?.let { dayRecordLabels(it) }.orEmpty()
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
@@ -530,8 +535,11 @@ internal fun DayLogSheet(
     val temperatureValid = temperature.isBlank() || temperatureValue != null &&
         temperatureValue in DayLog.MIN_TEMPERATURE_C..DayLog.MAX_TEMPERATURE_C
     val sleepValid = sleep.isBlank() || sleepValue != null && sleepValue in 0.0..24.0
-    val canSave = weightValid && temperatureValid && sleepValid
+    val unconfirmedTag = DayLog.normalizedTag(newTag)
+    val tagOverflow = tags.size >= DayLog.MAX_TAGS && unconfirmedTag != null && unconfirmedTag !in tags
+    val canSave = weightValid && temperatureValid && sleepValid && !tagOverflow
     fun draftLog(): DayLog? {
+        if (tagOverflow) return null
         val currentWeight = parseDecimal(weight)
         val currentTemperature = parseDecimal(temperature)
         val currentSleep = parseDecimal(sleep)
@@ -646,7 +654,9 @@ internal fun DayLogSheet(
                 OwnSymptoms((knownTags + tags).distinct(), tags, newTag, editable,
                     onTextChange = { edit { if (it.length <= DayLog.MAX_TAG_LENGTH) newTag = it } },
                     onToggle = { tag -> edit { tags = if (tag in tags) tags - tag else (tags + tag).take(DayLog.MAX_TAGS) } },
-                    onAdd = { edit { DayLog.normalizedTag(newTag)?.let { tags = (tags + it).distinct().take(DayLog.MAX_TAGS) }; newTag = "" } })
+                    onAdd = { edit {
+                        if (!tagOverflow) unconfirmedTag?.let { tags = (tags + it).distinct(); newTag = "" }
+                    } })
                 OutlinedTextField(
                     value = note,
                     onValueChange = { edit { if (it.length <= DayLog.MAX_NOTE_LENGTH) note = it } },
@@ -791,19 +801,21 @@ private fun OwnSymptoms(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (offered.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             offered.forEach { tag ->
-                FilterChip(selected = tag in selected, enabled = enabled, onClick = { onToggle(tag) }, label = { Text(tag) })
+                FilterChip(selected = tag in selected, enabled = enabled && (tag in selected || selected.size < DayLog.MAX_TAGS), onClick = { onToggle(tag) }, label = { Text(tag) })
             }
         }
+        if (selected.size == DayLog.MAX_TAGS) Text(stringResource(R.string.quick_symptom_limit),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(
             value = text,
             onValueChange = onTextChange,
-            enabled = enabled && selected.size < DayLog.MAX_TAGS,
+            enabled = enabled && (selected.size < DayLog.MAX_TAGS || text.isNotEmpty()),
             label = { Text(stringResource(R.string.own_symptom_add)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onAdd() }),
             trailingIcon = {
-                IconButton(onClick = onAdd, enabled = enabled && DayLog.normalizedTag(text) != null) {
+                IconButton(onClick = onAdd, enabled = enabled && selected.size < DayLog.MAX_TAGS && DayLog.normalizedTag(text) != null) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.own_symptom_confirm))
                 }
             },

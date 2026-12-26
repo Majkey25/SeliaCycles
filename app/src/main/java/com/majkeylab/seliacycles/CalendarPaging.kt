@@ -16,6 +16,12 @@ object CalendarPaging {
         return ChronoUnit.MONTHS.between(firstMonth, month).toInt()
     }
 
+    fun pickerDate(page: Int, focused: LocalDate?, today: LocalDate): LocalDate {
+        val month = monthFor(page)
+        return focused?.takeIf { YearMonth.from(it) == month }
+            ?: today.takeIf { YearMonth.from(it) == month } ?: month.atDay(1)
+    }
+
     fun monthFor(page: Int): YearMonth {
         require(page in 0 until pageCount)
         return firstMonth.plusMonths(page.toLong())
