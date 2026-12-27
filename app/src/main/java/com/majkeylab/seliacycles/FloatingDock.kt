@@ -202,14 +202,21 @@ private fun DockTab(screen: Screen, selected: Boolean, onSelect: () -> Unit, mod
                 scaleX = 1f + 0.1f * progress.value
                 scaleY = scaleX
             }, tint = Color.White)
-        Text(stringResource(screen.label), color = Color.White, fontWeight = FontWeight.Medium,
-            style = MaterialTheme.typography.labelMedium, letterSpacing = 0.sp, textAlign = TextAlign.Center,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = (10f / LocalDensity.current.fontScale.coerceAtLeast(1f)).sp,
-                maxFontSize = 12.sp,
-            ))
+        DockLabel(screen.label)
     }
+}
+
+@Composable
+private fun DockLabel(@StringRes label: Int) {
+    Text(
+        stringResource(label), color = Color.White, fontWeight = FontWeight.Medium,
+        style = MaterialTheme.typography.labelMedium, letterSpacing = 0.sp, textAlign = TextAlign.Center,
+        maxLines = 1, overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = (10f / LocalDensity.current.fontScale.coerceAtLeast(1f)).sp,
+            maxFontSize = 12.sp,
+        ),
+    )
 }
 
 @Composable
@@ -236,8 +243,7 @@ private fun QuickActions(day: LocalDate, canEditPeriod: Boolean, onChoose: (Dock
                         Icon(action.icon, contentDescription = null, tint = action.tint,
                             modifier = Modifier.background(action.tint.copy(alpha = 0.14f), CircleShape)
                                 .padding(9.dp).size(24.dp))
-                        Text(stringResource(action.label), style = MaterialTheme.typography.labelMedium,
-                            color = Color.White, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        DockLabel(action.label)
                     }
                 }
             }
