@@ -13,6 +13,7 @@
     <string name="profile_delete_body">Se eliminarán permanentemente todos los registros y ajustes del perfil activo %1$s. Esta acción no se puede deshacer.</string>
     <string name="profiles_privacy">Los perfiles tienen calendarios separados en este dispositivo. No son cuentas bloqueadas. Cualquiera que pueda abrir la aplicación puede abrir cualquier perfil.</string>
     <string name="profile_limit">Puedes tener hasta %1$d perfiles locales.</string>
+    <string name="edit_details_mode">Cambia al modo %1$s para editar los demás datos.</string>
     <string name="ui_mode_label">Modo de visualización</string>
     <string name="ui_mode_simple">Simple</string>
     <string name="ui_mode_standard">Estándar</string>

@@ -24,7 +24,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -41,6 +43,21 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 
 private data class CalendarDayLook(val tracks: CalendarDayTracks, val possibleFertile: Boolean, val inMonth: Boolean)
+
+internal data class CalendarFilterMark(val filter: TrackerFilter, val slot: Int, val label: String, val color: Color)
+
+/** Shape and position identify each tracker even when a custom palette gives two trackers the same color. */
+internal fun DrawScope.drawFilterMark(mark: CalendarFilterMark, at: Offset, diameter: Float) {
+    val radius = diameter / 2
+    when (mark.slot) {
+        0 -> drawCircle(mark.color, radius, at)
+        1 -> drawRoundRect(mark.color, at - Offset(radius * 1.3f, radius / 2), Size(diameter * 1.3f, radius), CornerRadius(radius / 2))
+        else -> rotate(45f, at) {
+            val side = diameter * 0.75f
+            drawRect(mark.color, at - Offset(side / 2, side / 2), Size(side, side))
+        }
+    }
+}
 
 private class CalendarDayColors(val period: Color, val fertile: Color, val ovulation: Color, val number: Color, val entry: Color)
 
@@ -82,21 +99,24 @@ internal class CalendarDayStyle private constructor(
         possibleFertile: Boolean,
         inMonth: Boolean,
         isSelected: Boolean,
-        hasEntry: Boolean,
+        filters: List<CalendarFilterMark>,
         connections: DayConnections,
         onClick: () -> Unit,
         modifier: Modifier,
     ) {
         val isToday = day == state.referenceDate
+        val log = state.logsByDay[day]
+        val hasEntry = filters.isEmpty() && log?.hasCalendarMarker == true
+        val matches = if (!inMonth || log == null || filters.isEmpty()) emptyList() else filters.filter { it.filter.matches(log) }
         val fill = colorsFor(CalendarDayLook(look, possibleFertile, inMonth))
-        val description = remember(day, look, possibleFertile, isToday, isSelected, hasEntry, this) {
+        val description = remember(day, look, possibleFertile, isToday, isSelected, hasEntry, log?.automaticBleeding, matches, this) {
             buildList {
                 add(day.format(dates))
                 if (isToday) add(labels.today)
                 if (isSelected) add(labels.selected)
                 when (look.period) {
                     CalendarPeriodLayer.RECORDED ->
-                        add(if (state.logsByDay[day]?.automaticBleeding == true) labels.automatic else labels.recorded)
+                        add(if (log?.automaticBleeding == true) labels.automatic else labels.recorded)
                     CalendarPeriodLayer.PREDICTED -> add(labels.predicted)
                     CalendarPeriodLayer.NONE -> Unit
                 }
@@ -105,6 +125,7 @@ internal class CalendarDayStyle private constructor(
                 if (possibleFertile) add(labels.possible)
                 if (look.ovulation) add(labels.ovulation)
                 if (hasEntry) add(labels.entry)
+                matches.forEach { add(it.label) }
             }.joinToString(", ")
         }
         val outline = when {
@@ -128,6 +149,10 @@ internal class CalendarDayStyle private constructor(
                         val mark = Size(18.dp.toPx(), 3.dp.toPx())
                         drawRoundRect(fill.entry, Offset(center.x - mark.width / 2, size.height - 2.dp.toPx() - mark.height), mark,
                             CornerRadius(mark.height / 2))
+                    }
+                    matches.forEach { mark ->
+                        val x = center.x + (mark.slot - (TrackerFilter.MAX_SELECTED - 1) / 2f) * 10.dp.toPx()
+                        drawFilterMark(mark, Offset(x, size.height - 3.5.dp.toPx()), 6.dp.toPx())
                     }
                 }
             },
@@ -251,7 +276,7 @@ internal fun CalendarWeek(
     onDayClick: (LocalDate) -> Unit,
     month: YearMonth? = null,
     possibleFertile: Set<LocalDate> = emptySet(),
-    filters: Set<TrackerFilter> = emptySet(),
+    filters: List<CalendarFilterMark> = emptyList(),
 ) {
     Row(Modifier.fillMaxWidth()) {
         days.forEachIndexed { column, day ->
@@ -265,9 +290,7 @@ internal fun CalendarWeek(
                 possibleFertile = day in possibleFertile,
                 inMonth = month == null || YearMonth.from(day) == month,
                 isSelected = selected == day,
-                hasEntry = state.logsByDay[day]?.let { log ->
-                    if (filters.isEmpty()) log.hasCalendarMarker else TrackerFilter.matchesAny(filters, log)
-                } == true,
+                filters = filters,
                 connections = DayConnections(
                     periodPrevious = column > 0 && joinsPeriod(day.minusDays(1)),
                     periodNext = column < days.lastIndex && joinsPeriod(day.plusDays(1)),

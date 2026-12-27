@@ -1,5 +1,6 @@
 package com.majkeylab.seliacycles
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Insights
@@ -42,6 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,8 +63,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -87,7 +92,7 @@ internal fun CalendarScreen(
     var focusedDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     var showFilters by remember { mutableStateOf(false) }
     var choosingDate by rememberSaveable { mutableStateOf(false) }
-    var selectedFilters by rememberSaveable { mutableStateOf(emptySet<TrackerFilter>()) }
+    var filterSlots by rememberSaveable { mutableStateOf(emptyMap<TrackerFilter, Int>()) }
     var showOriginalForecasts by rememberSaveable { mutableStateOf(false) }
     val availableFilters = state.content.trackerFilters
     val shownTracks = if (!showOriginalForecasts) tracks else remember(state.content, state.showFertility) {
@@ -95,7 +100,7 @@ internal fun CalendarScreen(
     }
     val style = CalendarDayStyle.remember(state)
     LaunchedEffect(availableFilters) {
-        selectedFilters = selectedFilters.intersect(availableFilters.toSet())
+        filterSlots = filterSlots.filterKeys { it in availableFilters }
     }
     LaunchedEffect(pagerState.currentPage, focusedDay, state.referenceDate) {
         onDayFocused(CalendarPaging.pickerDate(pagerState.currentPage, focusedDay, state.referenceDate))
@@ -112,7 +117,7 @@ internal fun CalendarScreen(
         MonthHeader(
             page = pagerState.currentPage,
             isCurrentMonth = pagerState.currentPage == currentPage,
-            filterCount = selectedFilters.size,
+            filterCount = filterSlots.size,
             filtersEnabled = availableFilters.isNotEmpty(),
             onStep = { step -> scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + step) } },
             onToday = {
@@ -135,7 +140,8 @@ internal fun CalendarScreen(
                 onToggleOverview = { overviewPage = if (overviewPage == page) null else page },
                 tracks = shownTracks,
                 style = style,
-                selectedFilters = selectedFilters,
+                filterSlots = filterSlots,
+                onRemoveFilter = { filterSlots = filterSlots - it },
                 showOriginalForecasts = showOriginalForecasts,
                 onOriginalForecastsChange = { showOriginalForecasts = it },
                 onEditPeriod = onEditPeriod,
@@ -166,8 +172,8 @@ internal fun CalendarScreen(
     )
     if (showFilters) TrackerFilterSheet(
         available = availableFilters,
-        selected = selectedFilters,
-        onSelectedChange = { selectedFilters = it },
+        selected = filterSlots.keys,
+        onSelectedChange = { filterSlots = TrackerFilter.assignSlots(filterSlots, it) },
         onDismiss = { showFilters = false },
     )
 }
@@ -294,7 +300,8 @@ private fun CalendarMonthPage(
     onToggleOverview: () -> Unit,
     tracks: CalendarTracks,
     style: CalendarDayStyle,
-    selectedFilters: Set<TrackerFilter>,
+    filterSlots: Map<TrackerFilter, Int>,
+    onRemoveFilter: (TrackerFilter) -> Unit,
     showOriginalForecasts: Boolean,
     onOriginalForecastsChange: (Boolean) -> Unit,
     onDayClick: (LocalDate) -> Unit,
@@ -308,12 +315,42 @@ private fun CalendarMonthPage(
         else DailyFertility.forDates(days, state.content.model).filterValues { it == DailyFertilityLevel.POSSIBLE }.keys
     }
     var legendExpanded by remember { mutableStateOf(false) }
+    val scheme = MaterialTheme.colorScheme
+    val marks = filterSlots.map { (filter, slot) ->
+        val color = when (slot) {
+            0 -> style.entry
+            1 -> scheme.tertiary
+            else -> scheme.onSurface
+        }
+        CalendarFilterMark(filter, slot, stringResource(trackerFilterLabel(filter)), color.readableOn(scheme.background))
+    }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
     ) {
         WeekdayHeader(days)
         days.chunked(7).forEach { week ->
-            CalendarWeek(week, state, tracks, style, focusedDay, onDayClick, shownMonth, possibleFertile, selectedFilters)
+            CalendarWeek(week, state, tracks, style, focusedDay, onDayClick, shownMonth, possibleFertile, marks)
+        }
+        if (marks.isNotEmpty()) {
+            val removeFilter = stringResource(R.string.remove_filter)
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                marks.forEach { mark ->
+                    val count = remember(state.content, shownMonth, mark.filter) {
+                        journalCount(state.logsByDay, shownMonth, setOf(mark.filter))
+                    }
+                    val daysLabel = pluralStringResource(R.plurals.days_value, count, count)
+                    OutlinedButton(
+                        onClick = { onRemoveFilter(mark.filter) },
+                        modifier = Modifier.semantics { onClick(label = removeFilter, action = null) },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Canvas(Modifier.size(14.dp)) { drawFilterMark(mark, center, 10.dp.toPx()) }
+                        Text("${mark.label} · $daysLabel", Modifier.weight(1f, fill = false).padding(horizontal = 4.dp),
+                            style = MaterialTheme.typography.labelMedium, color = scheme.onSurface)
+                        Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
         }
         Button(
             onClick = {
@@ -326,7 +363,7 @@ private fun CalendarMonthPage(
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.calendar_add_period))
         }
-        JournalButton(state, onDayClick, shownMonth, selectedFilters)
+        JournalButton(state, onDayClick, shownMonth, filterSlots.keys.toSet())
         TextButton(
             onClick = { legendExpanded = !legendExpanded },
             modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -371,7 +408,7 @@ private fun CalendarMonthPage(
                         stringResource(R.string.fertility_uncertainty_warning),
                     )
                 }
-                LegendItem(
+                if (marks.isEmpty()) LegendItem(
                     style.entry,
                     stringResource(R.string.calendar_note_marker),
                     stringResource(R.string.calendar_note_marker_detail),

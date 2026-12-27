@@ -33,7 +33,7 @@
     <string name="fertile_legend_detail">Días alrededor de la ovulación estimada en los que el embarazo es más probable.</string>
     <string name="ovulation_legend_detail">Día de ovulación más probable; no es una confirmación.</string>
     <string name="calendar_note_marker">Tu registro</string>
-    <string name="calendar_note_marker_detail">Un subrayado azul indica una nota, un síntoma u otro dato opcional.</string>
+    <string name="calendar_note_marker_detail">El subrayado indica una nota, un síntoma u otro dato.</string>
     <string name="personal_patterns_title">Patrones personales</string>
     <string name="personal_patterns_notice">Es un patrón de tus registros, no un diagnóstico ni una predicción segura.</string>
     <string name="cycle_analysis">Análisis del ciclo</string>
@@ -263,7 +263,9 @@
     <string name="legend_more">Explicar colores</string>
     <string name="legend_less">Ocultar explicaciones</string>
     <string name="calendar_filter">Filtrar registros</string>
-    <string name="calendar_filter_intro">Elige hasta tres datos. Con el filtro activo, el subrayado azul solo aparece en los días que coinciden.</string>
+    <string name="calendar_filter_intro">Elige hasta tres filtros. Se incluyen los días que coincidan con al menos uno.</string>
+    <string name="remove_filter">Quitar filtro</string>
+    <string name="log_jump_to">Ir a</string>
     <string name="calendar_filter_count">Seleccionados %1$d de %2$d</string>
     <string name="calendar_filter_tests">Pruebas</string>
     <string name="calendar_filter_clear">Borrar filtros</string>

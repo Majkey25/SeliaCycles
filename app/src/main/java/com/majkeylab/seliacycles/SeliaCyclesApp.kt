@@ -419,6 +419,7 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
     }
 
     selectedDay?.let { day ->
+        var targetField by rememberSaveable(day) { mutableStateOf<DayField?>(null) }
         key(day.toEpochDay(), daySheetMode.name) {
             var saving by rememberSaveable { mutableStateOf(false) }
             var saveFailed by rememberSaveable { mutableStateOf(false) }
@@ -447,7 +448,7 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                     state = state,
                     onDismiss = { selectedDay = null },
                     onEditPeriod = { returnToOverview = true; daySheetMode = DaySheetMode.PERIOD },
-                    onEditDetails = { returnToOverview = true; daySheetMode = DaySheetMode.DETAILS },
+                    onEditDetails = { targetField = it; returnToOverview = true; daySheetMode = DaySheetMode.DETAILS },
                     onStartPeriod = {
                         viewModel.startPeriod(day)
                         selectedDay = null
@@ -476,11 +477,16 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                 )
                 DaySheetMode.DETAILS, DaySheetMode.NOTE -> DayLogSheet(
                     day = day,
-                    focusNote = daySheetMode == DaySheetMode.NOTE,
+                    initialField = when {
+                        daySheetMode == DaySheetMode.NOTE -> DayField.NOTE
+                        returnToOverview -> targetField
+                        else -> null
+                    },
                     initial = state.logsByDay[day],
                     showFertility = state.showFertility,
                     mode = state.activeProfile.mode,
                     usesContraception = state.backup.settings.profile.lifeSituation == LifeSituation.HORMONAL_CONTRACEPTION,
+                    suggestedSymptoms = state.content.suggestedSymptoms,
                     knownTags = state.content.suggestedTags,
                     isBusy = isBusy,
                     saveFailed = saveFailed,

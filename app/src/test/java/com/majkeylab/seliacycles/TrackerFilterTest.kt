@@ -10,6 +10,16 @@ class TrackerFilterTest {
     private val day = LocalDate.of(2026, 8, 28)
 
     @Test
+    fun `removing the first mark keeps the other two in place and frees only its slot`() {
+        val filters = setOf(TrackerFilter.CRAMPS, TrackerFilter.HEADACHE, TrackerFilter.NOTES)
+        val initial = TrackerFilter.assignSlots(emptyMap(), filters)
+        val kept = TrackerFilter.assignSlots(initial, filters - TrackerFilter.CRAMPS)
+        assertEquals(mapOf(TrackerFilter.HEADACHE to 1, TrackerFilter.NOTES to 2), kept)
+        val withSleep = TrackerFilter.assignSlots(kept, kept.keys + TrackerFilter.SLEEP)
+        assertEquals(kept + (TrackerFilter.SLEEP to 0), withSleep)
+    }
+
+    @Test
     fun `individual symptoms and grouped trackers match only their own data`() {
         val log = DayLog(
             day = day,

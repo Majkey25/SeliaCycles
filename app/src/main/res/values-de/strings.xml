@@ -33,7 +33,7 @@
     <string name="fertile_legend_detail">Tage um den geschätzten Eisprung, an denen eine Schwangerschaft wahrscheinlicher ist.</string>
     <string name="ovulation_legend_detail">Wahrscheinlichster Eisprungtag; dies ist keine Bestätigung.</string>
     <string name="calendar_note_marker">Dein Eintrag</string>
-    <string name="calendar_note_marker_detail">Eine blaue Unterstreichung bedeutet eine Notiz, ein Symptom oder eine andere optionale Angabe.</string>
+    <string name="calendar_note_marker_detail">Eine Unterstreichung kennzeichnet eine Notiz, ein Symptom oder eine andere Angabe.</string>
     <string name="personal_patterns_title">Persönliche Muster</string>
     <string name="personal_patterns_notice">Dies ist ein Muster in deinen Einträgen, keine Diagnose oder sichere Vorhersage.</string>
     <string name="cycle_analysis">Zyklusanalyse</string>
@@ -263,7 +263,9 @@
     <string name="legend_more">Farben erklären</string>
     <string name="legend_less">Erklärungen ausblenden</string>
     <string name="calendar_filter">Einträge filtern</string>
-    <string name="calendar_filter_intro">Wähle bis zu drei Einträge. Bei aktivem Filter erscheint die blaue Unterstreichung nur an passenden Tagen.</string>
+    <string name="calendar_filter_intro">Wähle bis zu drei Filter. Es zählen alle Tage, auf die mindestens einer zutrifft.</string>
+    <string name="remove_filter">Filter entfernen</string>
+    <string name="log_jump_to">Gehe zu</string>
     <string name="calendar_filter_count">%1$d von %2$d ausgewählt</string>
     <string name="calendar_filter_tests">Tests</string>
     <string name="calendar_filter_clear">Filter löschen</string>

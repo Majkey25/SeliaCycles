@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 - 2026-12-27
+
+- Compare up to three calendar filters. Each keeps its own symbol and shows how many days match in the month. Tap a saved entry to edit just that field.
+
 ## 1.3.0 - 2026-12-27
 
 - On phones, a floating dock shows the active tab with a moving indicator. The tablet layout keeps its side navigation.

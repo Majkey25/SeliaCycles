@@ -72,6 +72,16 @@ Světlý a tmavý motiv, barevné palety nebo vlastní barvy. Čeština, anglič
 
 Odhady, informace o fázích a návrhy péče jsou pouze informativní. TideDiary není zdravotnický prostředek a neslouží k diagnostice, léčbě, vyléčení ani prevenci žádného onemocnění. Nepotvrzuje ovulaci a není antikoncepcí. S otázkami ohledně zdraví, diagnózy nebo léčby se obrať na zdravotnického odborníka.
 
+## Release notes 1.4.0
+
+### English
+
+Compare up to three calendar filters. Each keeps its own symbol and shows how many days match in the month. Tap a saved entry to edit just that field.
+
+### Czech
+
+V kalendáři můžete porovnat až tři filtry. Každý si zachová svůj symbol a ukáže počet odpovídajících dnů v měsíci. Klepnutím na záznam upravíte jen vybraný údaj.
+
 ## Release notes 1.3.0
 
 ### English

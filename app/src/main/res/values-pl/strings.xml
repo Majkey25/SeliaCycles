@@ -33,7 +33,7 @@
     <string name="fertile_legend_detail">Dni wokół szacowanej owulacji, gdy ciąża jest bardziej prawdopodobna.</string>
     <string name="ovulation_legend_detail">Najbardziej prawdopodobny dzień owulacji; nie jest to potwierdzenie.</string>
     <string name="calendar_note_marker">Twój wpis</string>
-    <string name="calendar_note_marker_detail">Niebieskie podkreślenie oznacza notatkę, objaw lub inną opcjonalną informację.</string>
+    <string name="calendar_note_marker_detail">Podkreślenie oznacza dzień z notatką, objawem lub innymi danymi.</string>
     <string name="personal_patterns_title">Osobiste wzorce</string>
     <string name="personal_patterns_notice">To wzorzec w twoich zapisach, a nie diagnoza ani pewna prognoza.</string>
     <string name="cycle_analysis">Analiza cyklu</string>
@@ -263,7 +263,9 @@
     <string name="legend_more">Wyjaśnij kolory</string>
     <string name="legend_less">Ukryj wyjaśnienia</string>
     <string name="calendar_filter">Filtruj wpisy</string>
-    <string name="calendar_filter_intro">Wybierz maksymalnie trzy dane. Przy aktywnym filtrze niebieskie podkreślenie pojawia się tylko przy pasujących dniach.</string>
+    <string name="calendar_filter_intro">Wybierz maksymalnie trzy filtry. Wystarczy, że dzień pasuje do jednego z nich.</string>
+    <string name="remove_filter">Usuń filtr</string>
+    <string name="log_jump_to">Przejdź do</string>
     <string name="calendar_filter_count">Wybrano %1$d z %2$d</string>
     <string name="calendar_filter_tests">Testy</string>
     <string name="calendar_filter_clear">Wyczyść filtry</string>
