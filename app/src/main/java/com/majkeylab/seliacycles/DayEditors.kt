@@ -323,7 +323,7 @@ internal fun PeriodEditorSheet(
     val locale = currentLocale()
     // Another window can end the period while an automatically filled future day is open.
     if (!PeriodActions.canEdit(day, logs, today)) {
-        if (!busy) LaunchedEffect(day) { onDismiss() }
+        if (editable) LaunchedEffect(day) { onDismiss() }
         return
     }
     val initialDays = remember(day, logs) { PeriodActions.periodDays(day, logs) }

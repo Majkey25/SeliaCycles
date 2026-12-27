@@ -204,8 +204,11 @@ private fun DockTab(screen: Screen, selected: Boolean, onSelect: () -> Unit, mod
             }, tint = Color.White)
         Text(stringResource(screen.label), color = Color.White, fontWeight = FontWeight.Medium,
             style = MaterialTheme.typography.labelMedium, letterSpacing = 0.sp, textAlign = TextAlign.Center,
-            maxLines = if (LocalDensity.current.fontScale > 1.25f) 2 else 1, overflow = TextOverflow.Ellipsis,
-            autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 12.sp))
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = (10f / LocalDensity.current.fontScale.coerceAtLeast(1f)).sp,
+                maxFontSize = 12.sp,
+            ))
     }
 }
 
