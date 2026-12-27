@@ -107,7 +107,7 @@ internal class CalendarDayStyle private constructor(
         val isToday = day == state.referenceDate
         val log = state.logsByDay[day]
         val hasEntry = filters.isEmpty() && log?.hasCalendarMarker == true
-        val matches = if (log == null || filters.isEmpty()) emptyList() else filters.filter { it.filter.matches(log) }
+        val matches = if (!inMonth || log == null || filters.isEmpty()) emptyList() else filters.filter { it.filter.matches(log) }
         val fill = colorsFor(CalendarDayLook(look, possibleFertile, inMonth))
         val description = remember(day, look, possibleFertile, isToday, isSelected, hasEntry, log?.automaticBleeding, matches, this) {
             buildList {

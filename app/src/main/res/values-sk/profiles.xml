@@ -13,6 +13,7 @@
     <string name="profile_delete_body">Natrvalo sa vymažú všetky záznamy a nastavenia aktívneho profilu %1$s. Túto akciu nemožno vrátiť.</string>
     <string name="profiles_privacy">Profily majú v tomto zariadení oddelené kalendáre. Nie sú to uzamknuté účty. Ktokoľvek môže otvoriť aplikáciu, môže otvoriť ktorýkoľvek profil.</string>
     <string name="profile_limit">Môžete mať najviac %1$d miestnych profilov.</string>
+    <string name="edit_details_mode">Ďalšie údaje upravíte v režime %1$s.</string>
     <string name="ui_mode_label">Režim zobrazenia</string>
     <string name="ui_mode_simple">Jednoduchý</string>
     <string name="ui_mode_standard">Štandardný</string>

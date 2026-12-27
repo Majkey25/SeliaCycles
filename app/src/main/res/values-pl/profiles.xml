@@ -13,6 +13,7 @@
     <string name="profile_delete_body">Wszystkie wpisy i ustawienia aktywnego profilu %1$s zostaną trwale usunięte. Tej czynności nie można cofnąć.</string>
     <string name="profiles_privacy">Profile mają osobne kalendarze na tym urządzeniu. Nie są zablokowanymi kontami. Każdy, kto może otworzyć aplikację, może otworzyć dowolny profil.</string>
     <string name="profile_limit">Możesz mieć maksymalnie %1$d profili lokalnych.</string>
+    <string name="edit_details_mode">Aby edytować dodatkowe dane, wybierz tryb „%1$s”.</string>
     <string name="ui_mode_label">Tryb wyświetlania</string>
     <string name="ui_mode_simple">Prosty</string>
     <string name="ui_mode_standard">Standardowy</string>

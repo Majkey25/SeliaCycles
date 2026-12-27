@@ -315,6 +315,17 @@ private fun DayRecords(log: DayLog?, state: AppState, onEdit: (DayField) -> Unit
                     tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        if (state.activeProfile.mode == UiMode.SIMPLE) {
+            val standard = editableDayFields(UiMode.STANDARD, state.showFertility, flow = false, contraception = false)
+            if (records.any { it.field.extended && it.field in standard }) {
+                Text(
+                    stringResource(R.string.edit_details_mode, stringResource(R.string.ui_mode_standard)),
+                    Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         if (usesContraception && settings.contraceptionReminderEnabled && log?.contraception == null) {
             Text(stringResource(R.string.contraception_time, contraceptionTime(settings)), Modifier.padding(16.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -647,6 +658,7 @@ internal fun DayLogSheet(
                 enabled = !busy,
                 onJump = {
                     focus.clearFocus()
+                    requestNoteFocus = it == DayField.NOTE
                     if (it.extended) showMore = true
                     jumpTo = it
                 },

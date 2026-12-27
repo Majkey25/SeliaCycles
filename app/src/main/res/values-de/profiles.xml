@@ -13,6 +13,7 @@
     <string name="profile_delete_body">Alle Einträge und Einstellungen des aktiven Profils %1$s werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="profiles_privacy">Profile haben getrennte Kalender auf diesem Gerät. Sie sind keine gesperrten Konten. Wer die App öffnen kann, kann jedes Profil öffnen.</string>
     <string name="profile_limit">Du kannst bis zu %1$d lokale Profile haben.</string>
+    <string name="edit_details_mode">Weitere Angaben lassen sich im Modus „%1$s“ bearbeiten.</string>
     <string name="ui_mode_label">Anzeigemodus</string>
     <string name="ui_mode_simple">Einfach</string>
     <string name="ui_mode_standard">Standard</string>

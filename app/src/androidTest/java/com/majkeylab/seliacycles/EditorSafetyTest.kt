@@ -3,7 +3,11 @@ package com.majkeylab.seliacycles
 import android.view.KeyEvent
 import android.graphics.Bitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -127,6 +131,18 @@ class EditorSafetyTest {
             compose.onNodeWithText(text(R.string.save)).performClick()
             compose.waitUntil(10_000) { savedToday()?.symptoms == setOf(Symptom.JOINT_PAIN) }
             assertEquals(original.copy(symptoms = setOf(Symptom.JOINT_PAIN)), savedToday())
+        }
+    }
+
+    @Test fun jumpingToNoteFocusesTheExistingDraft() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            openInformation()
+            compose.onNodeWithText(text(R.string.log_jump_to)).performClick()
+            compose.onNode(hasText(text(R.string.note)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
+            compose.onNodeWithText(text(R.string.note)).assertIsFocused().performTextReplacement("Revised QA note")
+            compose.onNodeWithText(text(R.string.save)).performClick()
+            compose.waitUntil(10_000) { savedToday()?.note == "Revised QA note" }
+            assertEquals(original.copy(note = "Revised QA note"), savedToday())
         }
     }
 

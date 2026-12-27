@@ -88,6 +88,7 @@ class CalendarDayWorkflowTest {
             val cramps = label(R.string.symptom_cramps)
             val headache = label(R.string.symptom_headache)
             val note = label(R.string.note)
+            compose.onNode(day(date.minusDays(15)) and !cramps).assertExists()
             compose.onNode(day(date) and cramps and headache and note).assertExists()
             compose.onNode(day(date.minusDays(5)) and headache and !cramps and !note).assertExists()
             compose.onNode(day(date) and hasContentDescription(entry.note, substring = true)).assertDoesNotExist()
