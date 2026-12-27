@@ -43,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +60,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
@@ -158,11 +160,14 @@ internal fun FloatingDock(
                 }
             }
             if (menu.targetState || menu.currentState || !menu.isIdle) {
+                // Keep the app's text scale and language in the separate popup window.
+                val density = LocalDensity.current
+                val resources = LocalResources.current
                 // A zero-height anchor keeps the popup above the dock without resizing the screen.
                 Box(Modifier.fillMaxWidth().align(Alignment.TopCenter)) {
                     Popup(
                         alignment = Alignment.BottomCenter,
-                        offset = IntOffset(0, with(LocalDensity.current) { -10.dp.roundToPx() }),
+                        offset = IntOffset(0, with(density) { -10.dp.roundToPx() }),
                         properties = PopupProperties(focusable = true),
                         onDismissRequest = { menu.targetState = false },
                     ) {
@@ -172,10 +177,12 @@ internal fun FloatingDock(
                             enter = fadeIn(tween(130)) + scaleIn(tween(190), 0.84f, origin),
                             exit = fadeOut(tween(100)) + scaleOut(tween(120), 0.92f, origin),
                         ) {
-                            QuickActions(day, canEditPeriod) { action ->
-                                if (menu.targetState) {
-                                    menu.targetState = false
-                                    onLog(action)
+                            CompositionLocalProvider(LocalDensity provides density, LocalResources provides resources) {
+                                QuickActions(day, canEditPeriod) { action ->
+                                    if (menu.targetState) {
+                                        menu.targetState = false
+                                        onLog(action)
+                                    }
                                 }
                             }
                         }

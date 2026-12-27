@@ -60,6 +60,7 @@ class DockLabelTest {
                 val node = compose.onNodeWithText(label, useUnmergedTree = true)
                 compose.waitUntil(5_000) { node.isDisplayed() }
                 node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                assertEquals(label, 2f, layouts.single().layoutInput.density.fontScale, 0.01f)
                 assertEquals(label, 1, layouts.single().lineCount)
                 assertFalse(label, layouts.single().isLineEllipsized(0))
             }
