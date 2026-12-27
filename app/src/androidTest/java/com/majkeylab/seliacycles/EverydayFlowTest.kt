@@ -208,7 +208,8 @@ class EverydayFlowTest {
                 compose.onNodeWithText(text(R.string.note)).assertIsDisplayed()
                 InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
                 compose.waitUntil(5_000) { compose.onAllNodesWithText(text(R.string.note)).fetchSemanticsNodes().isEmpty() }
-                compose.onNodeWithText(text(R.string.calendar_add_period)).performScrollTo().assertIsDisplayed()
+                val selected = hasContentDescription(text(R.string.calendar_selected), substring = true)
+                compose.onNode(date(day) and selected).assertIsDisplayed()
                 assertTrue(CycleStore(context).use { it.load().logs.isEmpty() })
             }
         } finally {
