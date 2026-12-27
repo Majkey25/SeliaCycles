@@ -168,6 +168,8 @@ class EditorSafetyTest {
             openInformation()
             compose.onNodeWithText(text(R.string.weight_kg)).performScrollTo().performTextReplacement("999")
             compose.onNodeWithText(text(R.string.save)).assertIsNotEnabled()
+            compose.onNodeWithText(text(R.string.fewer_details)).performScrollTo().assertIsNotEnabled()
+            compose.onNodeWithText(text(R.string.invalid_measurement)).performScrollTo().assertIsDisplayed()
             compose.onNodeWithText(text(R.string.cancel)).performClick()
             compose.onNodeWithText(text(R.string.unsaved_changes_title)).assertIsDisplayed()
             compose.onNodeWithText(text(R.string.discard_changes)).performClick()

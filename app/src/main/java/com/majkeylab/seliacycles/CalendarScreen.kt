@@ -333,7 +333,7 @@ private fun CalendarMonthPage(
         }
         if (marks.isNotEmpty()) {
             val removeFilter = stringResource(R.string.remove_filter)
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 marks.forEach { mark ->
                     val count = remember(state.content, shownMonth, mark.filter) {
                         journalCount(state.logsByDay, shownMonth, setOf(mark.filter))
@@ -342,11 +342,11 @@ private fun CalendarMonthPage(
                     OutlinedButton(
                         onClick = { onRemoveFilter(mark.filter) },
                         modifier = Modifier.semantics { onClick(label = removeFilter, action = null) },
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                     ) {
-                        Canvas(Modifier.size(16.dp)) { drawFilterMark(mark, center, 10.dp.toPx()) }
-                        Text("${mark.label} · $daysLabel", Modifier.weight(1f, fill = false).padding(horizontal = 6.dp),
-                            color = scheme.onSurface)
+                        Canvas(Modifier.size(14.dp)) { drawFilterMark(mark, center, 10.dp.toPx()) }
+                        Text("${mark.label} · $daysLabel", Modifier.weight(1f, fill = false).padding(horizontal = 4.dp),
+                            style = MaterialTheme.typography.labelMedium, color = scheme.onSurface)
                         Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
                 }

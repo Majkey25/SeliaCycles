@@ -581,7 +581,8 @@ internal fun DayLogSheet(
     val sleepValid = sleep.isBlank() || sleepValue != null && sleepValue in 0.0..24.0
     val unconfirmedTag = DayLog.normalizedTag(newTag)
     val tagOverflow = tags.size >= DayLog.MAX_TAGS && unconfirmedTag != null && unconfirmedTag !in tags
-    val canSave = weightValid && temperatureValid && sleepValid && !tagOverflow
+    val measurementsValid = weightValid && temperatureValid && sleepValid
+    val canSave = measurementsValid && !tagOverflow
     fun draftLog(): DayLog? {
         if (tagOverflow) return null
         val currentWeight = parseDecimal(weight)
@@ -727,7 +728,10 @@ internal fun DayLogSheet(
                     modifier = anchor(DayField.NOTE).fillMaxWidth().focusRequester(noteFocus),
                     minLines = 2,
                 )
-                if (mode != UiMode.SIMPLE) TextButton(onClick = { showMore = !showMore }) {
+                if (mode != UiMode.SIMPLE) TextButton(
+                    onClick = { showMore = !showMore },
+                    enabled = !showMore || measurementsValid,
+                ) {
                     Icon(Icons.Outlined.Tune, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(if (showMore) R.string.fewer_details else R.string.more_details))
