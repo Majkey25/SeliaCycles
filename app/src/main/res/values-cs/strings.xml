@@ -33,7 +33,7 @@
     <string name="fertile_legend_detail">Dny kolem odhadované ovulace, kdy je početí pravděpodobnější.</string>
     <string name="ovulation_legend_detail">Nejpravděpodobnější den ovulace; nejde o potvrzení.</string>
     <string name="calendar_note_marker">Vlastní záznam</string>
-    <string name="calendar_note_marker_detail">Modré podtržení znamená poznámku, příznak nebo jiný volitelný údaj.</string>
+    <string name="calendar_note_marker_detail">Podtržení označuje den s poznámkou, příznakem nebo jiným údajem.</string>
     <string name="personal_patterns_title">Osobní vzorce</string>
     <string name="personal_patterns_notice">Jde o vzorec v tvých záznamech, ne o diagnózu ani jistou předpověď.</string>
     <string name="cycle_analysis">Analýza cyklu</string>
@@ -263,7 +263,9 @@
     <string name="legend_more">Vysvětlit barvy</string>
     <string name="legend_less">Skrýt vysvětlení</string>
     <string name="calendar_filter">Filtrovat záznamy</string>
-    <string name="calendar_filter_intro">Vyber až tři sledované údaje. Při aktivním filtru se modré podtržení zobrazí jen u odpovídajících dnů.</string>
+    <string name="calendar_filter_intro">Vyber až tři filtry. Stačí, když den odpovídá jednomu z nich.</string>
+    <string name="remove_filter">Odebrat filtr</string>
+    <string name="log_jump_to">Přejít na</string>
     <string name="calendar_filter_count">Vybráno %1$d z %2$d</string>
     <string name="calendar_filter_tests">Testy</string>
     <string name="calendar_filter_clear">Zrušit filtry</string>

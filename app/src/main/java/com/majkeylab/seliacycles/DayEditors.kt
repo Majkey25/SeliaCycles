@@ -1,6 +1,5 @@
 package com.majkeylab.seliacycles
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,25 +26,25 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EventAvailable
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Healing
 import androidx.compose.material.icons.outlined.ImportExport
 import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.MonitorHeart
-import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.Opacity
 import androidx.compose.material.icons.outlined.PregnantWoman
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.SentimentSatisfied
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Spa
-import androidx.compose.material.icons.outlined.Thermostat
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.WbSunny
@@ -76,9 +76,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -92,6 +95,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,7 +104,7 @@ internal fun DayOverviewSheet(
     state: AppState,
     onDismiss: () -> Unit,
     onEditPeriod: () -> Unit,
-    onEditDetails: () -> Unit,
+    onEditDetails: (DayField?) -> Unit,
     onStartPeriod: () -> Unit,
     onEndPeriod: () -> Unit,
     onSelfCare: () -> Unit,
@@ -143,9 +147,9 @@ internal fun DayOverviewSheet(
             ) {
                 SheetHeader(day.format(dateFormat), onDismiss)
                 DaySummary(state, day, insight, statusLabels)
-                DayRecords(log, state)
+                DayRecords(log, state, onEditDetails)
                 care.alert?.let { SelfCareAlertText(it) }
-                Button(onClick = onEditDetails, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { onEditDetails(null) }, modifier = Modifier.fillMaxWidth()) {
                     Icon(
                         if (log?.hasCalendarMarker == true) Icons.Outlined.Edit else Icons.Default.Add,
                         contentDescription = null,
@@ -245,57 +249,75 @@ private fun DaySummary(state: AppState, day: LocalDate, insight: DailyCycleInsig
 }
 
 @Composable
-internal fun dayRecordLabels(log: DayLog): List<Pair<ImageVector, String>> {
-    val symptoms = symptomLabels.filter { it.value in log.symptoms }.map { stringResource(it.label) } + log.tags.sorted()
+internal fun dayRecordLabels(log: DayLog): List<DayRecord> {
+    val symptoms = symptomLabels.filter { it.value in log.symptoms }.map { stringResource(it.label) }
     return buildList {
-        if (log.hasRecordedFlow) add(Icons.Outlined.WaterDrop to stringResource(R.string.flow_summary, stringResource(flowLabel(log.flow))))
-        if (log.spotting) add(Icons.Outlined.WaterDrop to stringResource(R.string.spotting_summary))
+        fun record(field: DayField, text: String) { add(DayRecord(field, text)) }
+
+        if (log.hasRecordedFlow) record(DayField.FLOW, stringResource(R.string.flow_summary, stringResource(flowLabel(log.flow))))
+        if (log.spotting) record(DayField.SPOTTING, stringResource(R.string.spotting_summary))
         log.contraception?.let { status ->
-            add(Icons.Outlined.Medication to stringResource(R.string.contraception_summary,
+            record(DayField.CONTRACEPTION, stringResource(R.string.contraception_summary,
                 stringResource(contraceptionStatusLabels.first { it.value == status }.label)))
         }
-        log.mood?.let { add(Icons.Outlined.SentimentSatisfied to stringResource(R.string.mood_summary, stringResource(moodLabel(it)))) }
-        if (symptoms.isNotEmpty()) add(Icons.Outlined.MonitorHeart to stringResource(R.string.symptoms_summary, symptoms.joinToString(", ")))
-        log.painLevel?.let { add(Icons.Outlined.Healing to stringResource(R.string.pain_summary, it)) }
-        log.energy?.let { add(Icons.Outlined.Bolt to stringResource(R.string.energy_summary, stringResource(wellbeingLevelLabel(it)))) }
-        log.stress?.let { add(Icons.Outlined.Psychology to stringResource(R.string.stress_summary, stringResource(wellbeingLevelLabel(it)))) }
-        log.sleepHours?.let { add(Icons.Outlined.Bedtime to stringResource(R.string.sleep_summary, it)) }
-        log.temperatureC?.let { add(Icons.Outlined.Thermostat to stringResource(R.string.temperature_summary, it)) }
-        log.weightKg?.let { add(Icons.Outlined.MonitorWeight to stringResource(R.string.weight_summary, it)) }
-        log.activity?.let { add(Icons.AutoMirrored.Outlined.DirectionsWalk to stringResource(R.string.activity_summary, stringResource(activityLevelLabel(it)))) }
-        log.cervicalMucus?.let { add(Icons.Outlined.Spa to stringResource(R.string.cervical_summary, stringResource(cervicalMucusLabel(it)))) }
-        log.ovulationTest?.let { add(Icons.Outlined.WbSunny to stringResource(R.string.ovulation_test_summary, stringResource(testResultLabel(it)))) }
-        log.pregnancyTest?.let { add(Icons.Outlined.PregnantWoman to stringResource(R.string.pregnancy_test_summary, stringResource(testResultLabel(it)))) }
-        log.medication?.let { add(Icons.Outlined.Medication to stringResource(R.string.medication_summary, stringResource(medicationStatusLabel(it)))) }
+        log.mood?.let { record(DayField.MOOD, stringResource(R.string.mood_summary, stringResource(moodLabel(it)))) }
+        if (symptoms.isNotEmpty()) record(DayField.SYMPTOMS, stringResource(R.string.symptoms_summary, symptoms.joinToString(", ")))
+        if (log.tags.isNotEmpty()) record(DayField.TAGS, stringResource(R.string.own_symptoms) + " · " + log.tags.sorted().joinToString(", "))
+        log.painLevel?.let { record(DayField.PAIN, stringResource(R.string.pain_summary, it)) }
+        log.energy?.let { record(DayField.ENERGY, stringResource(R.string.energy_summary, stringResource(wellbeingLevelLabel(it)))) }
+        log.stress?.let { record(DayField.STRESS, stringResource(R.string.stress_summary, stringResource(wellbeingLevelLabel(it)))) }
+        log.sleepHours?.let { record(DayField.SLEEP, stringResource(R.string.sleep_summary, it)) }
+        log.temperatureC?.let { record(DayField.TEMPERATURE, stringResource(R.string.temperature_summary, it)) }
+        log.weightKg?.let { record(DayField.WEIGHT, stringResource(R.string.weight_summary, it)) }
+        log.activity?.let { record(DayField.ACTIVITY, stringResource(R.string.activity_summary, stringResource(activityLevelLabel(it)))) }
+        log.cervicalMucus?.let { record(DayField.MUCUS, stringResource(R.string.cervical_summary, stringResource(cervicalMucusLabel(it)))) }
+        log.ovulationTest?.let { record(DayField.OVULATION, stringResource(R.string.ovulation_test_summary, stringResource(testResultLabel(it)))) }
+        log.pregnancyTest?.let { record(DayField.PREGNANCY, stringResource(R.string.pregnancy_test_summary, stringResource(testResultLabel(it)))) }
+        log.medication?.let { record(DayField.MEDICATION, stringResource(R.string.medication_summary, stringResource(medicationStatusLabel(it)))) }
         log.intimacy?.let {
-            add(Icons.Outlined.Favorite to stringResource(R.string.intimacy_summary,
+            record(DayField.INTIMACY, stringResource(R.string.intimacy_summary,
                 stringResource(if (it == Intimacy.SEX) R.string.intimacy_sex else R.string.intimacy_protected)))
         }
-        log.note.takeIf(String::isNotBlank)?.let { add(Icons.AutoMirrored.Outlined.Notes to it) }
-        log.importedDetails.takeIf(String::isNotBlank)?.let { add(Icons.AutoMirrored.Outlined.Notes to it) }
+        log.note.takeIf(String::isNotBlank)?.let { record(DayField.NOTE, it) }
+        log.importedDetails.takeIf(String::isNotBlank)?.let { record(DayField.IMPORTED, it) }
     }
 }
 
 /** What the user wrote down comes before any general text. */
 @Composable
-private fun DayRecords(log: DayLog?, state: AppState) {
+private fun DayRecords(log: DayLog?, state: AppState, onEdit: (DayField) -> Unit) {
     val settings = state.backup.settings
     val usesContraception = settings.profile.lifeSituation == LifeSituation.HORMONAL_CONTRACEPTION
     val records = log?.let { dayRecordLabels(it) }.orEmpty()
+    val editable = editableDayFields(state.activeProfile.mode, state.showFertility, log?.bleeding == true,
+        log != null && log.day <= LocalDate.now())
+    val editLabel = stringResource(R.string.edit_information)
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
-        if (records.isEmpty()) Text(stringResource(R.string.no_recorded_values), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        records.forEach { (icon, text) ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        if (records.isEmpty()) Text(stringResource(R.string.no_recorded_values), Modifier.padding(16.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        records.forEachIndexed { index, (field, text) ->
+            val canEdit = field in editable
+            val action = if (canEdit) Modifier.clickable(role = Role.Button, onClickLabel = editLabel) {
+                onEdit(field)
+            } else Modifier
+            if (index > 0) HorizontalDivider(Modifier.padding(start = 48.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                action.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(field.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Text(text, Modifier.weight(1f))
+                if (canEdit) Icon(Icons.Outlined.ChevronRight, null, Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (usesContraception && settings.contraceptionReminderEnabled && log?.contraception == null) {
-            Text(stringResource(R.string.contraception_time, contraceptionTime(settings)), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.contraception_time, contraceptionTime(settings)), Modifier.padding(16.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -498,11 +520,12 @@ internal fun PeriodEditorSheet(
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun DayLogSheet(
     day: LocalDate,
-    focusNote: Boolean,
+    initialField: DayField?,
     initial: DayLog?,
     showFertility: Boolean,
     mode: UiMode,
     usesContraception: Boolean,
+    suggestedSymptoms: List<Symptom>,
     knownTags: List<String>,
     isBusy: () -> Boolean,
     saveFailed: Boolean,
@@ -520,7 +543,7 @@ internal fun DayLogSheet(
     var mood by rememberSaveable(day) { mutableStateOf(initial?.mood) }
     var symptoms by rememberSaveable(day) { mutableStateOf(initial?.symptoms.orEmpty()) }
     var note by rememberSaveable(day) { mutableStateOf(initial?.note.orEmpty()) }
-    var showMore by rememberSaveable(day) { mutableStateOf(mode == UiMode.DETAILED) }
+    var showMore by rememberSaveable(day) { mutableStateOf(mode == UiMode.DETAILED || initialField?.extended == true) }
     var weight by rememberSaveable(day) { mutableStateOf(initial?.weightKg?.toString().orEmpty()) }
     var temperature by rememberSaveable(day) { mutableStateOf(initial?.temperatureC?.toString().orEmpty()) }
     var sleep by rememberSaveable(day) { mutableStateOf(initial?.sleepHours?.toString().orEmpty()) }
@@ -588,9 +611,25 @@ internal fun DayLogSheet(
     }
     val locale = currentLocale()
     val dateLabel = day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale))
+    val showContraception = usesContraception || contraception != null
+    val canEditContraception = showContraception && day <= LocalDate.now()
+    val showFlow = opened.bleeding && initial?.bleeding == true
+    val fields = editableDayFields(mode, showFertility, showFlow, canEditContraception)
+    val scroll = rememberScrollState()
+    var jumpTo by rememberSaveable(day) { mutableStateOf(initialField?.takeIf { it in fields }) }
+    var targetOffset by remember(jumpTo) { mutableStateOf<Int?>(null) }
+    // Measure only the requested field, after expanding any hidden rows. A restored draft keeps its scroll position.
+    fun anchor(field: DayField): Modifier = if (jumpTo != field) Modifier else Modifier.onGloballyPositioned {
+        targetOffset = it.positionInParent().y.roundToInt()
+    }
+    LaunchedEffect(targetOffset) {
+        val offset = targetOffset ?: return@LaunchedEffect
+        scroll.scrollTo(offset)
+        jumpTo = null
+    }
     val sheetState = rememberEditorSheetState({ draftLog() != saved }, isBusy) { confirmDiscard = true }
     val noteFocus = remember { FocusRequester() }
-    var requestNoteFocus by rememberSaveable(day) { mutableStateOf(focusNote) }
+    var requestNoteFocus by rememberSaveable(day) { mutableStateOf(initialField == DayField.NOTE) }
     ModalBottomSheet(
         onDismissRequest = requestDismiss,
         sheetState = sheetState,
@@ -600,30 +639,34 @@ internal fun DayLogSheet(
         Column(
             modifier = Modifier.fillMaxWidth().imePadding(),
         ) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
-                SheetHeader(
-                    if (initial?.hasCalendarMarker == true) R.string.edit_information else R.string.add_information,
-                    requestDismiss,
-                    enabled = !busy,
-                )
-            }
+            val focus = LocalFocusManager.current
+            DayLogHeader(
+                date = day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)),
+                title = stringResource(if (initial?.hasCalendarMarker == true) R.string.edit_information else R.string.add_information),
+                fields = fields,
+                enabled = !busy,
+                onJump = {
+                    focus.clearFocus()
+                    if (it.extended) showMore = true
+                    jumpTo = it
+                },
+                onDismiss = requestDismiss,
+            )
+            HorizontalDivider()
             Column(
-                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp),
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(scroll)
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                Text(
-                    dateLabel,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (usesContraception || contraception != null) {
+                if (showContraception) {
                     ChoiceRow(R.string.contraception_tracker, contraceptionStatusLabels, contraception,
-                        icon = Icons.Outlined.Medication, enabled = editable && day <= LocalDate.now()) {
+                        icon = Icons.Outlined.Medication, enabled = editable && canEditContraception, modifier = anchor(DayField.CONTRACEPTION)) {
                         edit { contraception = it.takeUnless { contraception == it } }
                     }
                 }
-                if (opened.bleeding && initial?.bleeding == true) {
+                if (showFlow) {
                     ChoiceRow(
+                        modifier = anchor(DayField.FLOW),
                         label = R.string.flow,
                         choices = listOf(ChoiceOption(Flow.UNKNOWN, R.string.flow_unknown, Icons.Outlined.WaterDrop)) + flowLabels,
                         selected = flow,
@@ -632,38 +675,25 @@ internal fun DayLogSheet(
                     ) { edit { flow = it } }
                 }
                 ChoiceRow(
+                    modifier = anchor(DayField.MOOD),
                     label = R.string.mood,
                     choices = moodLabels,
                     selected = mood,
                     icon = Icons.Outlined.SentimentSatisfied,
                     enabled = editable,
                 ) { edit { mood = if (mood == it) null else it } }
-                SectionLabel(Icons.Outlined.MonitorHeart, R.string.symptoms)
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    symptomLabels.forEach { choice ->
-                        FilterChip(
-                            selected = choice.value in symptoms,
-                            enabled = editable,
-                            onClick = {
-                                edit {
-                                    symptoms = if (choice.value in symptoms) {
-                                        symptoms - choice.value
-                                    } else {
-                                        symptoms + choice.value
-                                    }
-                                }
-                            },
-                            label = { Text(stringResource(choice.label)) },
-                            leadingIcon = choice.icon?.let { symptomIcon ->
-                                { Icon(symptomIcon, contentDescription = null, modifier = Modifier.size(18.dp)) }
-                            },
-                        )
-                    }
+                SymptomChoices(
+                    suggested = suggestedSymptoms,
+                    original = opened.symptoms,
+                    selected = symptoms,
+                    expandedByDefault = mode == UiMode.DETAILED,
+                    enabled = editable,
+                    modifier = anchor(DayField.SYMPTOMS),
+                ) { value ->
+                    edit { symptoms = if (value in symptoms) symptoms - value else symptoms + value }
                 }
                 OwnSymptoms((knownTags + tags).distinct(), tags, newTag, editable,
+                    modifier = anchor(DayField.TAGS),
                     onTextChange = { edit { if (it.length <= DayLog.MAX_TAG_LENGTH) newTag = it } },
                     onToggle = { tag -> edit { tags = if (tag in tags) tags - tag else (tags + tag).take(DayLog.MAX_TAGS) } },
                     onAdd = { edit {
@@ -682,7 +712,7 @@ internal fun DayLogSheet(
                     label = { Text(stringResource(R.string.note)) },
                     placeholder = { Text(stringResource(R.string.note_hint)) },
                     leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Notes, contentDescription = null) },
-                    modifier = Modifier.fillMaxWidth().focusRequester(noteFocus),
+                    modifier = anchor(DayField.NOTE).fillMaxWidth().focusRequester(noteFocus),
                     minLines = 2,
                 )
                 if (mode != UiMode.SIMPLE) TextButton(onClick = { showMore = !showMore }) {
@@ -691,10 +721,12 @@ internal fun DayLogSheet(
                     Text(stringResource(if (showMore) R.string.fewer_details else R.string.more_details))
                 }
                 if (showMore && mode != UiMode.SIMPLE) {
-                    SwitchRow(R.string.spotting, spotting, Icons.Outlined.WaterDrop, enabled = editable) { edit { spotting = it } }
+                    SwitchRow(R.string.spotting, spotting, Icons.Outlined.WaterDrop, enabled = editable,
+                        modifier = anchor(DayField.SPOTTING)) { edit { spotting = it } }
                     if (showFertility) {
                         SectionLabel(Icons.Outlined.Spa, R.string.fertility_signs)
                         ChoiceRow(
+                            modifier = anchor(DayField.MUCUS),
                             label = R.string.cervical_mucus,
                             choices = cervicalMucusLabels,
                             selected = cervicalMucus,
@@ -702,6 +734,7 @@ internal fun DayLogSheet(
                             enabled = editable,
                         ) { edit { cervicalMucus = it.takeUnless { cervicalMucus == it } } }
                         ChoiceRow(
+                            modifier = anchor(DayField.OVULATION),
                             label = R.string.ovulation_test,
                             choices = testResultLabels,
                             selected = ovulationTest,
@@ -709,6 +742,7 @@ internal fun DayLogSheet(
                             enabled = editable,
                         ) { edit { ovulationTest = it.takeUnless { ovulationTest == it } } }
                         ChoiceRow(
+                            modifier = anchor(DayField.PREGNANCY),
                             label = R.string.pregnancy_test,
                             choices = testResultLabels,
                             selected = pregnancyTest,
@@ -717,8 +751,9 @@ internal fun DayLogSheet(
                         ) { edit { pregnancyTest = it.takeUnless { pregnancyTest == it } } }
                     }
                     SectionLabel(Icons.Outlined.MonitorHeart, R.string.wellbeing_trackers)
-                    PainRow(painLevel, enabled = editable) { edit { painLevel = it } }
+                    PainRow(painLevel, enabled = editable, modifier = anchor(DayField.PAIN)) { edit { painLevel = it } }
                     ChoiceRow(
+                        modifier = anchor(DayField.ENERGY),
                         label = R.string.energy,
                         choices = wellbeingLevelLabels,
                         selected = energy,
@@ -726,6 +761,7 @@ internal fun DayLogSheet(
                         enabled = editable,
                     ) { edit { energy = it.takeUnless { energy == it } } }
                     ChoiceRow(
+                        modifier = anchor(DayField.STRESS),
                         label = R.string.stress,
                         choices = wellbeingLevelLabels,
                         selected = stress,
@@ -733,6 +769,7 @@ internal fun DayLogSheet(
                         enabled = editable,
                     ) { edit { stress = it.takeUnless { stress == it } } }
                     ChoiceRow(
+                        modifier = anchor(DayField.ACTIVITY),
                         label = R.string.activity,
                         choices = activityLevelLabels,
                         selected = activity,
@@ -740,16 +777,17 @@ internal fun DayLogSheet(
                         enabled = editable,
                     ) { edit { activity = it.takeUnless { activity == it } } }
                     ChoiceRow(
+                        modifier = anchor(DayField.MEDICATION),
                         label = R.string.medication,
                         choices = medicationStatusLabels,
                         selected = medication,
                         icon = Icons.Outlined.Medication,
                         enabled = editable,
                     ) { edit { medication = it.takeUnless { medication == it } } }
-                    MeasurementField(weight, { edit { weight = it } }, R.string.weight_kg, weightValid, Icons.Outlined.MonitorWeight, editable)
-                    MeasurementField(temperature, { edit { temperature = it } }, R.string.temperature_c, temperatureValid, Icons.Outlined.Thermostat, editable)
-                    MeasurementField(sleep, { edit { sleep = it } }, R.string.sleep_hours, sleepValid, Icons.Outlined.Bedtime, editable)
-                    SectionLabel(Icons.Outlined.Favorite, R.string.intimacy)
+                    MeasurementField(weight, { edit { weight = it } }, DayField.WEIGHT, weightValid, editable, anchor(DayField.WEIGHT))
+                    MeasurementField(temperature, { edit { temperature = it } }, DayField.TEMPERATURE, temperatureValid, editable, anchor(DayField.TEMPERATURE))
+                    MeasurementField(sleep, { edit { sleep = it } }, DayField.SLEEP, sleepValid, editable, anchor(DayField.SLEEP))
+                    SectionLabel(Icons.Outlined.Favorite, R.string.intimacy, modifier = anchor(DayField.INTIMACY))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
                             ChoiceOption(Intimacy.SEX, R.string.intimacy_sex, Icons.Outlined.Favorite),
@@ -807,16 +845,56 @@ internal fun DayLogSheet(
 }
 
 @Composable
+private fun SymptomChoices(
+    suggested: List<Symptom>,
+    original: Set<Symptom>,
+    selected: Set<Symptom>,
+    expandedByDefault: Boolean,
+    enabled: Boolean,
+    modifier: Modifier,
+    onToggle: (Symptom) -> Unit,
+) {
+    var expanded by rememberSaveable { mutableStateOf(expandedByDefault) }
+    // Keep an original choice in place after deselection so the same tap can undo it.
+    val compact = symptomLabels.filter { it.value in suggested || it.value in selected || it.value in original }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            SectionLabel(Icons.Outlined.MonitorHeart, R.string.symptoms)
+            if (compact.size < symptomLabels.size) TextButton(onClick = { expanded = !expanded }) {
+                Text(stringResource(if (expanded) R.string.quick_show_less else R.string.quick_show_all))
+                Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            (if (expanded) symptomLabels else compact).forEach { choice ->
+                FilterChip(
+                    selected = choice.value in selected,
+                    enabled = enabled,
+                    onClick = { onToggle(choice.value) },
+                    label = { Text(stringResource(choice.label)) },
+                    leadingIcon = choice.icon?.let { { Icon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } },
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun OwnSymptoms(
     offered: List<String>,
     selected: List<String>,
     text: String,
     enabled: Boolean,
+    modifier: Modifier,
     onTextChange: (String) -> Unit,
     onToggle: (String) -> Unit,
     onAdd: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (offered.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             offered.forEach { tag ->
                 FilterChip(selected = tag in selected, enabled = enabled && (tag in selected || selected.size < DayLog.MAX_TAGS), onClick = { onToggle(tag) }, label = { Text(tag) })
@@ -843,8 +921,8 @@ private fun OwnSymptoms(
 }
 
 @Composable
-private fun PainRow(value: Int?, enabled: Boolean = true, onChange: (Int?) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun PainRow(value: Int?, enabled: Boolean, modifier: Modifier, onChange: (Int?) -> Unit) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionLabel(Icons.Outlined.Healing, R.string.pain_level)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             (0..10).forEach { level ->
@@ -863,21 +941,21 @@ private fun PainRow(value: Int?, enabled: Boolean = true, onChange: (Int?) -> Un
 private fun MeasurementField(
     value: String,
     onValueChange: (String) -> Unit,
-    @StringRes label: Int,
+    field: DayField,
     valid: Boolean,
-    icon: ImageVector,
-    enabled: Boolean = true,
+    enabled: Boolean,
+    modifier: Modifier,
 ) {
     OutlinedTextField(
         value = value,
         enabled = enabled,
         onValueChange = { input -> if (input.length <= 8) onValueChange(input.filter { it.isDigit() || it == '.' || it == ',' }) },
-        label = { Text(stringResource(label)) },
-        leadingIcon = { Icon(icon, contentDescription = null) },
+        label = { Text(stringResource(field.label)) },
+        leadingIcon = { Icon(field.icon, contentDescription = null) },
         supportingText = if (valid) null else {{ Text(stringResource(R.string.invalid_measurement)) }},
         isError = !valid,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     )
 }

@@ -115,8 +115,8 @@ internal fun Metric(icon: ImageVector, @StringRes label: Int, value: String, mod
 }
 
 @Composable
-internal fun SectionLabel(icon: ImageVector, @StringRes text: Int, tint: Color = MaterialTheme.colorScheme.primary) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+internal fun SectionLabel(icon: ImageVector, @StringRes text: Int, tint: Color = MaterialTheme.colorScheme.primary, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(icon, contentDescription = null, tint = tint)
         Text(stringResource(text), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     }
@@ -147,10 +147,11 @@ internal fun SwitchRow(
     checked: Boolean,
     icon: ImageVector? = null,
     enabled: Boolean = true,
+    modifier: Modifier = Modifier,
     onChange: (Boolean) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().toggleable(
+        modifier.fillMaxWidth().toggleable(
             value = checked,
             enabled = enabled,
             role = Role.Switch,
@@ -206,9 +207,10 @@ internal fun <T> ChoiceRow(
     selected: T?,
     icon: ImageVector? = null,
     enabled: Boolean = true,
+    modifier: Modifier = Modifier,
     onSelect: (T) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (icon == null) Text(stringResource(label)) else SectionLabel(icon, label)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),

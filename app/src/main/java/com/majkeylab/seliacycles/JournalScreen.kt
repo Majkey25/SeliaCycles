@@ -172,11 +172,11 @@ private fun JournalRow(log: DayLog, date: String, onOpen: () -> Unit) {
     val entries = dayRecordLabels(log)
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        val icon = if (log.confirmedBleeding) Icons.Outlined.WaterDrop else entries.firstOrNull()?.first ?: Icons.AutoMirrored.Outlined.MenuBook
+        val icon = if (log.confirmedBleeding) Icons.Outlined.WaterDrop else entries.firstOrNull()?.field?.icon ?: Icons.AutoMirrored.Outlined.MenuBook
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(date.replaceFirstChar { it.titlecase() }, fontWeight = FontWeight.SemiBold)
-            Text(entries.joinToString(" · ") { it.second }, maxLines = 3, overflow = TextOverflow.Ellipsis,
+            Text(entries.joinToString(" · ") { it.text }, maxLines = 3, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

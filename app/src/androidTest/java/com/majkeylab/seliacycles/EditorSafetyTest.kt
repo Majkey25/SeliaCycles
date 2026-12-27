@@ -4,6 +4,7 @@ import android.view.KeyEvent
 import android.graphics.Bitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -111,6 +112,37 @@ class EditorSafetyTest {
             compose.onNodeWithText(text(R.string.unsaved_changes_title)).assertDoesNotExist()
             assertEquals(original, savedToday())
             assertEquals(otherDay, CycleStore(context).use { it.load().logs.first { log -> log.day == otherDay.day } })
+        }
+    }
+
+    @Test fun uncommonSymptomRemainsVisibleAfterCollapsingTheList() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            openInformation()
+            val symptom = compose.onNodeWithText(text(R.string.symptom_joint_pain))
+            symptom.assertDoesNotExist()
+            compose.onNodeWithText(text(R.string.quick_show_all)).performScrollTo().performClick()
+            symptom.performScrollTo().performClick()
+            compose.onNodeWithText(text(R.string.quick_show_less)).performScrollTo().performClick()
+            symptom.performScrollTo().assertIsSelected()
+            compose.onNodeWithText(text(R.string.save)).performClick()
+            compose.waitUntil(10_000) { savedToday()?.symptoms == setOf(Symptom.JOINT_PAIN) }
+            assertEquals(original.copy(symptoms = setOf(Symptom.JOINT_PAIN)), savedToday())
+        }
+    }
+
+    @Test fun jumpToHiddenMeasurementKeepsDraftAndOriginalPeriod() {
+        LocalProfiles(context).update(LocalProfiles.DEFAULT_ID, "", UiMode.STANDARD)
+        ActivityScenario.launch(MainActivity::class.java).use {
+            openInformation()
+            compose.onNodeWithText(text(R.string.weight_kg)).assertDoesNotExist()
+            compose.onNodeWithText(text(R.string.note)).performScrollTo().performTextReplacement("Revised QA note")
+            compose.onNodeWithText(text(R.string.log_jump_to)).performClick()
+            compose.onNodeWithText(text(R.string.weight_kg)).performScrollTo().performClick()
+            compose.waitForIdle()
+            compose.onNodeWithText(text(R.string.weight_kg)).assertIsDisplayed().performTextReplacement("55")
+            compose.onNodeWithText(text(R.string.save)).performClick()
+            compose.waitUntil(10_000) { savedToday()?.weightKg == 55.0 }
+            assertEquals(original.copy(weightKg = 55.0, note = "Revised QA note"), savedToday())
         }
     }
 

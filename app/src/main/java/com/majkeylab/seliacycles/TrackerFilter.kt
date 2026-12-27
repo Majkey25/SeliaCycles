@@ -59,6 +59,16 @@ enum class TrackerFilter(private val symptom: Symptom? = null) {
     companion object {
         const val MAX_SELECTED = 3
 
+        /** Keep the shape and column of every remaining mark when a filter is removed. */
+        internal fun assignSlots(previous: Map<TrackerFilter, Int>, selected: Set<TrackerFilter>): Map<TrackerFilter, Int> {
+            require(selected.size <= MAX_SELECTED)
+            val slots = previous.filterKeys { it in selected }.toMutableMap()
+            for (filter in selected) {
+                slots.getOrPut(filter) { (0 until MAX_SELECTED).first { it !in slots.values } }
+            }
+            return slots
+        }
+
         fun availableFilters(logs: List<DayLog>): List<TrackerFilter> = entries.filter { filter ->
             logs.any(filter::matches)
         }
