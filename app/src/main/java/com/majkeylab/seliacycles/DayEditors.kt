@@ -58,10 +58,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +73,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
@@ -111,7 +115,7 @@ internal fun DayOverviewSheet(
     }
     val comparison = remember(day, state.content) { DayOverview.compare(day, state.content.model) }
     val today = LocalDate.now()
-    val canChangePeriod = !day.isAfter(today) || log?.automaticBleeding == true
+    val canChangePeriod = PeriodActions.canEdit(day, state.backup.logs, today)
     val showQuickPeriodEntry = DayOverview.showQuickPeriodEntry(day, today)
     val periodEstimate = state.periodEstimates.firstOrNull { day >= it.start && day < it.endExclusive }
     val statusLabels = buildList {
@@ -317,6 +321,11 @@ internal fun PeriodEditorSheet(
     val editable = !busy && onRetryLoad == null
     val today = LocalDate.now()
     val locale = currentLocale()
+    // Another window can end the period while an automatically filled future day is open.
+    if (!PeriodActions.canEdit(day, logs, today)) {
+        if (editable) LaunchedEffect(day) { onDismiss() }
+        return
+    }
     val initialDays = remember(day, logs) { PeriodActions.periodDays(day, logs) }
     var selectedDays by rememberSaveable(day, initialDays) {
         mutableStateOf(PeriodActions.suggestedDays(day, logs, periodLength, today))
@@ -489,6 +498,7 @@ internal fun PeriodEditorSheet(
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun DayLogSheet(
     day: LocalDate,
+    focusNote: Boolean,
     initial: DayLog?,
     showFertility: Boolean,
     mode: UiMode,
@@ -579,6 +589,8 @@ internal fun DayLogSheet(
     val locale = currentLocale()
     val dateLabel = day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale))
     val sheetState = rememberEditorSheetState({ draftLog() != saved }, isBusy) { confirmDiscard = true }
+    val noteFocus = remember { FocusRequester() }
+    var requestNoteFocus by rememberSaveable(day) { mutableStateOf(focusNote) }
     ModalBottomSheet(
         onDismissRequest = requestDismiss,
         sheetState = sheetState,
@@ -657,6 +669,12 @@ internal fun DayLogSheet(
                     onAdd = { edit {
                         if (!tagOverflow) unconfirmedTag?.let { tags = (tags + it).distinct(); newTag = "" }
                     } })
+                if (requestNoteFocus && sheetState.currentValue == SheetValue.Expanded && editable) {
+                    LaunchedEffect(noteFocus) {
+                        noteFocus.requestFocus()
+                        requestNoteFocus = false
+                    }
+                }
                 OutlinedTextField(
                     value = note,
                     onValueChange = { edit { if (it.length <= DayLog.MAX_NOTE_LENGTH) note = it } },
@@ -664,7 +682,7 @@ internal fun DayLogSheet(
                     label = { Text(stringResource(R.string.note)) },
                     placeholder = { Text(stringResource(R.string.note_hint)) },
                     leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Notes, contentDescription = null) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().focusRequester(noteFocus),
                     minLines = 2,
                 )
                 if (mode != UiMode.SIMPLE) TextButton(onClick = { showMore = !showMore }) {

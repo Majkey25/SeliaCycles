@@ -41,8 +41,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -77,7 +75,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.launch
 
-private enum class Screen(
+internal enum class Screen(
     @param:StringRes val label: Int,
     val selectedIcon: ImageVector,
     val icon: ImageVector,
@@ -88,12 +86,12 @@ private enum class Screen(
     SETTINGS(R.string.nav_settings, Icons.Filled.Settings, Icons.Outlined.Settings),
 }
 
-private enum class DaySheetMode { OVERVIEW, PERIOD, DETAILS }
+private enum class DaySheetMode { OVERVIEW, PERIOD, DETAILS, NOTE }
 
 private enum class BackupDialog { EXPORT, AUTOMATIC }
 
 /** From this width the navigation moves to the side and Today uses two columns. */
-private val WIDE_LAYOUT = 600.dp
+internal val WIDE_LAYOUT = 600.dp
 
 @Composable
 fun SeliaCyclesApp(
@@ -125,6 +123,7 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var selfCareDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     var calendarTargetDay by remember { mutableStateOf<LocalDate?>(null) }
+    var calendarDay by remember { mutableStateOf<LocalDate?>(null) }
     var chosenDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     var chosenOn by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     // A choice made yesterday must not collect today's entries.
@@ -248,11 +247,30 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
             },
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
-                if (!wide) NavigationBar {
-                    screens.forEach { item ->
-                        NavigationBarItem(selected = screen == item, onClick = { openScreen(item) },
-                            icon = { ScreenIcon(item, screen == item) }, label = { Text(stringResource(item.label)) })
+                if (!wide) {
+                    val day = when (screen) {
+                        Screen.TODAY -> shownDay
+                        Screen.CALENDAR -> calendarTargetDay ?: calendarDay ?: state.referenceDate
+                        else -> state.referenceDate
                     }
+                    FloatingDock(
+                        screens = screens,
+                        selected = screen,
+                        onSelect = openScreen,
+                        day = day,
+                        canLog = !state.loading && !state.loadFailed && selectedDay == null,
+                        busy = state.busy,
+                        canEditPeriod = PeriodActions.canEdit(day, state.backup.logs, state.referenceDate),
+                        onLog = { action ->
+                            selectedDay = day
+                            returnToOverview = false
+                            daySheetMode = when (action) {
+                                DockAction.PERIOD -> DaySheetMode.PERIOD
+                                DockAction.SYMPTOMS -> DaySheetMode.DETAILS
+                                DockAction.NOTE -> DaySheetMode.NOTE
+                            }
+                        },
+                    )
                 }
             },
         ) { padding ->
@@ -326,6 +344,7 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                             tracks = tracks,
                             targetDay = calendarTargetDay,
                             onTargetConsumed = { calendarTargetDay = null },
+                            onDayFocused = { calendarDay = it },
                             onEdit = {
                                 selectedDay = it
                                 daySheetMode = DaySheetMode.OVERVIEW
@@ -455,8 +474,9 @@ private fun ProfileApp(state: AppState, viewModel: MainViewModel) {
                     onDismiss = closeEditor,
                     onSave = { saveEditor { viewModel.savePeriodDays(day, it) } },
                 )
-                DaySheetMode.DETAILS -> DayLogSheet(
+                DaySheetMode.DETAILS, DaySheetMode.NOTE -> DayLogSheet(
                     day = day,
+                    focusNote = daySheetMode == DaySheetMode.NOTE,
                     initial = state.logsByDay[day],
                     showFertility = state.showFertility,
                     mode = state.activeProfile.mode,

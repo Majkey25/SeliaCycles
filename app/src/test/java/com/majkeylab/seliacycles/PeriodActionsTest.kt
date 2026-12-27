@@ -4,10 +4,21 @@ import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PeriodActionsTest {
     private val start = LocalDate.of(2026, 8, 10)
+
+    @Test fun `a future day stops being editable as soon as the automatic period is shortened`() {
+        val tomorrow = start.plusDays(1)
+        val logs = PeriodActions.start(start, listOf(DayLog(tomorrow, note = "keep")), 5)
+        assertTrue(PeriodActions.canEdit(tomorrow, logs, start))
+        val ended = PeriodActions.replace(start, setOf(start), logs, start)
+        assertFalse(PeriodActions.canEdit(tomorrow, ended, start))
+        assertEquals("keep", ended.single { it.day == tomorrow }.note)
+        assertFailsWith<IllegalArgumentException> { PeriodActions.replace(tomorrow, setOf(start), ended, start) }
+    }
 
     @Test fun `split editor retains active latest group when older fragment is removed`() {
         val today = start.plusDays(3)

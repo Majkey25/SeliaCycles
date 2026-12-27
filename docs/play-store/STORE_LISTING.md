@@ -72,6 +72,16 @@ Světlý a tmavý motiv, barevné palety nebo vlastní barvy. Čeština, anglič
 
 Odhady, informace o fázích a návrhy péče jsou pouze informativní. TideDiary není zdravotnický prostředek a neslouží k diagnostice, léčbě, vyléčení ani prevenci žádného onemocnění. Nepotvrzuje ovulaci a není antikoncepcí. S otázkami ohledně zdraví, diagnózy nebo léčby se obrať na zdravotnického odborníka.
 
+## Release notes 1.3.0
+
+### English
+
+On phones, tap + in the floating bar to log a period, symptoms or a note. On Today and Calendar, the menu shows the date you selected. The highlight moves as you switch tabs.
+
+### Czech
+
+Na telefonu klepni na + v plovoucí liště a zapiš menstruaci, příznaky nebo poznámku. Na obrazovkách Dnes a Kalendář se v nabídce ukáže vybraný den. Zvýraznění se plynule přesouvá mezi záložkami.
+
 ## Release notes 1.2.3
 
 ### English

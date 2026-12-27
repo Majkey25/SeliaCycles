@@ -73,9 +73,12 @@ object PeriodActions {
         return periodContaining(today, logs)?.takeIf { it.second > today }?.first
     }
 
+    fun canEdit(day: LocalDate, logs: List<DayLog>, today: LocalDate): Boolean =
+        day in DayLog.MIN_DATE..DayLog.MAX_DATE && (day <= today || logs.any { it.day == day && it.automaticBleeding })
+
     fun suggestedDays(day: LocalDate, logs: List<DayLog>, periodLength: Int, today: LocalDate): Set<LocalDate> {
         require(periodLength in 1..MAX_PERIOD_DAYS)
-        require(day in DayLog.MIN_DATE..DayLog.MAX_DATE && (day <= today || logs.any { it.day == day && it.automaticBleeding }))
+        require(canEdit(day, logs, today))
         return periodDays(day, logs).ifEmpty {
             (0L until periodLength.toLong()).map(day::plusDays).toSet()
         }
@@ -92,7 +95,7 @@ object PeriodActions {
         logs: List<DayLog>,
         today: LocalDate,
     ): List<DayLog> {
-        require(day in DayLog.MIN_DATE..DayLog.MAX_DATE && (day <= today || logs.any { it.day == day && it.automaticBleeding }))
+        require(canEdit(day, logs, today))
         require(isValidSelection(selectedDays, today))
         val byDay = logs.associateByTo(mutableMapOf(), DayLog::day)
         (periodDays(day, logs) + selectedDays).forEach { date ->

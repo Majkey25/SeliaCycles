@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 - 2026-12-27
+
+- On phones, a floating dock shows the active tab with a moving indicator. The tablet layout keeps its side navigation.
+- Tap **+** to open period, symptom and note shortcuts. The menu shows the date before you edit. Selecting Note focuses the existing note field. Closing the menu leaves your records unchanged.
+
 ## 1.2.3 - 2026-12-26
 
 - Selia Cycles is now TideDiary. Calendars and backups stay in place. The app can still identify older event names when you review calendar entries.
