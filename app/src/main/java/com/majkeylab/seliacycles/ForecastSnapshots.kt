@@ -30,14 +30,14 @@ object ForecastSnapshotPlanner {
     ): List<ForecastSnapshot> {
         if (!backup.settings.canPredictPeriods) return emptyList()
         val currentMonth = YearMonth.from(referenceDate)
-        val signalLength = observedCycleLength(backup, currentMonth.atDay(1))
         // Only bleeding days matter here; most records of a long history are ordinary daily entries.
         val bleeding = backup.logs.filter(DayLog::bleeding).sortedBy(DayLog::day)
         val firstMonth = bleeding.firstOrNull()?.let { YearMonth.from(it.day) } ?: return emptyList()
         return generateSequence(firstMonth) { it.plusMonths(1) }
             .takeWhile { !it.isAfter(currentMonth) }.mapNotNull { month ->
             if (month in existing) return@mapNotNull null
-            snapshotForMonth(backup.settings, bleeding, month, currentMonth, signalLength.takeIf { month == currentMonth })
+            val signalLength = if (month == currentMonth) observedCycleLength(backup, month.atDay(1)) else null
+            snapshotForMonth(backup.settings, bleeding, month, currentMonth, signalLength)
         }.toList()
     }
 

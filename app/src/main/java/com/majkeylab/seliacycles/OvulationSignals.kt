@@ -35,9 +35,14 @@ internal data class CycleSignals(
             val entries = backup.logs.filter { it.temperatureC != null || it.ovulationTest == TestResult.POSITIVE }
                 .sortedBy(DayLog::day)
             if (entries.isEmpty()) return manual
+            // Both lists are chronological. Visit each reading once and exclude the start days.
+            var cursor = 0
             val observed = periodStarts.mapIndexedNotNull { index, start ->
                 val next = periodStarts.getOrNull(index + 1)
-                OvulationDetector.find(entries.filter { it.day > start && (next == null || it.day < next) })
+                while (cursor < entries.size && entries[cursor].day <= start) cursor++
+                val first = cursor
+                while (cursor < entries.size && (next == null || entries[cursor].day < next)) cursor++
+                OvulationDetector.find(entries.subList(first, cursor))
                     ?.takeIf { ChronoUnit.DAYS.between(start, it.day) >= MIN_FOLLICULAR_DAYS }?.let { start to it }
             }.toMap()
             if (!backup.settings.lutealPhaseAutomatic) return manual.copy(observed = observed)
@@ -73,7 +78,8 @@ internal object OvulationDetector {
                 ChronoUnit.DAYS.between(baseline.last().first, high.first().first) > MAX_READING_GAP_DAYS ||
                 ChronoUnit.DAYS.between(high.first().first, high.last().first) > MAX_HIGH_SPAN_DAYS) continue
             val coverLine = baseline.maxOf { it.second }
-            val later = readings.drop(first + HIGH_READINGS).take(BASELINE_READINGS)
+            val afterHigh = first + HIGH_READINGS
+            val later = readings.subList(afterHigh, minOf(afterHigh + BASELINE_READINGS, readings.size))
             val low = later.count { it.second <= coverLine }
             if (low > 1 && low * 2 > later.size) continue
             // Compare hundredths: 36.6 - 36.4 is slightly below 0.2 in binary floating point.
