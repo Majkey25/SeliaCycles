@@ -11,6 +11,29 @@ class OvulationSignalsTest {
     private val first = LocalDate.of(2026, 6, 1)
 
     @Test
+    fun `readings stay inside their cycle across empty cycles and unsorted imports`() {
+        val starts = List(4) { first.plusDays(it * 28L) }
+        val logs = listOf(101L, 84L, 56L, 28L, 15L, 0L, -5L).map {
+            DayLog(first.plusDays(it), ovulationTest = TestResult.POSITIVE)
+        }
+        assertEquals(
+            mapOf(
+                starts[0] to ObservedOvulation(first.plusDays(16), OvulationEvidence.TEST),
+                starts[3] to ObservedOvulation(first.plusDays(102), OvulationEvidence.TEST),
+            ),
+            CycleSignals.of(CycleBackup(logs), starts).observed,
+        )
+    }
+
+    @Test
+    fun `only the next six readings are used to verify a rise`() {
+        val logs = (0L..30L).map { day ->
+            DayLog(first.plusDays(day), temperatureC = if (day in 6L..14L) 36.9 else 36.4)
+        }
+        assertEquals(first.plusDays(6), OvulationDetector.temperatureShift(logs)?.firstHighDay)
+    }
+
+    @Test
     fun `three readings above the previous six place ovulation on the day before the rise`() {
         val rise = first.plusDays(16)
         val signal = OvulationDetector.find(temperatures(first.plusDays(8), rise, highDays = 5))

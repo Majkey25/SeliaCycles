@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 - 2026-12-28
+
+- Process long histories in one pass when grouping readings by cycle. Skip recalculating a forecast that is already saved.
+
 ## 1.4.0 - 2026-12-27
 
 - Compare up to three calendar filters. Each keeps its own symbol and shows how many days match in the month. Tap a saved entry to edit just that field.
