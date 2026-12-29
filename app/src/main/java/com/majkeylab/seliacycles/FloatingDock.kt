@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -71,6 +72,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
@@ -85,6 +87,7 @@ internal enum class DockAction(@param:StringRes val label: Int, val icon: ImageV
 }
 
 private val DockColor = Color(0xFF1C1F2B)
+private val DockInset = 8.dp
 private val Rim = BorderStroke(1.dp, Color.White.copy(alpha = 0.11f))
 
 @Composable
@@ -121,7 +124,7 @@ internal fun FloatingDock(
         Box(Modifier.widthIn(max = 456.dp).fillMaxWidth()) {
             Surface(shape = CircleShape, color = DockColor, contentColor = Color.White, border = Rim, shadowElevation = 10.dp) {
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+                    Modifier.fillMaxWidth().padding(horizontal = DockInset)
                         .drawBehind {
                             val x = size.width * if (layoutDirection == LayoutDirection.Rtl) 1f - position.value else position.value
                             val center = Offset(x, size.height)
@@ -154,7 +157,10 @@ internal fun FloatingDock(
                             }
                         } else {
                             val screen = screens[if (slot > addIndex) slot - 1 else slot]
-                            DockTab(screen, screen == selected, { onSelect(screen) }, Modifier.weight(1f))
+                            DockTab(
+                                screen, screen == selected, { onSelect(screen) }, Modifier.weight(1f),
+                                first = slot == 0, last = slot == count - 1,
+                            )
                         }
                     }
                 }
@@ -194,10 +200,25 @@ internal fun FloatingDock(
 }
 
 @Composable
-private fun DockTab(screen: Screen, selected: Boolean, onSelect: () -> Unit, modifier: Modifier) {
+private fun DockTab(
+    screen: Screen,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    modifier: Modifier,
+    first: Boolean,
+    last: Boolean,
+) {
     val progress = animateFloatAsState(if (selected) 1f else 0f, spring(0.68f, 570f), label = "tab lift")
+    val start = if (first) DockInset else 0.dp
+    val end = if (last) DockInset else 0.dp
     Column(
-        modifier.clip(RoundedCornerShape(18.dp)).selectable(selected, role = Role.Tab, onClick = onSelect)
+        // Extend the touch target and ripple into the rim without moving the label or indicator.
+        modifier.layout { measurable, constraints ->
+            val extra = (start + end).roundToPx()
+            val tab = measurable.measure(constraints.offset(horizontal = extra))
+            layout(tab.width - extra, tab.height) { tab.placeRelative(-start.roundToPx(), 0) }
+        }.selectable(selected, role = Role.Tab, onClick = onSelect)
+            .padding(start = start, end = end)
             .heightIn(min = 72.dp).padding(top = 8.dp, bottom = 10.dp)
             .graphicsLayer { alpha = 0.72f + 0.28f * progress.value },
         horizontalAlignment = Alignment.CenterHorizontally,
