@@ -114,7 +114,7 @@ composeCompiler {
 
 dependencies {
     implementation("com.google.android.play:age-signals:0.0.6")
-    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
